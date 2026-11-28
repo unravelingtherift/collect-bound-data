@@ -60,3 +60,6 @@ To fix one: drop the picture into this `add-card-pictures/` folder (name the fil
 ## Fan support event acrylic tokens, one per champion (China)
 - [ ] HEARTSTEEL: Yone, Kayn, Ezreal, K'Sante, Aphelios, Sett
 - [ ] K/DA: Seraphine, Akali, Evelynn, Ahri, Kai'Sa
+
+## Resonance Open (China)
+- [ ] Resonance Open Playmat - Mystic Vortex (current picture is soft)
