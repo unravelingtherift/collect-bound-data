@@ -16,6 +16,11 @@ NAMES = {
   'arrive_join': 'Arrived at tracker to join', 'arrive_signup': 'Arrived at tracker to sign up',
   'checkout_club_month': 'Started checkout: Club monthly', 'checkout_club_year': 'Started checkout: Club yearly',
   'checkout_vip_month': 'Started checkout: VIP monthly', 'checkout_vip_year': 'Started checkout: VIP yearly',
+  'gate_binder_near_shown': 'Binder almost full: heads-up shown', 'gate_binder_near_close': 'Binder almost full: closed',
+  'gate_binder_near_join': 'Binder almost full: Join the Club',
+  'gate_binder_full_shown': 'Binder full: upgrade shown', 'gate_binder_full_join': 'Binder full: Join the Club',
+  'gate_deck_full_shown': 'Deck spots full: upgrade shown', 'gate_deck_full_join': 'Deck spots full: See memberships',
+  'gate_promo_event_join': 'Promo: tapped locked event', 'gate_promo_research_join': 'Promo: Join the Club (research box)',
 }
 WHERE = {
   'membership-popup': 'membership page pop-up', 'membership-table': 'membership page table',

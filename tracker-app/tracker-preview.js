@@ -2414,7 +2414,7 @@ function openPromoTeaser(item){
     ? `<div class="pkg-thumb"><img src="${escapeHtml(item.packagingImg)}" alt="Packaging" draggable="false" oncontextmenu="return false" onerror="this.parentElement.style.display='none'"/></div>`
     : `${escapeHtml(item.packagingText)||'&mdash;'}`;
   // Event and collector number are members-only research: the title shows, the value is locked.
-  const memberOnly = `<a href="#" class="lock-val" onclick="event.preventDefault(); closeModal(); openMembershipChooser('tier1');">&#128274; Collector Club or VIP access</a>`;
+  const memberOnly = `<a href="#" class="lock-val" onclick="event.preventDefault(); gateJoin('tier1', 'promo_event');">&#128274; Collector Club or VIP access</a>`;
   const lockRow = label => `<div class="pt-row"><span>&#128274;</span>${label}</div>`;
   document.getElementById('modalBody').innerHTML = `
     <button class="modal-close" onclick="closeModal()">&times;</button>
@@ -2452,8 +2452,8 @@ function openPromoTeaser(item){
       ${lockRow('The story behind this printing')}
       ${lockRow('Track graded copies and add photos of yours')}
       ${lockRow('Where to buy it in every language')}
-      <div class="pt-sub">You can track this in your binder now (it counts toward your 75 items). Club members get the full research on every promo and collectible from China, Korea, France and worldwide events, plus unlimited binder space, for $5/mo.</div>
-      <a class="mg-btn" href="#" onclick="event.preventDefault(); closeModal(); openMembershipChooser('tier1');">Join the Collector Club</a>
+      <div class="pt-sub">You can track this in your binder now (it counts toward your 75 items). Club members get the full research on every promo and collectible from China, Korea, France and worldwide events, plus unlimited binder space, for ${escapeHtml(clubPriceText())}.</div>
+      <a class="mg-btn" href="#" onclick="event.preventDefault(); gateJoin('tier1', 'promo_research');">Join the Collector Club</a>
     </div>`;
   document.getElementById('modalBackdrop').classList.add('open');
   updateModalNavButtons();
@@ -4249,13 +4249,35 @@ function canAddMoreItems(showMessageIfBlocked){
   const limit = getTierLimit();
   if(limit === Infinity) return true;
   const used = getTotalBinderCount();
-  if(used < limit) return true;
+  if(used < limit){ if(showMessageIfBlocked) maybeNearLimitNudge(used + 1, limit); return true; }
   if(showMessageIfBlocked) openLimitGate(limit);
   return false;
 }
 
+// ---------- Upgrade prompts at the moment someone wants more ----------
+// Each prompt logs an anonymous "shown" and "join" click (see trackClick), so the
+// daily click email shows which moment gets people to join.
+function clubPriceText(){ return saleOn() ? '$3/mo (holiday price, was $5, locked in for as long as you stay)' : '$5/mo'; }
+function gateJoin(tier, gate){ trackClick('gate_' + gate + '_join'); closeModal(); openMembershipChooser(tier); }
+// Free binders: one friendly heads-up per visit once 10 or fewer spots are left.
+function maybeNearLimitNudge(after, limit){
+  const left = limit - after;
+  if(left > 10 || left < 1) return;
+  try{ if(sessionStorage.getItem('cbNearNudge')) return; sessionStorage.setItem('cbNearNudge', '1'); }catch(e){}
+  setTimeout(()=>{
+    let bar = document.getElementById('cbNearNudge');
+    if(!bar){ bar = document.createElement('div'); bar.id = 'cbNearNudge'; bar.className = 'cb-near-nudge'; document.body.appendChild(bar); }
+    bar.innerHTML = `<span>Only ${left} free binder spot${left === 1 ? '' : 's'} left. The Collector Club gives you unlimited space for ${escapeHtml(clubPriceText())}.</span>
+      <a href="#" class="cb-nn-join">Join the Club</a><button type="button" class="cb-nn-x" aria-label="Close">&times;</button>`;
+    bar.querySelector('.cb-nn-join').addEventListener('click', e=>{ e.preventDefault(); bar.remove(); gateJoin('tier1', 'binder_near'); });
+    bar.querySelector('.cb-nn-x').addEventListener('click', ()=>{ trackClick('gate_binder_near_close'); bar.remove(); });
+    trackClick('gate_binder_near_shown');
+  }, 400);
+}
+
 // Shown when a free binder is full: an upgrade card instead of a plain alert.
 function openLimitGate(limit){
+  trackClick('gate_binder_full_shown');
   currentModalId = null;
   currentModalKind = 'promo';
   document.getElementById('modalBody').innerHTML = `
@@ -4263,8 +4285,8 @@ function openLimitGate(limit){
     <div class="member-gate-card limit-gate">
       <div class="member-gate-icon">&#128202;</div>
       <div class="member-gate-title">You've maxed out your free starter binder!</div>
-      <div class="member-gate-sub">All ${limit} free spots are full. Join the Collector Club for $5/mo to track unlimited cards, promos and collectibles in English, Chinese, French and Korean, plus back up and export your whole collection.</div>
-      <a class="mg-btn" href="#" onclick="event.preventDefault(); closeModal(); openMembershipChooser('tier1');">Join the Collector Club</a>
+      <div class="member-gate-sub">All ${limit} free spots are full. Join the Collector Club for ${escapeHtml(clubPriceText())} to track unlimited cards, promos and collectibles in English, Chinese, French and Korean, plus back up and export your whole collection.</div>
+      <a class="mg-btn" href="#" onclick="event.preventDefault(); gateJoin('tier1', 'binder_full');">Join the Collector Club</a>
       <a class="limit-gate-later" href="#" onclick="event.preventDefault(); closeModal();">Not right now</a>
     </div>
   `;
@@ -6948,6 +6970,7 @@ function deckNew(name){
   DECK_STATE.decks.push(d); DECK_STATE.current = d.id; deckPersist(); return d;
 }
 function deckLimitGate(){
+  trackClick('gate_deck_full_shown');
   const lim = deckLimit();
   currentModalId = null; currentModalKind = 'promo';
   document.getElementById('modalBody').innerHTML = `
@@ -6955,8 +6978,8 @@ function deckLimitGate(){
     <div class="member-gate-card limit-gate">
       <div class="member-gate-icon">&#127183;</div>
       <div class="member-gate-title">You've filled your ${lim} deck spots</div>
-      <div class="member-gate-sub">Free accounts save up to 3 decks. The Collector Club keeps 15 decks and adds missing-card warnings and a shopping list. VIP keeps unlimited decks. You can still export any deck.</div>
-      <a class="mg-btn" href="#" onclick="event.preventDefault(); closeModal(); openMembershipChooser('tier1');">See memberships</a>
+      <div class="member-gate-sub">Free accounts save up to 3 decks. The Collector Club (${escapeHtml(clubPriceText())}) keeps 15 decks and adds missing-card warnings and a shopping list. VIP keeps unlimited decks. You can still export any deck.</div>
+      <a class="mg-btn" href="#" onclick="event.preventDefault(); gateJoin('tier1', 'deck_full');">See memberships</a>
       <a class="limit-gate-later" href="#" onclick="event.preventDefault(); closeModal();">Not right now</a>
     </div>`;
   document.getElementById('modalBackdrop').classList.add('open');

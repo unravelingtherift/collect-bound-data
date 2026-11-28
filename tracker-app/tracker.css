@@ -2272,3 +2272,8 @@
   .dk-import{ padding:6px; } .dk-lim{ margin-bottom:8px; }
   .dk-spark{ width:100%; height:50px; color:var(--gold-bright); margin-top:8px; }
   .dk-up{ color:#5c9; font-weight:700; } .dk-down{ color:#e66; font-weight:700; } .dk-cheap{ color:var(--gold-bright); margin-left:6px; }
+
+/* Free binder nearly full: one heads-up bar per visit */
+.cb-near-nudge{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;max-width:min(640px,calc(100vw - 32px));padding:12px 14px;border-radius:12px;background:#14121c;color:#f3ead2;border:1px solid var(--gold-dim, #b08d3c);box-shadow:0 8px 24px rgba(0,0,0,.45);font-size:14px;line-height:1.4}
+.cb-near-nudge .cb-nn-join{font-family:var(--mono);font-size:12px;letter-spacing:.04em;text-transform:uppercase;padding:8px 12px;border-radius:8px;color:#1a1408;text-decoration:none;background:linear-gradient(120deg, var(--gold-dim, #b08d3c), var(--gold-bright, #f0cf73));white-space:nowrap}
+.cb-near-nudge .cb-nn-x{background:none;border:0;color:#f3ead2;font-size:20px;line-height:1;cursor:pointer;padding:0 4px}
