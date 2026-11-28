@@ -21,12 +21,17 @@ NAMES = {
   'gate_binder_full_shown': 'Binder full: upgrade shown', 'gate_binder_full_join': 'Binder full: Join the Club',
   'gate_deck_full_shown': 'Deck spots full: upgrade shown', 'gate_deck_full_join': 'Deck spots full: See memberships',
   'gate_promo_event_join': 'Promo: tapped locked event', 'gate_promo_research_join': 'Promo: Join the Club (research box)',
+  'tracker_open': 'Tracker opened',
+  'tab_promos': 'Tab: Promos & Collectibles', 'tab_card_sets': 'Tab: Card Sets', 'tab_products': 'Tab: Products',
+  'tab_collabs': 'Tab: Collab Groups', 'tab_poros': 'Tab: Poros', 'tab_market_movers': 'Tab: Market Movers',
+  'tab_binder': 'Tab: My Binder', 'tab_decks': 'Tab: Decks',
 }
 WHERE = {
   'membership-popup': 'membership page pop-up', 'membership-table': 'membership page table',
   'tracker-popup': 'tracker pop-up', 'home-banner': 'homepage banner',
   'direct': 'typed in / bookmark', 'external': 'another website', '/': 'homepage',
   '/membership-page': 'membership page',
+  'guest': 'not logged in', 'free': 'free member', 'club': 'Club member', 'vip': 'VIP member',
 }
 def where(s): return WHERE.get(s, s or '-')
 

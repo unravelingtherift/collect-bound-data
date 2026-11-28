@@ -3500,7 +3500,18 @@ function clearTabFilters(btnId){
     }
   }catch(e){ console.warn('[Collection-Bound] filter reset failed', e); }
 }
+// Anonymous tab counts for the daily click email: each tab is counted once per visit,
+// with who opened it (guest, free, club, vip) so you can see which tabs matter to which members.
+const TAB_NAMES = { tabPromoBtn:'promos', tabSetBtn:'card_sets', tabProductBtn:'products', tabCollabBtn:'collabs',
+  tabPoroBtn:'poros', tabMoversBtn:'market_movers', tabBinderBtn:'binder', tabDecksBtn:'decks' };
+function viewerKind(){ try{ return !currentUser ? 'guest' : currentUserTier === 'tier2' ? 'vip' : currentUserTier === 'tier1' ? 'club' : 'free'; }catch(e){ return 'guest'; } }
+function countTabView(btnId){
+  const name = TAB_NAMES[btnId]; if(!name) return;
+  try{ const k = 'cbTabSeen_' + name; if(sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); }catch(e){ return; }
+  trackClick('tab_' + name, viewerKind());
+}
 function switchTab(activeBtnId){
+  countTabView(activeBtnId);
   if(lastTabBtn && lastTabBtn !== activeBtnId) clearTabFilters(lastTabBtn);
   lastTabBtn = activeBtnId;
   TABS.forEach(t=>{
@@ -3513,6 +3524,12 @@ function switchTab(activeBtnId){
 TABS.forEach(t=>{
   document.getElementById(t.btn).addEventListener('click', ()=> switchTab(t.btn));
 });
+// The tab the tracker opens on counts too, plus one "tracker opened" per visit.
+// Waits a few seconds so a logged-in member is counted as their tier.
+setTimeout(()=>{
+  try{ if(!sessionStorage.getItem('cbTrackerOpen')){ sessionStorage.setItem('cbTrackerOpen', '1'); trackClick('tracker_open', viewerKind()); } }catch(e){}
+  countTabView(lastTabBtn);
+}, 4000);
 
 /* =========================================================
    Import / Export
