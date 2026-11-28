@@ -1675,10 +1675,19 @@ function affiliateLink(partner, url){
 // own rotation id (US 711-..., France 709-...).
 const EBAY_CAMPAIGN_ID = '5339245405';
 const EBAY_ROTATION = { 'www.ebay.com':['711-53200-19255-0','0'], 'www.ebay.fr':['709-53476-19255-0','71'] };
+// Apps (Google Play / App Store / installed app) are an eBay Partner Network
+// "Special Business Model" that needs ePN approval first, so eBay links inside
+// the app stay plain (no tracking) until ePN approves it. Set to true once approved.
+const EBAY_APP_APPROVED = false;
+function inCollectionBoundApp(){
+  try{ return location.hostname === 'app.unravelingtherift.com' ||
+    (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches); }catch(e){ return false; }
+}
+function ebayTracking(){ return !!EBAY_CAMPAIGN_ID && (EBAY_APP_APPROVED || !inCollectionBoundApp()); }
 function ebayLink(url){
   try{
     const u = new URL(url);
-    const r = EBAY_ROTATION[u.hostname]; if(!r || !EBAY_CAMPAIGN_ID) return url;
+    const r = EBAY_ROTATION[u.hostname]; if(!r || !ebayTracking()) return url;
     u.searchParams.set('mkcid', '1'); u.searchParams.set('mkrid', r[0]); u.searchParams.set('siteid', r[1]);
     u.searchParams.set('campid', EBAY_CAMPAIGN_ID); u.searchParams.set('toolid', '10001'); u.searchParams.set('mkevt', '1');
     return u.toString();
@@ -1694,9 +1703,10 @@ function shopSearchName(name){
   return (base + (extra.length ? ' ' + extra.join(' ') : '')).trim();
 }
 function anyAffiliateActive(){
-  return !!EBAY_CAMPAIGN_ID || Object.values(AFFILIATE_LINKS).some(Boolean);
+  return ebayTracking() || Object.values(AFFILIATE_LINKS).some(Boolean);
 }
-const AFFILIATE_DISCLOSURE = 'Some links are affiliate links — we may earn a small commission at no extra cost to you.';
+const AFFILIATE_DISCLOSURE = 'Some links are affiliate links, including eBay links through the eBay Partner Network. If you buy through them we may earn a small commission at no extra cost to you.';
+const EBAY_DISCLOSURE = 'Affiliate link: we may earn a small commission from eBay (eBay Partner Network) at no extra cost to you.';
 
 async function loadAffiliateSettings(){
   if(typeof sb === 'undefined' || !sb) return;
@@ -6074,7 +6084,7 @@ function priceLinksHtml(body, label){
   }
   if(!links.length) return '';
   return `<div class="market-links"><span class="market-links-label">${label || 'Find this card:'}</span>` +
-    links.map(([label, url]) => `<a class="market-link" href="${escapeHtml(url)}" target="_blank" rel="noopener">${label} &#8599;</a>`).join('') +
+    links.map(([label, url]) => `<a class="market-link" href="${escapeHtml(url)}" target="_blank" rel="noopener${/ebay/i.test(label) && ebayTracking() ? ' sponsored' : ''}">${label} &#8599;</a>`).join('') +
     (hint ? `<div class="market-hint"><span>Chinese prices are easiest to find in a Chinese trading app. Most listings are app-only (no web link) and some need a sign-in to open photos &mdash; copy the name and search there.</span><button type="button" class="market-copy" data-copy="${escapeHtml(name)}" onclick="cbCopyHint(this)">Copy card name</button></div>` : '') +
     `<div class="market-disclaimer">Not affiliated with or endorsed by ${who}. Some sites may have limited access or require a login depending on your country. We're working to find more reliable options.${anyAffiliateActive() ? ' ' + AFFILIATE_DISCLOSURE : ''}</div></div>`;
 }
@@ -6536,7 +6546,7 @@ async function fillEbayPrice(kind, item){
   const url = ebayLink('https://www.ebay.com/sch/i.html?_nkw=' + encodeURIComponent(res.query || item.name) + '&_sop=15&LH_BIN=1');
   el.innerHTML = `<div class="cbp-k">eBay asking price</div>
     <div class="cbp-meta"><b>${escapeHtml(displayMoney(res.low))}</b> lowest of ${res.count} matching eBay listings${kind === 'prod' ? ' (new)' : ''}, before shipping. Asking prices, not sold prices.
-    <a href="${escapeHtml(url)}" target="_blank" rel="noopener sponsored">See them on eBay &#8599;</a></div>`;
+    <a href="${escapeHtml(url)}" target="_blank" rel="noopener sponsored">See them on eBay &#8599;</a>${ebayTracking() ? '<br><small>' + escapeHtml(EBAY_DISCLOSURE) + '</small>' : ''}</div>`;
 }
 
 /* ---------- Disclaimer ---------- */
