@@ -69,3 +69,6 @@ To fix one: drop the picture into this `add-card-pictures/` folder (name the fil
 - [ ] Regional Open Playmat - Risen Altar (Shenyang Top 64) - right side of the mat cut off
 - [ ] Regional Open Season 5 Player Card Brick (Pink) - small product render
 - [ ] National Open Season 4 Free Draft Voucher - small, quantity badge over one corner
+
+## Resonance Open (China)
+- [ ] Resonance Open Playmat - Mystic Vortex (current picture is soft)
