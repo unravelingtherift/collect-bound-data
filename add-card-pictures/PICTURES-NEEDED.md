@@ -61,5 +61,14 @@ To fix one: drop the picture into this `add-card-pictures/` folder (name the fil
 - [ ] HEARTSTEEL: Yone, Kayn, Ezreal, K'Sante, Aphelios, Sett
 - [ ] K/DA: Seraphine, Akali, Evelynn, Ahri, Kai'Sa
 
+## Regional Open / National Open (China), added 2026-11-28
+- [ ] Jayce - Brilliant Inventor (Regional Open Shenyang Champion) - only a tiny poster thumbnail
+- [ ] Jayce - Brilliant Inventor (Regional Open Shenyang Top 4) - only a tiny poster thumbnail
+- [ ] Jayce - Brilliant Inventor (Regional Open Shenyang Top 8) - only a tiny poster thumbnail
+- [ ] Jayce - Brilliant Inventor (Regional Open Shenyang Top 32) - only a tiny poster thumbnail
+- [ ] Regional Open Playmat - Risen Altar (Shenyang Top 64) - right side of the mat cut off
+- [ ] Regional Open Season 5 Player Card Brick (Pink) - small product render
+- [ ] National Open Season 4 Free Draft Voucher - small, quantity badge over one corner
+
 ## Resonance Open (China)
 - [ ] Resonance Open Playmat - Mystic Vortex (current picture is soft)
