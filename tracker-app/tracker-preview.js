@@ -6509,6 +6509,12 @@ function filterProductsByChip(btn){
 
 /* ---------- Details window ---------- */
 
+// Where-to-buy links for sealed product in every language (eBay plus that language's usual
+// shops), same link set as cards. Everyone sees them, like the eBay asking price.
+function productFindLinksHtml(p){
+  if(!p || !p.name) return '';
+  return priceLinksHtml({card_name:p.name, card_language:p.language || 'English'}, 'Find this product:');
+}
 function openProductModal(id){
   const p = PRODUCTS.find(x=>x.id===id);
   if(!p) return;
@@ -6556,6 +6562,7 @@ function openProductModal(id){
     </div>` : ''}
     <div class="modal-actions"><a href="#" onclick="toggleWish('prod:${p.id}');reopenCurrentModal();return false;">${wishOn('prod:' + p.id) ? '&#9829; On your wishlist' : '&#9825; Add to wishlist'}</a></div>
     <div id="cbEbay"></div>
+    ${productFindLinksHtml(p)}
   `;
   document.getElementById('modalBackdrop').classList.add('open');
   updateModalNavButtons();
