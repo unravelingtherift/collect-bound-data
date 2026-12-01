@@ -26,12 +26,27 @@
     background: #0e111e; font: 12px Georgia, serif; color: #8f8a7d;
   }
   #cb-site-strip a { color: #d4af5f; text-decoration: none; }
+  #cb-repair { position: fixed; left: 0; right: 0; bottom: 0; top: var(--cb-appbar-h);
+    display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; }
+  .cb-repair-box { max-width: 420px; text-align: center; color: #d8d2c2; font: 16px/1.5 Georgia, serif; }
+  .cb-repair-icon { font-size: 44px; margin-bottom: 8px; }
+  .cb-repair-box h1 { font-family: Cinzel, Georgia, serif; color: #f0cd72; font-size: 22px; margin: 0 0 12px; }
+  .cb-repair-box p { margin: 0 0 10px; }
+  .cb-repair-btn { display: inline-block; margin-top: 10px; padding: 11px 18px; border-radius: 8px;
+    background: linear-gradient(#f1d78f,#d9b45a); color: #2a2008; text-decoration: none; font: 700 14px system-ui, sans-serif; }
 </style>
 <script src="/nav.js"></script>
 </head>
 <body>
-<div id="cb-site-strip"><a id="cb-site-open" href="#" target="_blank" rel="noopener">Open in browser ↗</a></div>
-<iframe id="cb-site-frame" title="Unraveling the Rift" allow="fullscreen; clipboard-write"></iframe>
+<div id="cb-repair">
+  <div class="cb-repair-box">
+    <div class="cb-repair-icon">&#128295;</div>
+    <h1 id="cb-repair-title">Under repair</h1>
+    <p>This section isn&rsquo;t working inside the app right now. We&rsquo;re fixing it and it&rsquo;ll be back soon.</p>
+    <p>You can still use it on the website:</p>
+    <a id="cb-site-open" class="cb-repair-btn" href="#" target="_blank" rel="noopener">Open on the website &#8599;</a>
+  </div>
+</div>
 <script>
 /* Lore Codex and Play Simulator live on the Squarespace site. Until their code is
    in the repo, the app shows the site's page here, under the app's top bar, so
@@ -46,7 +61,7 @@
   var page = PAGES[key] || PAGES.lore;
   var url = SITE + page.path;
   document.title = page.title + ' · Collection-Bound';
-  document.getElementById('cb-site-frame').src = url;
+  document.getElementById('cb-repair-title').textContent = page.title + ' is under repair';
   document.getElementById('cb-site-open').href = url;
 })();
 
