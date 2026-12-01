@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 if(window.__utrq) return; window.__utrq=true;
-var RAW='https://raw.githubusercontent.com/unravelingtherift/collect-bound-data/main/';
+var RAW='https://app.unravelingtherift.com/';
 var LINKS={patreon:'https://www.patreon.com/c/UnravelingtheRift',tracker:'/collection-bound/tracker',member:'/membership-page'};
 var STD=['Ionia','Demacia','Zaun','Noxus','Freljord','Shurima','Piltover','Mount Targon','Bilgewater','The Void','Ixtal','Bandle City','Shadow Isles'];
 var css='\

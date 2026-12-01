@@ -1,6 +1,6 @@
 /* Unraveling the Rift · Lore Codex · Music tab
    Usage: <div id="utr-music-mount"></div>
-          <script src="https://cdn.jsdelivr.net/gh/unravelingtherift/collect-bound-data@main/codex/music/music-tab.js"></script>
+          <script src="https://app.unravelingtherift.com/codex/music/music-tab.js"></script>
    Add data-bleed="true" on the mount to stretch it edge to edge (for a standalone page). */
 (function(){
   var mount=document.getElementById('utr-music-mount');
@@ -26,7 +26,7 @@
 
   var RIOT = 'https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/';
   var RQ = '-744x1039.png?accountingTag=RB&fm=webp&q=80&w=481';
-  var JD = 'https://cdn.jsdelivr.net/gh/unravelingtherift/collect-bound-data@main/codex/img/music/';
+  var JD = 'https://app.unravelingtherift.com/codex/img/music/';
   var WIKI = 'https://wiki.leagueoflegends.com/en-us/images/thumb/';
   var HOVER = window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches;
   /* Song clips: official 30-second previews from Apple Music, played with a normal audio
