@@ -2,14 +2,13 @@
   Riftbound Play Simulator — Squarespace loader
   Paste this whole snippet into the Code Block on the Play Simulator page
   (replacing the simulator code that's there now).
-  It loads the real simulator from the collect-bound-data GitHub repo
+  It loads the real simulator from app.unravelingtherift.com (published from the collect-bound-data repo)
   (simulator/riftbound-play-simulator.html), so updates happen in GitHub and this
   snippet never needs to change.
 
   Speed: the browser keeps a copy of the simulator, so return visits show it right away.
   A fresh copy is always fetched too; if it arrives quickly it's shown, otherwise it's
-  saved for the next visit. Merged updates reach the live page within a few minutes
-  (the "Refresh simulator on CDN" workflow clears the CDN copy after each merge).
+  saved for the next visit. Merged updates reach the live page as soon as Cloudflare finishes publishing (a minute or two).
 
   Preview a proposed update: add ?preview=BRANCH-NAME to the page address,
   e.g. /riftbound-play-tutorial-simulator?preview=simulator-on-github
@@ -17,7 +16,7 @@
 <div id="rift-simulator-root" style="min-height:70vh;"></div>
 <script>
 (function () {
-  var REPO = 'unravelingtherift/collect-bound-data';
+  var SITE = 'https://app.unravelingtherift.com/';
   var FILE = 'simulator/riftbound-play-simulator.html';
   var CACHE_KEY = 'utr-play-simulator-v1';
   var WAIT_FOR_FRESH = 500; // ms to wait for a fresh copy before showing the saved one
@@ -41,27 +40,23 @@
     });
   }
 
-  // Live page: load main from jsDelivr, falling back to GitHub directly.
+  // Live page: load the published copy from app.unravelingtherift.com.
   function loadMain() {
-    return get('https://cdn.jsdelivr.net/gh/' + REPO + '@main/' + FILE)
-      .catch(function () { return get('https://raw.githubusercontent.com/' + REPO + '/main/' + FILE); });
+    return get(SITE + FILE);
   }
 
-  // Preview: load the exact latest commit of the branch so a preview is never stale.
+  // Preview: Cloudflare publishes every branch at its own address
+  // (lowercase, other characters turned into dashes, first 28 characters).
+  function branchSite(branch) {
+    var alias = branch.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+/, '').slice(0, 28).replace(/-+$/, '');
+    return 'https://' + alias + '.collection-bound.pages.dev/';
+  }
   function loadPreview(branch) {
-    return fetch('https://api.github.com/repos/' + REPO + '/commits/' + encodeURIComponent(branch),
-                 { headers: { Accept: 'application/vnd.github.sha' }, cache: 'no-store' })
-      .then(function (r) { return r.ok ? r.text() : branch; })
-      .then(function (t) { t = (t || '').trim(); return /^[0-9a-f]{40}$/.test(t) ? t : branch; })
-      .catch(function () { return branch; })
-      .then(function (v) {
-        return get('https://cdn.jsdelivr.net/gh/' + REPO + '@' + v + '/' + FILE)
-          .catch(function () { return get('https://raw.githubusercontent.com/' + REPO + '/' + v + '/' + FILE); })
-          .then(function (html) {
-            // Show the branch's own images (including new ones not merged yet)
-            return html.split('collect-bound-data@main/').join('collect-bound-data@' + v + '/');
-          });
-      });
+    var base = branchSite(branch);
+    return get(base + FILE).then(function (html) {
+      // Show the branch's own images (including new ones not merged yet)
+      return html.split(SITE).join(base);
+    });
   }
 
   var shown = false;

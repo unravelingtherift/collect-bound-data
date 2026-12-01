@@ -1,3 +1,9 @@
+// Pictures and site files are published at app.unravelingtherift.com (the data
+// repo is private), so older jsDelivr/GitHub addresses saved in the database are
+// rewritten on the way out. New rows can use either form.
+const OLD_FILE_HOSTS = /https:\/\/(?:cdn\.jsdelivr\.net\/gh\/unravelingtherift\/collect-bound-data@[^\/"]+|raw\.githubusercontent\.com\/unravelingtherift\/collect-bound-data\/[^\/"]+)\//g;
+const siteFiles = (json: string) => json.replace(OLD_FILE_HOSTS, "https://app.unravelingtherift.com/");
+
 // get-promos — Collection-Bound Promos & Collectibles catalog (Supabase Edge Function)
 //
 // Same pattern as get-cards:
@@ -36,7 +42,7 @@ const RATE_MAX = 30;              // ...this many calls per IP (a full load is ~
 const PUBLIC_KEYS = ['r', 'id', 'st', 'cat', 'nm', 'se', 'ty', 'tg', 'do', 'ra', 'la', 'img', 'fo', 'pt', 'pi', 'cn', 'ev', 'nn', 'tn', 'me', 'bm', 'pw'];
 
 const json = (body: unknown, status = 200, extra: Record<string, string> = {}) =>
-  new Response(JSON.stringify(body), {
+  new Response(siteFiles(JSON.stringify(body)), {
     status,
     headers: { ...corsHeaders, 'Content-Type': 'application/json', ...extra },
   });
