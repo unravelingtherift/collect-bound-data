@@ -7332,3 +7332,19 @@ function cbShowAppSteps(){
     </div></div>`;
   document.body.appendChild(box);
 }
+
+// Credit note under the Riot disclaimer. Added from here so the Squarespace page
+// doesn't need its pasted markup updated.
+(function cbResearchNote(){
+  function put(){
+    const f = document.querySelector('.app-footer');
+    if(!f || document.getElementById('cbResearchNote')) return !!f;
+    const p = document.createElement('div');
+    p.id = 'cbResearchNote';
+    p.style.marginTop = '8px';
+    p.textContent = 'Card art and game content belong to Riot Games. Our research, event details and compiled data are our own work. Please don\u2019t copy, scrape or republish them without credit to Unraveling the Rift.';
+    f.appendChild(p);
+    return true;
+  }
+  if(!put()){ let n = 0; const t = setInterval(()=>{ if(put() || ++n > 20) clearInterval(t); }, 500); }
+})();
