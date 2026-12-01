@@ -1,7 +1,19 @@
 {
   "_about": "Riot posts already reviewed for the Starter Handbook. The weekly update task only considers posts published after checked_through or not listed below, and adds every post it reviews here (including ones it decided not to use).",
-  "checked_through": "2026-11-20",
+  "checked_through": "2026-12-01",
   "posts": [
+    {
+      "url": "https://playriftbound.com/ko-kr/news/announcements/spiritforged-kr-launch-reveal",
+      "published": "2026-11-27",
+      "result": "added",
+      "note": "Korea (regional): Spiritforged launches in Korea Dec 11, 2026 (Korean release table, Korean Standard panel, Legend Finder Korea note, Korea ban note). New keywords already covered globally, not repeated."
+    },
+    {
+      "url": "https://playriftbound.com/ko-kr/news/announcements/riftbound-origin-kr-major-tournament",
+      "published": "2026-11-21",
+      "result": "added",
+      "note": "Korea (regional): official Origin Korea Major details - format, Day 2 cut, full prize ladder, promos, side events, prize wall (Korea spotlight panel; source switched from Kukmin Ilbo to Riot)."
+    },
     {
       "url": "https://www.kmib.co.kr/en/article/20261123501711",
       "published": "2026-11-23",
