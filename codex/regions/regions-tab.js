@@ -1,13 +1,13 @@
 /* Unraveling the Rift · Lore Codex · Regions & Locations tab
    Usage: <div id="utr-regions-mount" data-bleed="true"></div>
-          <script src="https://app.unravelingtherift.com/codex/regions/regions-tab.js"></script>
+          <script src="https://cdn.jsdelivr.net/gh/unravelingtherift/collect-bound-data@main/codex/regions/regions-tab.js"></script>
    Region text is built in (and can be overridden by codex/regions/regions.json). Cards load live from the
    same set files as the Lore Codex, so new cards appear here automatically. */
 (function(){
 'use strict';
 var mount=document.getElementById('utr-regions-mount');
 if(!mount||mount.dataset.loaded) return; mount.dataset.loaded='1';
-var BASE='https://app.unravelingtherift.com/';
+var BASE='https://raw.githubusercontent.com/unravelingtherift/collect-bound-data/main/';
 var SETS=['ogn','ogs','sfd','unl','ven','rad'];
 var SET_NAME={OGN:'Origins',OGS:'Proving Grounds',SFD:'Spiritforged',UNL:'Unleashed',VEN:'Vendetta',RAD:'Radiance'};
 var SET_TOTAL={OGN:298,OGS:24,SFD:221,UNL:219,VEN:166,RAD:167};

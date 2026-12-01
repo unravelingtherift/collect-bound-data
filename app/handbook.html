@@ -35,6 +35,7 @@
    handbook PR shows up here too. */
 (function () {
   var FILE = 'handbook/riftbound-starter-handbook.html';
+  var REPO = 'unravelingtherift/collect-bound-data';
   var root = document.getElementById('rift-handbook-root');
 
   function get(url) {
@@ -74,7 +75,8 @@
       '<br><button onclick="location.reload()">Try again</button></div>';
   }
 
-  get('/' + FILE)
+  get('https://cdn.jsdelivr.net/gh/' + REPO + '@main/' + FILE)
+    .catch(function () { return get('https://raw.githubusercontent.com/' + REPO + '/main/' + FILE); })
     .then(render)
     .catch(fail);
 })();

@@ -12,7 +12,7 @@
  *   - the tracker code itself (tracker-app/ on jsDelivr): network first, cached copy only
  *     when offline, so merged tracker PRs show up in the app right away.
  */
-const CACHE_VERSION = 'cb-v6';
+const CACHE_VERSION = 'cb-v5';
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const DATA_CACHE = `${CACHE_VERSION}-data`;
 
@@ -37,6 +37,8 @@ const NEVER_CACHE = [
 ];
 
 const DATA_HOSTS = [
+  'cdn.jsdelivr.net',
+  'raw.githubusercontent.com',
   'ddragon.leagueoflegends.com',
 ];
 
@@ -79,6 +81,12 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Our own files: cache first, update in the background.
+  if (url.origin === self.location.origin) {
+    event.respondWith(staleWhileRevalidate(req, SHELL_CACHE));
+    return;
+  }
+
   // Tracker and handbook code: always try for the newest version first.
   if (url.pathname.includes('/tracker-app/') || url.pathname.includes('/handbook/')) {
     event.respondWith(
@@ -92,13 +100,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Our own files (app shell, pictures, card data): cache first, update in the background.
-  if (url.origin === self.location.origin) {
-    event.respondWith(staleWhileRevalidate(req, url.pathname.match(/\.(json|webp|png|jpe?g)$/i) ? DATA_CACHE : SHELL_CACHE));
-    return;
-  }
-
-  // Card data and images from elsewhere.
+  // Card data and images.
   const isImage = req.destination === 'image';
   if (isImage || DATA_HOSTS.some((h) => url.hostname.endsWith(h))) {
     event.respondWith(staleWhileRevalidate(req, DATA_CACHE));

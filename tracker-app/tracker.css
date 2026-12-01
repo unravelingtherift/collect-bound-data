@@ -65,7 +65,7 @@
       radial-gradient(1200px 700px at 15% -10%, rgba(201,164,76,0.08), transparent 60%),
       radial-gradient(900px 600px at 100% 0%, rgba(122,99,201,0.07), transparent 55%),
       linear-gradient(rgba(20,36,52,0.80), rgba(20,36,52,0.80)),
-      url("https://app.unravelingtherift.com/collect-bound-bg.jpg");
+      url("https://cdn.jsdelivr.net/gh/unravelingtherift/collect-bound-data@main/collect-bound-bg.jpg");
     background-repeat: no-repeat, no-repeat, no-repeat, no-repeat;
     background-size: auto, auto, cover, cover;
     background-position: center, center, center, center;
