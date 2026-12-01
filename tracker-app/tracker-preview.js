@@ -2583,9 +2583,7 @@ const GITHUB_REPO = 'collect-bound-data';
 const GITHUB_BRANCH = 'main';
 
 function ghUrl(filename){
-  // Site files are published by Cloudflare Pages at app.unravelingtherift.com
-  // (same paths as in the repo), so the data repo itself can stay private.
-  return `https://app.unravelingtherift.com/${filename}`;
+  return `https://cdn.jsdelivr.net/gh/${GITHUB_USER}/${GITHUB_REPO}@${GITHUB_BRANCH}/${filename}`;
 }
 
 function cardApiUrl(){ return `${SUPABASE_URL}/functions/v1/get-cards`; }

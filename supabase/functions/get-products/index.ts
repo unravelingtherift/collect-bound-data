@@ -1,9 +1,3 @@
-// Pictures and site files are published at app.unravelingtherift.com (the data
-// repo is private), so older jsDelivr/GitHub addresses saved in the database are
-// rewritten on the way out. New rows can use either form.
-const OLD_FILE_HOSTS = /https:\/\/(?:cdn\.jsdelivr\.net\/gh\/unravelingtherift\/collect-bound-data@[^\/"]+|raw\.githubusercontent\.com\/unravelingtherift\/collect-bound-data\/[^\/"]+)\//g;
-const siteFiles = (json: string) => json.replace(OLD_FILE_HOSTS, "https://app.unravelingtherift.com/");
-
 // get-products — sealed product list for the Collection-Bound tracker (Supabase Edge Function)
 //
 // Returns 200 products per call ({ total, data }), oldest row first. The list lives in the
@@ -59,5 +53,5 @@ Deno.serve(async (req: Request) => {
   if (!r.ok) return new Response(JSON.stringify({ error: 'unavailable' }), { status: 502, headers: headers(origin) });
   const total = parseInt((r.headers.get('content-range') || '').split('/')[1] || '0', 10) || 0;
   const rows = await r.json();
-  return new Response(siteFiles(JSON.stringify({ total, data: rows.map((x: { data: unknown }) => x.data) })), { headers: headers(origin) });
+  return new Response(JSON.stringify({ total, data: rows.map((x: { data: unknown }) => x.data) }), { headers: headers(origin) });
 });

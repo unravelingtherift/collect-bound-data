@@ -2,12 +2,13 @@
   Riftbound Starter Handbook — Squarespace loader
   Paste this whole snippet into the Starter Handbook page's
   Page Settings > Advanced > Page Header Code Injection (replacing what's there).
-  It loads the real handbook from app.unravelingtherift.com (published from the collect-bound-data repo), so content
+  It loads the real handbook from the collect-bound-data GitHub repo, so content
   updates happen in GitHub and this snippet never needs to change.
 
   Speed: the browser keeps a copy of the handbook, so return visits show it right away.
   A fresh copy is always fetched too; if it arrives quickly it's shown, otherwise it's
-  saved for the next visit. Merged updates reach the live page as soon as Cloudflare finishes publishing (a minute or two).
+  saved for the next visit. Merged updates reach the live page within a few minutes
+  (the "Refresh handbook on CDN" workflow clears the CDN copy after each merge).
 
   Preview a proposed update: add ?preview=BRANCH-NAME to the page address,
   e.g. /starter-handbook?preview=handbook-update-2026-10-19
@@ -15,7 +16,7 @@
 <div id="rift-handbook-root" style="min-height:100vh;background:#291B43;"></div>
 <script>
 (function () {
-  var SITE = 'https://app.unravelingtherift.com/';
+  var REPO = 'unravelingtherift/collect-bound-data';
   var FILE = 'handbook/riftbound-starter-handbook.html';
   var CACHE_KEY = 'utr-starter-handbook-v1';
   var WAIT_FOR_FRESH = 500; // ms to wait for a fresh copy before showing the saved one
@@ -39,23 +40,27 @@
     });
   }
 
-  // Live page: load the published copy from app.unravelingtherift.com.
+  // Live page: load main from jsDelivr, falling back to GitHub directly.
   function loadMain() {
-    return get(SITE + FILE);
+    return get('https://cdn.jsdelivr.net/gh/' + REPO + '@main/' + FILE)
+      .catch(function () { return get('https://raw.githubusercontent.com/' + REPO + '/main/' + FILE); });
   }
 
-  // Preview: Cloudflare publishes every branch at its own address
-  // (lowercase, other characters turned into dashes, first 28 characters).
-  function branchSite(branch) {
-    var alias = branch.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+/, '').slice(0, 28).replace(/-+$/, '');
-    return 'https://' + alias + '.collection-bound.pages.dev/';
-  }
+  // Preview: load the exact latest commit of the branch so a preview is never stale.
   function loadPreview(branch) {
-    var base = branchSite(branch);
-    return get(base + FILE).then(function (html) {
-      // Show the branch's own images (including new ones not merged yet)
-      return html.split(SITE).join(base);
-    });
+    return fetch('https://api.github.com/repos/' + REPO + '/commits/' + encodeURIComponent(branch),
+                 { headers: { Accept: 'application/vnd.github.sha' }, cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.text() : branch; })
+      .then(function (t) { t = (t || '').trim(); return /^[0-9a-f]{40}$/.test(t) ? t : branch; })
+      .catch(function () { return branch; })
+      .then(function (v) {
+        return get('https://cdn.jsdelivr.net/gh/' + REPO + '@' + v + '/' + FILE)
+          .catch(function () { return get('https://raw.githubusercontent.com/' + REPO + '/' + v + '/' + FILE); })
+          .then(function (html) {
+            // Show the branch's own images (including new ones not merged yet)
+            return html.split('collect-bound-data@main/').join('collect-bound-data@' + v + '/');
+          });
+      });
   }
 
   var shown = false;

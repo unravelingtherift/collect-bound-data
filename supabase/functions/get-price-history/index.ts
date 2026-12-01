@@ -1,9 +1,3 @@
-// Pictures and site files are published at app.unravelingtherift.com (the data
-// repo is private), so older jsDelivr/GitHub addresses saved in the database are
-// rewritten on the way out. New rows can use either form.
-const OLD_FILE_HOSTS = /https:\/\/(?:cdn\.jsdelivr\.net\/gh\/unravelingtherift\/collect-bound-data@[^\/"]+|raw\.githubusercontent\.com\/unravelingtherift\/collect-bound-data\/[^\/"]+)\//g;
-const siteFiles = (json: string) => json.replace(OLD_FILE_HOSTS, "https://app.unravelingtherift.com/");
-
 // get-price-history — Collection-Bound prices from saved daily data (Supabase Edge Function)
 //
 // Who can use what:
@@ -29,7 +23,7 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 const json = (body: unknown, status = 200) =>
-  new Response(siteFiles(JSON.stringify(body)), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+  new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 
 // @ts-ignore Deno global
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') || '';

@@ -79,7 +79,7 @@ def main():
         man = json.load(open(man_path))
         lines = []
         for it in man['items']:
-            url = f"https://app.unravelingtherift.com/{it['out']}"
+            url = f"https://cdn.jsdelivr.net/gh/{REPO}@{sha}/{it['out']}"
             q = lambda s: s.replace("'", "''")
             if it.get('promo'):
                 lines.append(

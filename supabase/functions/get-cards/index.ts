@@ -18,13 +18,6 @@
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
-// Pictures and site files are published at app.unravelingtherift.com (the data
-// repo is private), so older jsDelivr/GitHub addresses saved in the database are
-// rewritten on the way out. New rows can use either form.
-const OLD_FILE_HOSTS = /https:\/\/(?:cdn\.jsdelivr\.net\/gh\/unravelingtherift\/collect-bound-data@[^\/"]+|raw\.githubusercontent\.com\/unravelingtherift\/collect-bound-data\/[^\/"]+)\//g;
-const siteFiles = (json: string) => json.replace(OLD_FILE_HOSTS, "https://app.unravelingtherift.com/");
-
-
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
@@ -45,7 +38,7 @@ const corsHeaders = {
 };
 
 function jsonResponse(body: unknown, status = 200) {
-  return new Response(siteFiles(JSON.stringify(body)), {
+  return new Response(JSON.stringify(body), {
     status,
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
