@@ -499,17 +499,82 @@
       "note": "Index readable now; all prize articles listed there already checked"
     },
     "https://playriftbound.com/zh-cn/news/": {
-      "checked": "2026-11-28",
+      "checked": "2026-12-03",
       "handled": [],
       "note": "Index readable now; all prize articles listed there already checked"
+    },
+    "https://uvsgames.com/rqbolognaprizewall/": {
+      "checked": "2026-12-03",
+      "event_added": [
+        "Plated Legends: 16 Origins, 12 Spiritforged (28 total)",
+        "Double-Sized Battleground Card - Treasure Hoard",
+        "Double-Sized Battleground Card - Emperor's Dais"
+      ],
+      "already_on_tracker": [
+        "Riftbound Regional Qualifier: Bologna Commemorative Pin"
+      ],
+      "skipped_basic": [
+        "Origins and Spiritforged booster packs",
+        "Origins Champion Decks",
+        "Origins and Spiritforged set art sleeves",
+        "Origins and Spiritforged set playmats",
+        "League merch, not Riftbound: Corgi Corki / Battle Bunny Tibbers / Arcane Vi plush, Spirit Blossom Akana standees, Unlocked statues"
+      ]
+    },
+    "https://playriftbound.com/ko-kr/news/announcements/riftbound-origin-kr-major-tournament/": {
+      "checked": "2026-12-03",
+      "added": [
+        "오리진 넥서스 나이트 프로모션 팩 (Korean Origins Nexus Night Single Pack, product tab)"
+      ],
+      "research": [
+        "미스 포츈, 해적단 챔피언 프로모 카드",
+        "미스 포츈, 해적단 Top 8 프로모 카드",
+        "미스 포츈, 해적단 참가 프로모 카드",
+        "뼈분쇄자(Boneshiver) 프로모 카드",
+        "(MSI) 야스오 매트",
+        "(MSI) 미스포츈 매트",
+        "런칭 기념 아리 매트",
+        "런칭 기념 야스오 매트",
+        "런칭 기념 티셔츠 M/L/XL",
+        "참가 배지"
+      ],
+      "skipped_basic": [
+        "오리진 5장입 부스터 팩 / 박스, 14장입 부스터 박스",
+        "League merch, not Riftbound: mousepads, statues, figures, hats, plush, notebooks",
+        "Standard metal plate cards (Best-of-Legend, English, already on tracker)"
+      ]
+    },
+    "https://playriftbound.com/fr-fr/news/organizedplay/regional-championships-competitive-integrity-prizing/": {
+      "checked": "2026-12-03",
+      "handled": [],
+      "note": "Same prizes as the zh/ko versions; already on tracker"
+    },
+    "https://playriftbound.com/fr-fr/news/organizedplay/2026-regional-championship-info": {
+      "checked": "2026-12-03",
+      "handled": [],
+      "note": "Same RC Europe prizes as the en-us page; already on tracker"
+    },
+    "https://playriftbound.com/ko-kr/news/organizedplay/2026-regional-championship-info": {
+      "checked": "2026-12-03",
+      "handled": [],
+      "note": "Same RC Europe prizes as the en-us page; already on tracker"
+    },
+    "https://playriftbound.com/fr-fr/news/organizedplay/riftbound-2027-premier-play": {
+      "checked": "2026-12-03",
+      "handled": [],
+      "note": "No named physical prizes"
+    },
+    "https://playriftbound.com/ko-kr/news/organizedplay/riftbound-premier-play-early-2027-events": {
+      "checked": "2026-12-03",
+      "handled": [],
+      "note": "No named physical prizes"
     }
   },
   "not_read": {
-    "https://playriftbound.com/fr-fr/news/": "fetch blocked 2026-11-25, 2026-11-26",
-    "https://playriftbound.com/zh-cn/news/": "fetch blocked 2026-11-25, 2026-11-26",
+    "https://playriftbound.com/fr-fr/news/": "fetch blocked 2026-11-25, 2026-11-26, 2026-12-03",
     "https://playriftbound.com/ko-kr/news/": "fetch blocked 2026-11-25, 2026-11-26",
     "https://riftbound.zone/en/convergence-fest-prize-wall-plated-legends-tickets/": "RC North America prize wall catalog, fetch blocked 2026-11-25",
-    "https://uvsgames.com/rq-houston-prizewall/": "fetch blocked 2026-11-26",
+    "https://uvsgames.com/rq-houston-prizewall/": "fetch blocked 2026-11-26, 2026-12-03",
     "https://playriftbound.com/en-us/news/announcements/eyes-on-bologna-what-to-know/": "fetch blocked 2026-11-28 (Bologna swoogo prize page already checked)"
   }
 }
