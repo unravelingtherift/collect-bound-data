@@ -72,3 +72,6 @@ To fix one: drop the picture into this `add-card-pictures/` folder (name the fil
 
 ## Resonance Open (China)
 - [ ] Resonance Open Playmat - Mystic Vortex (current picture is soft)
+
+## Korean products
+- [ ] Origins Nexus Night Single Pack (Korean, prod-12-ko)
