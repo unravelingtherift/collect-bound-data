@@ -21,3 +21,9 @@ Add `?preview=BRANCH-NAME` to the Play Simulator address, for example
 ## If the live page doesn't show a merged change
 
 Go to **Actions → Refresh simulator on CDN → Run workflow**, then reload the page.
+
+## Decks and card text
+
+Free Play has seven decks: Jayce, Zed, Shen, Viktor and Lillia, plus Riot's two Radiance Showdown decks, Evelynn (Body / Chaos) and Seraphine (Mind / Order). Only cards in these decks are implemented in the rules engine.
+
+The Radiance card text was transcribed from Riot's official card images (the same images the tracker uses). Riot's Radiance errata is applied: Elnuk Herd says "a friendly unit", and Last Caress uses the updated wording. The Radiance decks bring in Hidden (face-down cards at a battlefield you control), Show Off, Deploy gear, Predict, Accelerate, Ambush, Stun, Backline, Buff and Gold tokens.
