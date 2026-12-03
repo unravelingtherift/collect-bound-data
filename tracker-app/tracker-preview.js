@@ -7009,12 +7009,22 @@ function deckLimitGate(){
   document.getElementById('modalBackdrop').classList.add('open');
   if(typeof updateModalNavButtons === 'function') updateModalNavButtons();
 }
-function deckAdd(key, delta){
+function deckAdd(key, delta, el){
   const d = deckCur(); if(!d) return;
   const n = Math.max(0, Math.min(99, (d.cards[key]||0) + delta));
   if(n) d.cards[key] = n; else delete d.cards[key];
   d.updated = new Date().toISOString();
+  // Keep the row you clicked in the same spot on screen after the list redraws.
+  const anchor = el && el.closest ? el.closest('[data-anchor]') : null;
+  const aid = anchor ? anchor.getAttribute('data-anchor') : null;
+  const top = anchor ? anchor.getBoundingClientRect().top : null;
+  const sx = window.scrollX, sy = window.scrollY;
   deckPersist(); renderDecks();
+  try{
+    const again = aid ? document.querySelector('[data-anchor="' + aid.replace(/["\\]/g,'\\$&') + '"]') : null;
+    if(again && top !== null) window.scrollTo(sx, window.scrollY + again.getBoundingClientRect().top - top);
+    else window.scrollTo(sx, sy);
+  }catch(e){ window.scrollTo(sx, sy); }
 }
 // Parse pasted deck text: "3 Name", "3x Name", "Name x3", "Name", optionally "SET-123". Section headers are skipped.
 function deckParse(text){
@@ -7193,11 +7203,82 @@ function deckImportOpen(){
       <input id="dkImpName" class="dk-input" placeholder="Deck name (optional)" maxlength="60">
       <textarea id="dkImpText" class="dk-text" rows="10" placeholder="3 Card Name&#10;2 Another Card"></textarea>
       <div class="dk-row"><input type="file" id="dkImpFile" accept=".txt,.json,text/plain,application/json"><button class="mg-btn" onclick="deckImportGo()">Import</button></div>
+      <div id="dkImpDrop" class="dk-drop" tabindex="0">
+        <b>Or drop a picture of a deck here</b>
+        <span class="dk-dim">A screenshot of a deck list or a photo of the cards works best when the card names are easy to read. We'll fill in the list above so you can check it before importing.</span>
+        <label class="dk-btn">Choose a picture<input type="file" id="dkImpPic" accept="image/*" hidden></label>
+      </div>
       <div id="dkImpReport" class="dk-dim"></div>
     </div>`;
+  deckPicSetup();
   document.getElementById('modalBackdrop').classList.add('open');
   const f = document.getElementById('dkImpFile');
   f.addEventListener('change', () => { const file = f.files[0]; if(!file) return; const r = new FileReader(); r.onload = () => { document.getElementById('dkImpText').value = String(r.result||''); const n = document.getElementById('dkImpName'); if(!n.value) n.value = file.name.replace(/\.(txt|json)$/i,''); }; r.readAsText(file); });
+}
+/* Read card names from a deck picture (runs in the browser; nothing is uploaded). */
+let DECK_OCR_LOADING = null;
+function deckOcrLib(){
+  if(window.Tesseract) return Promise.resolve(window.Tesseract);
+  if(DECK_OCR_LOADING) return DECK_OCR_LOADING;
+  DECK_OCR_LOADING = new Promise((ok, bad) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+    s.onload = () => window.Tesseract ? ok(window.Tesseract) : bad(new Error('reader missing'));
+    s.onerror = () => { DECK_OCR_LOADING = null; bad(new Error('could not load the reader')); };
+    document.head.appendChild(s);
+  });
+  return DECK_OCR_LOADING;
+}
+function deckPicSetup(){
+  const z = document.getElementById('dkImpDrop'), f = document.getElementById('dkImpPic'); if(!z || !f) return;
+  const take = file => { if(file && /^image\//.test(file.type)) deckReadPicture(file); };
+  f.addEventListener('change', () => take(f.files[0]));
+  ['dragenter','dragover'].forEach(ev => z.addEventListener(ev, e => { e.preventDefault(); z.classList.add('on'); }));
+  ['dragleave','drop'].forEach(ev => z.addEventListener(ev, e => { e.preventDefault(); z.classList.remove('on'); }));
+  z.addEventListener('drop', e => { const dt = e.dataTransfer; take(dt && dt.files && dt.files[0]); });
+  const modal = document.getElementById('modalBody');
+  if(modal) modal.addEventListener('paste', e => { const it = [...((e.clipboardData && e.clipboardData.items) || [])].find(i => /^image\//.test(i.type)); if(it){ e.preventDefault(); take(it.getAsFile()); } });
+}
+function deckLev(a, b){
+  if(a === b) return 0; const m = a.length, n = b.length; if(!m || !n) return m || n;
+  let prev = Array.from({length:n+1}, (_, j) => j);
+  for(let i = 1; i <= m; i++){ const cur = [i]; for(let j = 1; j <= n; j++) cur[j] = Math.min(prev[j]+1, cur[j-1]+1, prev[j-1] + (a[i-1] === b[j-1] ? 0 : 1)); prev = cur; }
+  return prev[n];
+}
+// Turn the text read from a picture into deck lines ("3 Card Name").
+function deckMatchOcr(text){
+  const idx = deckIndex(); const names = [...idx.byName.keys()].filter(n => n.length >= 3).sort((a,b) => b.length - a.length);
+  const out = new Map(); const order = [];
+  const add = (nn, q) => { const c = idx.byName.get(nn)[0]; const label = c.name; if(!out.has(label)){ out.set(label, 0); order.push(label); } out.set(label, out.get(label) + q); };
+  String(text||'').split(/\r?\n/).forEach(raw => {
+    let line = raw.replace(/[|_~=*•·]+/g,' ').trim(); if(line.length < 3) return;
+    let q = 1, m;
+    if((m = line.match(/^(\d{1,2})\s*[xX×]?\s+(.+)$/))){ q = +m[1]; line = m[2]; }
+    else if((m = line.match(/^(.+?)\s*[xX×]\s*(\d{1,2})\s*$/))){ q = +m[2]; line = m[1]; }
+    else if((m = line.match(/^[xX×]\s*(\d{1,2})\s+(.+)$/))){ q = +m[1]; line = m[2]; }
+    if(q < 1 || q > 12) q = 1;
+    const n = deckNorm(line); if(n.length < 3) return;
+    let hit = null;
+    if(idx.byName.has(n)) hit = n;
+    if(!hit) hit = names.find(nm => nm.length >= 5 && (' ' + n + ' ').includes(' ' + nm + ' ')) || null;
+    if(!hit){ let best = null, bd = 99; names.forEach(nm => { if(Math.abs(nm.length - n.length) > 3) return; const dd = deckLev(n, nm); if(dd < bd){ bd = dd; best = nm; } }); if(best && bd <= Math.max(1, Math.floor(best.length / 6))) hit = best; }
+    if(hit) add(hit, q);
+  });
+  return order.map(l => out.get(l) + ' ' + l);
+}
+function deckReadPicture(file){
+  const rep = document.getElementById('dkImpReport'); const z = document.getElementById('dkImpDrop');
+  rep.textContent = 'Reading the picture… this can take up to a minute the first time.';
+  if(z) z.classList.add('busy');
+  deckOcrLib().then(T => T.recognize(file, 'eng')).then(r => {
+    if(z) z.classList.remove('busy');
+    const lines = deckMatchOcr(r && r.data ? r.data.text : '');
+    if(!lines.length){ rep.textContent = "We couldn't read any card names from that picture. Try a sharper screenshot where the names are easy to read, or paste the list instead."; return; }
+    const ta = document.getElementById('dkImpText'); ta.value = (ta.value.trim() ? ta.value.trim() + '\n' : '') + lines.join('\n');
+    const nm = document.getElementById('dkImpName'); if(nm && !nm.value) nm.value = 'Deck from picture';
+    const total = lines.reduce((a, l) => a + (+l.split(' ')[0] || 0), 0);
+    rep.innerHTML = 'Found <b>' + lines.length + '</b> different cards (' + total + ' total). Check the list above, fix any counts, then press <b>Import</b>.';
+  }).catch(() => { if(z) z.classList.remove('busy'); rep.textContent = "The picture reader couldn't start. Check your connection and try again, or paste the list instead."; });
 }
 function deckImportGo(){
   const text = document.getElementById('dkImpText').value; const rep = document.getElementById('dkImpReport');
@@ -7226,7 +7307,8 @@ function deckSearchHtml(d){
   const seen = new Set(); const out = [];
   deckIndex().byKey.forEach((e, k) => { const c = e.card; if(out.length < 12 && deckNorm(c.name).includes(q) && !seen.has(k)){ seen.add(k); out.push({k, c}); } });
   if(!out.length) return '<div class="dk-dim">No cards match.</div>';
-  return out.map(x => `<button class="dk-hit" data-k="${escapeHtml(x.k)}" onclick="deckAdd(this.dataset.k,1)">${x.c.img ? `<img src="${escapeHtml(x.c.img)}" alt="" loading="lazy">` : ''}<span>${escapeHtml(deckDisplayName(x.c))}<small>${escapeHtml(x.c.setCode)} ${escapeHtml(x.c.collectorNum||'')}</small></span><b>+</b></button>`).join('');
+  return out.map(x => { const n = (d && d.cards[x.k]) || 0;
+    return `<button class="dk-hit" data-k="${escapeHtml(x.k)}" data-anchor="hit|${escapeHtml(x.k)}" onclick="deckAdd(this.dataset.k,1,this)">${x.c.img ? `<img src="${escapeHtml(x.c.img)}" alt="" loading="lazy">` : ''}<span>${escapeHtml(deckDisplayName(x.c))}<small>${escapeHtml(x.c.setCode)} ${escapeHtml(x.c.collectorNum||'')}</small></span>${n ? `<em class="dk-hit-n" title="In this deck">${n}</em>` : ''}<b>+</b></button>`; }).join('');
 }
 function renderDecks(){
   if(!deckEnsureUI()) return;
@@ -7247,9 +7329,9 @@ function renderDecks(){
       let cls = 'ok', note = 'Owned';
       if(own < want){ cls = 'miss'; note = own ? 'Need ' + (want-own) + ' more' : 'Not owned'; }
       else if(st.club && own - other < want){ cls = 'warn'; note = 'Also in another deck'; }
-      return `<div class="dk-card ${cls}">${x.c && x.c.img ? `<img src="${escapeHtml(x.c.img)}" alt="" loading="lazy">` : '<span class="dk-noimg"></span>'}
+      return `<div class="dk-card ${cls}" data-anchor="row|${escapeHtml(x.k)}">${x.c && x.c.img ? `<img src="${escapeHtml(x.c.img)}" alt="" loading="lazy">` : '<span class="dk-noimg"></span>'}
         <div class="dk-cn">${escapeHtml(x.c ? deckDisplayName(x.c) : x.k)}<small>${x.c ? escapeHtml(x.c.setCode + ' ' + (x.c.collectorNum||'')) : ''} &middot; ${note} (own ${own})</small></div>
-        ${ro ? `<div class="dk-qty"><b>${want}&times;</b></div>` : `<div class="dk-qty"><button data-k="${escapeHtml(x.k)}" onclick="deckAdd(this.dataset.k,-1)">&minus;</button><b>${want}</b><button data-k="${escapeHtml(x.k)}" onclick="deckAdd(this.dataset.k,1)">+</button></div>`}</div>`;
+        ${ro ? `<div class="dk-qty"><b>${want}&times;</b></div>` : `<div class="dk-qty"><button data-k="${escapeHtml(x.k)}" onclick="deckAdd(this.dataset.k,-1,this)">&minus;</button><b>${want}</b><button data-k="${escapeHtml(x.k)}" onclick="deckAdd(this.dataset.k,1,this)">+</button></div>`}</div>`;
     }).join('') || '<div class="dk-dim">Search above to add cards.</div>';
     let shop = '';
     const missingCount = st.short.filter(s => s.kind==='missing').reduce((a,s)=>a+s.miss,0);
@@ -7272,11 +7354,14 @@ function renderDecks(){
       }
     } else if(st.need){ shop = '<div class="dk-shop"><h4>Deck complete</h4><p class="dk-dim">You own every card in this deck.</p></div>'; }
     shop += deckValueHtml(d, st.club);
+    const stripCards = Object.keys(d.cards).map(k => ({ k, c: deckCard(k), n: d.cards[k] })).sort((a,b)=>String((a.c&&a.c.name)||a.k).localeCompare(String((b.c&&b.c.name)||b.k)));
+    const strip = stripCards.length ? `<div class="dk-strip" aria-label="Cards in this deck">${stripCards.map(x => `<div class="dk-pic" title="${escapeHtml(x.n + ' × ' + (x.c ? deckDisplayName(x.c) : x.k))}">${x.c && x.c.img ? `<img src="${escapeHtml(x.c.img)}" alt="${escapeHtml(x.c ? deckDisplayName(x.c) : x.k)}" loading="lazy">` : `<span class="dk-pic-none">Image coming soon</span>`}<b>${x.n}</b></div>`).join('')}</div>` : '';
     main = `<div class="dk-head"><h3>${escapeHtml(d.name)}</h3><span class="dk-dim">${st.need} cards &middot; you own ${st.have}</span></div>
       <div class="dk-bar"><i style="width:${st.need ? Math.round(100*st.have/st.need) : 0}%"></i></div>
       <div class="dk-row">
         ${ro ? `<button class="dk-btn dk-primary" onclick="deckSharedSave()">Save to my decks</button><button class="dk-btn" onclick="deckSharedClose()">Close</button><span class="dk-dim">Shared deck &middot; checked against your collection</span>` : `<button class="dk-btn" onclick="deckRename()">Rename</button><button class="dk-btn" onclick="deckCopyText()">Copy list</button>
         <button class="dk-btn" onclick="deckExportFile()">Download .txt</button><button class="dk-btn" onclick="deckShare()">Share link</button><button class="dk-btn dk-danger" onclick="deckDelete()">Delete</button>`}<span id="dkFlash" class="dk-dim"></span></div>
+      ${strip}
       ${ro ? '' : `<input class="dk-input" id="dkSearch" placeholder="Search a card to add&hellip;" value="${escapeHtml(DECK_STATE.q)}" autocomplete="off">
       <div class="dk-hits" id="dkHits">${deckSearchHtml(d)}</div>`}
       <div class="dk-cards">${rows}</div>${shop}`;
