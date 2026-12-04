@@ -75,3 +75,7 @@ To fix one: drop the picture into this `add-card-pictures/` folder (name the fil
 
 ## Korean products
 - [ ] Origins Nexus Night Single Pack (Korean, prod-12-ko)
+
+## China - Classic series merchandise (Radiance)
+- [ ] Classic Series Card Album - Radiance (Black) — only a small crop from the announcement poster
+- [ ] Classic Series Deck Box - Radiance (Black) — only a small crop from the announcement poster
