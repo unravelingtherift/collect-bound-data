@@ -1,0 +1,676 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cinzel:wght@500;600;700&family=Spectral:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+#urtr-home{
+  --ink:#150C26;
+  --panel:#22143C;
+  --panel-2:#2B1A4A;
+  --gold:#F3D488;
+  --gold-deep:#E0B658;
+  --cream:#F4ECD8;
+  --teal:#5FD6C8;
+  --rose:#EE7A97;
+  --violet:#A58BFF;
+  --peach:#F7A58A;
+  --line:rgba(243,212,136,.22);
+  --art:url("https://cdn.jsdelivr.net/gh/unravelingtherift/collect-bound-data@main/homepage/images/hero-art.jpg");
+  display:block;
+  background:var(--ink);
+  color:var(--cream);
+  font-family:'Spectral',Georgia,serif;
+  font-size:18px;
+  line-height:1.65;
+  overflow:hidden;
+  -webkit-text-size-adjust:100%;
+}
+#urtr-home *,
+#urtr-home *::before,
+#urtr-home *::after{box-sizing:border-box;}
+#urtr-home h1,
+#urtr-home h2,
+#urtr-home h3,
+#urtr-home p,
+#urtr-home ul{margin:0;padding:0;}
+#urtr-home a{text-decoration:none;color:inherit;}
+#urtr-home svg{display:block;}
+html:has(#urtr-home){overflow-x:clip;}
+#urtr-home .hero{
+  position:relative;
+  isolation:isolate;
+  min-height:640px;
+  display:flex;
+  align-items:center;
+}
+#urtr-home .hero::before{
+  content:"";position:absolute;inset:0;z-index:-2;
+  background-image:var(--art);
+  background-size:cover;
+  background-position:center 60%;
+}
+#urtr-home .hero::after{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:
+    linear-gradient(90deg,rgba(21,12,38,.93) 0%,rgba(21,12,38,.80) 34%,rgba(21,12,38,.25) 62%,rgba(21,12,38,0) 100%),
+    linear-gradient(0deg,rgba(21,12,38,.55) 0%,rgba(21,12,38,0) 28%);
+}
+#urtr-home .hero-inner{
+  width:100%;
+  max-width:1320px;
+  margin:0 auto;
+  padding:calc(max(var(--urtr-clear,0px),var(--header-height,0px),130px) + 56px) 40px 96px;
+}
+#urtr-home .hero-copy{max-width:600px;animation:urtr-rise .8s ease both;}
+#urtr-home h1{
+  font-family:'Cinzel',Georgia,serif;
+  font-weight:700;
+  font-size:clamp(2.1rem,5.4vw,3.9rem);
+  line-height:1.08;
+  letter-spacing:.01em;
+  color:var(--gold);
+  text-shadow:0 2px 24px rgba(10,5,22,.65);
+}
+#urtr-home h1 .scribble{
+  position:relative;
+  white-space:nowrap;
+  display:inline-block;
+}
+#urtr-home h1 .scribble svg{
+  position:absolute;left:-2%;bottom:-.2em;width:104%;height:.34em;
+  overflow:visible;
+}
+#urtr-home h1 .scribble path{
+  fill:none;stroke:var(--peach);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;
+}
+#urtr-home .hero-sub{
+  margin-top:26px;
+  font-size:1.18rem;
+  line-height:1.7;
+  max-width:33em;
+  text-shadow:0 1px 14px rgba(10,5,22,.8);
+}
+#urtr-home .cta-row{
+  margin-top:34px;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:46px 26px;
+}
+#urtr-home .cta-main{position:relative;display:inline-block;}
+#urtr-home .hero-copy .cta-row{width:max-content;max-width:calc(100vw - 80px);}
+#urtr-home .btn{
+  display:inline-block;
+  font-family:'Cinzel',Georgia,serif;
+  font-weight:700;
+  font-size:.92rem;
+  letter-spacing:.07em;
+  text-transform:uppercase;
+  padding:17px 30px;
+  border-radius:4px;
+  transition:transform .18s ease, box-shadow .18s ease, background .18s ease;
+}
+#urtr-home .btn-gold{
+  background:var(--gold);
+  color:#1b0f2e;
+  box-shadow:0 8px 26px rgba(243,212,136,.28);
+}
+#urtr-home .btn-gold:hover{transform:translateY(-2px);background:#ffe3a0;box-shadow:0 12px 32px rgba(243,212,136,.4);}
+#urtr-home .btn-ghost{
+  color:var(--cream);
+  border:1px solid rgba(244,236,216,.55);
+  background:rgba(21,12,38,.35);
+}
+#urtr-home .btn-ghost:hover{background:rgba(244,236,216,.12);border-color:var(--cream);}
+#urtr-home .note{
+  position:absolute;
+  left:40px;top:calc(100% + 6px);
+  display:flex;align-items:flex-start;gap:6px;
+  font-family:'Caveat','Segoe Script',cursive;
+  font-size:1.55rem;
+  line-height:1;
+  color:var(--peach);
+  transform:rotate(-3deg);
+  white-space:nowrap;
+  pointer-events:none;
+}
+#urtr-home .note svg{width:42px;height:34px;margin-top:-6px;flex:none;}
+#urtr-home .note path{fill:none;stroke:var(--peach);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;}
+#urtr-home .ticker{
+  background:linear-gradient(90deg,#6E2A7A,#B1406F 50%,#E0714F);
+  border-top:1px solid rgba(255,255,255,.18);
+  border-bottom:1px solid rgba(0,0,0,.25);
+  overflow:hidden;
+  white-space:nowrap;
+}
+#urtr-home .ticker-track{
+  display:inline-flex;
+  animation:urtr-slide 38s linear infinite;
+  will-change:transform;
+}
+#urtr-home .ticker-set{display:inline-flex;align-items:center;}
+#urtr-home .ticker span{
+  font-family:'Cinzel',Georgia,serif;
+  font-weight:600;
+  font-size:.95rem;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:#fff6df;
+  padding:15px 0;
+}
+#urtr-home .ticker i{
+  font-style:normal;
+  color:rgba(255,246,223,.55);
+  padding:0 26px;
+  font-size:.7rem;
+}
+#urtr-home .doors{
+  padding:92px 40px 64px;
+  background:
+    radial-gradient(900px 420px at 12% 0%,rgba(165,139,255,.13),transparent 70%),
+    var(--ink);
+}
+#urtr-home .wrap{max-width:1240px;margin:0 auto;}
+#urtr-home .eyebrow-hand{
+  font-family:'Caveat','Segoe Script',cursive;
+  font-size:1.7rem;
+  color:var(--teal);
+  line-height:1;
+  transform:rotate(-2deg);
+  display:inline-block;
+  margin-bottom:6px;
+}
+#urtr-home h2{
+  font-family:'Cinzel',Georgia,serif;
+  font-weight:700;
+  font-size:clamp(1.75rem,3.6vw,2.6rem);
+  line-height:1.15;
+  color:var(--gold);
+}
+#urtr-home .doors-sub{margin-top:14px;max-width:34em;opacity:.9;}
+#urtr-home .door-grid{
+  margin-top:44px;
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:22px;
+}
+#urtr-home .door{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  padding:28px 24px 24px;
+  background:linear-gradient(180deg,var(--panel-2),var(--panel));
+  border:1px solid var(--line);
+  border-radius:8px;
+  transition:transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+#urtr-home .door::before{
+  content:"";position:absolute;left:-1px;right:-1px;top:-1px;height:4px;
+  border-radius:8px 8px 0 0;
+  background:var(--accent);
+}
+#urtr-home .door:hover{
+  transform:translateY(-5px);
+  border-color:var(--accent);
+  box-shadow:0 18px 40px rgba(0,0,0,.4);
+}
+#urtr-home .door--collect{--accent:var(--gold);}
+#urtr-home .door--learn{--accent:var(--teal);}
+#urtr-home .door--play{--accent:var(--rose);}
+#urtr-home .door--lore{--accent:var(--violet);}
+#urtr-home .door-shot{
+  display:block;margin:0 0 18px;aspect-ratio:8/5;overflow:hidden;
+  border-radius:6px;border:1px solid var(--line);background:#0e0820;
+}
+#urtr-home .door-shot img{display:block;width:100%;height:100%;object-fit:cover;object-position:top center;transition:transform .35s ease;}
+#urtr-home .door-find{display:block;margin:6px 0 20px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel);}
+#urtr-home .door-find-tag{display:block;padding:8px 14px;font-family:'Cinzel',Georgia,serif;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);border-bottom:1px solid var(--line);}
+#urtr-home .door-find img{display:block;width:100%;height:auto;}
+#urtr-home .door:hover .door-shot img{transform:scale(1.04);}
+#urtr-home .door-tag{
+  font-family:'Caveat','Segoe Script',cursive;
+  font-size:1.45rem;
+  line-height:1;
+  color:var(--accent);
+}
+#urtr-home .door-icon{
+  width:44px;height:44px;margin:14px 0 12px;
+  color:var(--accent);
+}
+#urtr-home .door-icon *{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+#urtr-home h3{
+  font-family:'Cinzel',Georgia,serif;
+  font-weight:700;
+  font-size:1.2rem;
+  line-height:1.25;
+  color:var(--cream);
+}
+#urtr-home .door p{
+  margin-top:10px;
+  font-size:1rem;
+  line-height:1.6;
+  opacity:.9;
+  flex:1;
+}
+#urtr-home .door-go{
+  margin-top:20px;
+  font-family:'Cinzel',Georgia,serif;
+  font-weight:700;
+  font-size:.82rem;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--accent);
+}
+#urtr-home .door-go b{display:inline-block;transition:transform .2s ease;font-weight:400;}
+#urtr-home .door:hover .door-go b{transform:translateX(5px);}
+#urtr-home .peek{padding:8px 40px 56px;}
+#urtr-home .peek-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:64px;align-items:center;}
+#urtr-home .peek-copy p{margin-top:16px;font-size:1.1rem;line-height:1.7;}
+#urtr-home .peek-list{list-style:none;margin:22px 0 30px;padding:0;}
+#urtr-home .peek-list li{position:relative;padding-left:26px;margin-top:11px;line-height:1.5;}
+#urtr-home .peek-list li::before{content:"\2713";position:absolute;left:0;color:var(--teal);font-weight:700;}
+#urtr-home .peek-shot{
+  display:block;position:relative;border-radius:10px;overflow:hidden;
+  border:1px solid var(--line);
+  box-shadow:0 24px 60px rgba(0,0,0,.5);
+  max-height:580px;transform:rotate(1.2deg);
+  transition:transform .25s ease;
+}
+#urtr-home .peek-shot::after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(180deg,transparent,var(--ink));}
+#urtr-home .peek-shot:hover{transform:rotate(0deg) translateY(-3px);}
+#urtr-home .peek-shot img{display:block;width:100%;height:auto;}
+#urtr-home .member{
+  position:relative;
+  isolation:isolate;
+  padding:104px 40px;
+}
+#urtr-home .member::before{
+  content:"";position:absolute;inset:0;z-index:-2;
+  background-image:var(--art);
+  background-size:cover;
+  background-position:center 92%;
+}
+#urtr-home .member::after{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(180deg,rgba(21,12,38,.93) 0%,rgba(21,12,38,.80) 45%,rgba(21,12,38,.55) 100%);
+}
+#urtr-home .member-head{max-width:620px;}
+#urtr-home .member p{margin-top:16px;font-size:1.1rem;line-height:1.7;text-shadow:0 1px 12px rgba(10,5,22,.7);}
+#urtr-home .tier-grid{
+  margin-top:40px;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:22px;
+  align-items:stretch;
+}
+#urtr-home .tier{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  padding:28px 26px 26px;
+  background:rgba(21,12,38,.86);
+  border:1px solid var(--line);
+  border-radius:8px;
+}
+#urtr-home .tier::before{
+  content:"";position:absolute;left:-1px;right:-1px;top:-1px;height:4px;
+  border-radius:8px 8px 0 0;background:var(--accent);
+}
+#urtr-home .tier--free{--accent:var(--teal);}
+#urtr-home .tier--club{--accent:var(--gold);}
+#urtr-home .tier--vip{--accent:var(--rose);}
+#urtr-home .tier-name{
+  font-family:'Cinzel',Georgia,serif;font-weight:700;font-size:1.05rem;
+  letter-spacing:.05em;text-transform:uppercase;color:var(--accent);
+}
+#urtr-home .tier-price{
+  margin-top:10px;
+  font-family:'Cinzel',Georgia,serif;font-weight:700;font-size:2.5rem;line-height:1;
+  color:var(--cream);
+}
+#urtr-home .tier-price small{
+  font-family:'Spectral',Georgia,serif;font-weight:400;font-size:1rem;opacity:.8;margin-left:5px;
+}
+#urtr-home .tier-alt{margin-top:8px;font-size:.95rem;opacity:.85;}
+#urtr-home .tier ul{
+  list-style:none;
+  margin-top:20px;padding-top:6px;
+  border-top:1px solid var(--line);
+}
+#urtr-home .tier li{
+  position:relative;
+  padding-left:26px;
+  margin-top:12px;
+  font-size:1rem;
+  line-height:1.5;
+}
+#urtr-home .tier li::before{
+  content:"\2713";position:absolute;left:0;top:0;color:var(--accent);font-weight:700;
+}
+#urtr-home .tier-soon{padding-top:18px;font-size:.95rem;line-height:1.55;opacity:.88;}
+#urtr-home .soon-label{
+  font-family:'Caveat','Segoe Script',cursive;font-size:1.4rem;line-height:1;color:var(--accent);margin-right:4px;
+}
+#urtr-home .member .cta-row{margin-top:38px;}
+#urtr-home .hero-tiers{margin-top:14px;}
+#urtr-home .hero-sub a{color:var(--gold);text-decoration:underline;text-underline-offset:4px;font-weight:600;white-space:nowrap;}
+#urtr-home .hero-sub a:hover{color:var(--cream);}
+#urtr-home .why{margin-top:26px;max-width:33em;padding-left:18px;border-left:2px solid rgba(240,200,120,.55);}
+#urtr-home .why-h{font-family:'Cinzel',serif;font-size:1.02rem;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);margin:0 0 8px;font-weight:600;}
+#urtr-home .why p{margin:0;font-size:1.02rem;line-height:1.65;text-shadow:0 1px 14px rgba(10,5,22,.8);}
+#urtr-home .hero-member{margin-top:46px;font-size:1.02rem;line-height:1.5;opacity:.95;}
+#urtr-home .hero-member a{color:var(--gold);text-decoration:underline;text-underline-offset:4px;font-weight:600;}
+#urtr-home .hero-member a:hover{color:var(--cream);}
+#urtr-home .market{padding:56px 40px 64px;}
+#urtr-home .market-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:64px;align-items:center;}
+#urtr-home .market-copy p{margin-top:16px;font-size:1.1rem;line-height:1.7;}
+#urtr-home .market-copy .peek-list{margin-bottom:30px;}
+#urtr-home .vcard{
+  background:#17141F;
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:10px;
+  padding:22px 24px 20px;
+  box-shadow:0 24px 60px rgba(0,0,0,.5);
+  font-family:'Spectral',Georgia,serif;
+}
+#urtr-home .vcard-head{display:flex;align-items:center;gap:10px;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;opacity:.8;}
+#urtr-home .vip-badge{
+  font-size:.7rem;letter-spacing:.08em;padding:2px 9px;border-radius:999px;color:#1a1030;
+  background:linear-gradient(90deg,#F7A58A,#A58BFF,#5FD6C8);
+}
+#urtr-home .vcard-name{margin-top:12px;font-family:'Cinzel',Georgia,serif;font-weight:600;font-size:1.3rem;color:var(--gold);}
+#urtr-home .vcard-name small{display:block;margin-top:4px;font-family:'Spectral',Georgia,serif;font-size:.85rem;color:var(--cream);opacity:.7;}
+#urtr-home .vcard-stats{margin-top:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+#urtr-home .vstat{padding:10px 12px;border:1px solid rgba(255,255,255,.12);border-radius:7px;background:rgba(255,255,255,.04);}
+#urtr-home .ptag{display:inline-block;margin-left:8px;padding:1px 9px;border:1px solid var(--line);border-radius:999px;font-family:'Spectral',Georgia,serif;font-style:normal;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);white-space:nowrap;vertical-align:2px;}
+#urtr-home .vstat--on{border-color:var(--gold-deep);}
+#urtr-home .vstat span{display:block;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;opacity:.65;}
+#urtr-home .vstat b{display:block;margin-top:2px;font-size:1.25rem;color:var(--gold);}
+#urtr-home .vcard-trend{margin-top:20px;display:flex;justify-content:space-between;align-items:center;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;opacity:.85;}
+#urtr-home .vrange{display:flex;gap:6px;}
+#urtr-home .vrange i{font-style:normal;padding:2px 10px;border:1px solid rgba(255,255,255,.15);border-radius:999px;letter-spacing:.04em;}
+#urtr-home .vrange i.on{border-color:var(--gold-deep);color:var(--gold);}
+#urtr-home .vchart{position:relative;margin-top:8px;height:210px;}
+#urtr-home .vchart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;}
+#urtr-home .vgrid{stroke:rgba(255,255,255,.14);stroke-width:1;vector-effect:non-scaling-stroke;}
+#urtr-home .varea{fill:rgba(243,212,136,.14);}
+#urtr-home .vline{fill:none;stroke:var(--gold);stroke-width:3;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke;}
+#urtr-home .vy{position:absolute;left:0;font-size:.75rem;opacity:.7;}
+#urtr-home .vy-top{top:-4px;}
+#urtr-home .vy-bot{bottom:2px;}
+#urtr-home .vdot{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--gold);}
+#urtr-home .vx{display:flex;justify-content:space-between;margin-top:6px;font-size:.85rem;opacity:.75;}
+#urtr-home .vsrc{margin-top:12px;padding-top:12px;border-top:1px dashed rgba(255,255,255,.14);font-size:.8rem;line-height:1.5;opacity:.7;}
+#urtr-home .tier-foot{margin-top:auto;padding-top:20px;display:flex;flex-direction:column;align-items:stretch;}
+#urtr-home .tier-foot .tier-soon{margin-top:0;padding-top:0;margin-bottom:20px;}
+#urtr-home .tier-foot .btn{width:100%;text-align:center;box-sizing:border-box;}
+#urtr-home .roadmap{margin-top:28px;max-width:760px;font-size:1rem;line-height:1.6;text-shadow:0 1px 10px rgba(10,5,22,.9);}
+#urtr-home .member-note{margin-top:22px;font-size:.95rem;text-shadow:0 1px 10px rgba(10,5,22,.9);}
+#urtr-home .member{scroll-margin-top:150px;}
+#urtr-home .text-link{
+  font-family:'Cinzel',Georgia,serif;
+  font-weight:700;
+  font-size:.86rem;
+  letter-spacing:.07em;
+  text-transform:uppercase;
+  color:var(--teal);
+  border-bottom:1px solid rgba(95,214,200,.5);
+  padding-bottom:3px;
+}
+#urtr-home .text-link:hover{color:#9cf0e6;border-color:#9cf0e6;}
+@keyframes urtr-rise{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:none;}}
+@keyframes urtr-slide{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+@media (prefers-reduced-motion:reduce){
+#urtr-home .hero-copy{animation:none;}
+#urtr-home .ticker-track{animation:none;}
+#urtr-home .door,
+#urtr-home .btn{transition:none;}
+}
+@media (max-width:1100px){
+#urtr-home .door-grid{grid-template-columns:repeat(2,1fr);}
+#urtr-home .hero::after{
+    background:
+      linear-gradient(90deg,rgba(21,12,38,.94) 0%,rgba(21,12,38,.84) 58%,rgba(21,12,38,.4) 88%,rgba(21,12,38,.15) 100%),
+      linear-gradient(0deg,rgba(21,12,38,.55) 0%,rgba(21,12,38,0) 28%);
+  }
+}
+@media (max-width:900px){
+#urtr-home .market-grid{grid-template-columns:1fr;gap:36px;}
+#urtr-home .market-copy{order:-1;}
+#urtr-home .peek-grid{grid-template-columns:1fr;gap:40px;}
+#urtr-home .peek-shot{transform:none;max-height:520px;}
+#urtr-home .tier-grid{grid-template-columns:1fr;max-width:540px;}
+}
+@media (max-width:760px){
+#urtr-home .market{padding:40px 20px 48px;}
+#urtr-home .vcard{padding:18px 16px 16px;}
+#urtr-home .vchart{height:170px;}
+#urtr-home .hero-member{margin-top:34px;}
+#urtr-home .peek{padding:0 20px 40px;}
+#urtr-home{font-size:17px;}
+#urtr-home .hero{min-height:0;display:block;}
+#urtr-home .hero::before{bottom:auto;height:380px;background-position:center 58%;}
+#urtr-home .hero::after{
+    background:linear-gradient(180deg,rgba(21,12,38,0) 0,rgba(21,12,38,0) 150px,rgba(21,12,38,.9) 340px,var(--ink) 400px);
+  }
+#urtr-home .hero-inner{padding:232px 22px 56px;}
+#urtr-home .hero-sub{font-size:1.08rem;margin-top:20px;}
+#urtr-home .why{margin-top:20px;padding-left:14px;}
+#urtr-home .why p{font-size:.98rem;}
+#urtr-home .hero-copy .cta-row{width:auto;max-width:none;}
+#urtr-home .cta-row{flex-direction:column;align-items:stretch;gap:44px 0;margin-top:28px;}
+#urtr-home .cta-main{display:block;}
+#urtr-home .btn{display:block;text-align:center;}
+#urtr-home .cta-row .btn-ghost{margin-top:-14px;}
+#urtr-home .cta-row .btn-ghost + .btn-ghost{margin-top:-30px;}
+#urtr-home .note{left:26px;}
+#urtr-home .doors{padding:64px 22px 72px;}
+#urtr-home .door-grid{grid-template-columns:1fr;gap:18px;margin-top:32px;}
+#urtr-home .member{padding:72px 22px;}
+#urtr-home .member .cta-row{gap:22px 0;margin-top:30px;}
+#urtr-home .member .cta-row .btn-ghost{margin-top:0;}
+#urtr-home .member .cta-row .text-link{align-self:flex-start;}
+}
+#urtr-home .note-pop{position:fixed;left:20px;bottom:20px;z-index:40;width:min(300px,calc(100vw - 40px));box-sizing:border-box;
+  padding:16px 40px 16px 18px;background:rgba(27,16,48,.97);border:1px solid rgba(243,212,136,.5);border-radius:12px;
+  box-shadow:0 10px 32px rgba(0,0,0,.45);opacity:0;transform:translateY(12px);transition:opacity .3s ease,transform .3s ease;}
+#urtr-home .note-pop[hidden]{display:none;}
+#urtr-home .note-pop.is-in{opacity:1;transform:none;}
+#urtr-home .note-pop strong{display:block;font-family:'Cinzel',Georgia,serif;font-size:.95rem;color:var(--gold);letter-spacing:.03em;}
+#urtr-home .note-pop p{margin:6px 0 0;font-size:.95rem;line-height:1.45;}
+#urtr-home .note-pop a{color:var(--gold);font-weight:600;font-size:.92rem;text-decoration:underline;text-underline-offset:4px;}
+#urtr-home .np-x{position:absolute;top:8px;right:8px;width:32px;height:32px;border:0;background:none;color:var(--cream);font-size:1.4rem;line-height:1;cursor:pointer;opacity:.75;}
+#urtr-home .np-x:hover{opacity:1;}
+@media (max-width:640px){
+#urtr-home .note-pop{left:12px;bottom:12px;width:auto;max-width:260px;padding:12px 38px 12px 14px;}
+#urtr-home .note-pop p{margin:4px 0 0;font-size:.9rem;}
+}
+@media (prefers-reduced-motion:reduce){
+#urtr-home .note-pop{transition:none;}
+}
+@media (min-width:1101px){
+#urtr-home .wrap{max-width:1320px;}
+#urtr-home .hero-copy{max-width:980px;}
+#urtr-home .hero-sub{font-size:1.3rem;line-height:1.55;max-width:42em;}
+#urtr-home .why{max-width:50em;margin-top:18px;}
+#urtr-home .why-h{font-size:1.15rem;}
+#urtr-home .why p{font-size:1.15rem;line-height:1.55;}
+#urtr-home .btn{font-size:1.12rem;padding-top:18px;padding-bottom:18px;}
+#urtr-home .note{font-size:1.15rem;}
+#urtr-home .doors-sub{font-size:1.45rem;line-height:1.6;max-width:36em;}
+#urtr-home .eyebrow-hand{font-size:2.2rem;}
+#urtr-home .door-grid{grid-template-columns:repeat(2,1fr);gap:28px;}
+#urtr-home .door-tag{font-size:1.8rem;}
+#urtr-home .door h3{font-size:1.75rem;}
+#urtr-home .door p{font-size:1.35rem;line-height:1.6;opacity:.96;}
+#urtr-home .door-go{font-size:1.1rem;}
+#urtr-home .market-copy p{font-size:1.4rem;}
+#urtr-home .market-copy h2{font-size:clamp(2rem,3vw,2.8rem);}
+#urtr-home .peek-list li{font-size:1.3rem;}
+#urtr-home .ptag{font-size:.9rem;}
+#urtr-home .vcard-head{font-size:1rem;}
+#urtr-home .vcard-name{font-size:1.6rem;}
+#urtr-home .vstat span{font-size:.9rem;}
+#urtr-home .vstat b{font-size:1.5rem;}
+#urtr-home .vcard-trend{font-size:.95rem;}
+#urtr-home .vy{font-size:.95rem;}
+#urtr-home .vx{font-size:1.05rem;}
+#urtr-home .vsrc{font-size:1rem;}
+#urtr-home .note-pop{width:380px;}
+#urtr-home .note-pop strong{font-size:1.2rem;}
+#urtr-home .note-pop p{font-size:1.2rem;}
+}
+</style>
+<div id="urtr-home">
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <h1>Everything Riftbound, in one place.</h1>
+        <p class="hero-sub">A fan-made home for the Riftbound community, so you can go deeper into the game you love. Learn to play, dive into the lore, and track your collection in four languages with today's card prices, plus the limited-edition plushies, coins and competition collectibles you won't find on a regular card tracker.</p>
+        <div class="why">
+          <h2 class="why-h">Why Collection-Bound?</h2>
+          <p>Most trackers are built for English cards and a dozen other games. This one is built for Riftbound only, in every language it&rsquo;s printed in. Chinese, Korean and French cards are tracked as their own printings and priced in not only US dollars but also their own markets. Event promos and regional exclusives get researched and added as soon as Riot announces them. Automated trackers skip coins, plushies and regional promos, we do not. And it all sits next to the lore, the handbook and the simulator, so everything Riftbound is in one place.</p>
+        </div>
+        <div class="cta-row">
+          <div class="cta-main">
+            <a class="btn btn-gold" href="/collection-bound/tracker">Open the tracker</a>
+            <span class="note" aria-hidden="true">
+              <svg viewBox="0 0 42 34"><path d="M38 30C26 28 14 20 8 6"/><path d="M3 14l5-9 9 4"/></svg>
+              <span>free to start</span>
+            </span>
+          </div>
+          <a class="btn btn-ghost" href="/starter-handbook">I'm new to Riftbound</a>
+          <a class="btn btn-ghost" href="/lore">Explore the lore</a>
+        </div> 
+      </div>
+    </div>
+  </section>
+
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      <div class="ticker-set"><span>Cards</span><i>&#9670;</i><span>Promos</span><i>&#9670;</i><span>Coins</span><i>&#9670;</i><span>Plushies</span><i>&#9670;</i><span>Playmats</span><i>&#9670;</i><span>Standees</span><i>&#9670;</i><span>Statues</span><i>&#9670;</i><span>Sealed product</span><i>&#9670;</i></div>
+      <div class="ticker-set"><span>Cards</span><i>&#9670;</i><span>Promos</span><i>&#9670;</i><span>Coins</span><i>&#9670;</i><span>Plushies</span><i>&#9670;</i><span>Playmats</span><i>&#9670;</i><span>Standees</span><i>&#9670;</i><span>Statues</span><i>&#9670;</i><span>Sealed product</span><i>&#9670;</i></div>
+      <div class="ticker-set"><span>Cards</span><i>&#9670;</i><span>Promos</span><i>&#9670;</i><span>Coins</span><i>&#9670;</i><span>Plushies</span><i>&#9670;</i><span>Playmats</span><i>&#9670;</i><span>Standees</span><i>&#9670;</i><span>Statues</span><i>&#9670;</i><span>Sealed product</span><i>&#9670;</i></div>
+      <div class="ticker-set"><span>Cards</span><i>&#9670;</i><span>Promos</span><i>&#9670;</i><span>Coins</span><i>&#9670;</i><span>Plushies</span><i>&#9670;</i><span>Playmats</span><i>&#9670;</i><span>Standees</span><i>&#9670;</i><span>Statues</span><i>&#9670;</i><span>Sealed product</span><i>&#9670;</i></div>
+    </div>
+  </div>
+
+  <section class="doors">
+    <div class="wrap">
+      <span class="eyebrow-hand">pick a door</span>
+      <h2>Where do you want to start?</h2>
+      <p class="doors-sub">Collecting, learning the rules, or just here for the Runeterra stories. You can start on any of them for free.</p>
+
+      <div class="door-grid">
+        <a class="door door--collect" href="/collection-bound/tracker">
+          <span class="door-shot"><img src="https://cdn.jsdelivr.net/gh/unravelingtherift/collect-bound-data@main/homepage/images/door-tracker.jpg" alt="Screenshot of the Collection-Bound tracker with filters and promo cards" width="560" height="350" loading="lazy"></span>
+          <span class="door-tag">for collectors</span>
+          <svg class="door-icon" viewBox="0 0 44 44" aria-hidden="true"><rect x="7" y="6" width="30" height="33" rx="4"/><path d="M13 16l3 3 5-6"/><path d="M25 17h8"/><path d="M13 27l3 3 5-6"/><path d="M25 28h8"/></svg>
+          <h3>Collection-Bound Tracker</h3>
+          <p>Tick off what you own and spot what's still missing, filtered by set, language, rarity or domain. Cards and promos sit next to coins, plushies, playmats, standees, statues and sealed product.</p>
+          <span class="door-go">Open the tracker <b>&rarr;</b></span>
+        </a>
+
+        <a class="door door--learn" href="/starter-handbook">
+          <span class="door-shot"><img src="https://cdn.jsdelivr.net/gh/unravelingtherift/collect-bound-data@main/homepage/images/door-handbook.jpg" alt="Screenshot of the Starter Handbook showing showcase cards" width="560" height="350" loading="lazy"></span>
+          <span class="door-tag">for new players</span>
+          <svg class="door-icon" viewBox="0 0 44 44" aria-hidden="true"><path d="M22 11c-5-3-11-3-16-1v26c5-2 11-2 16 1 5-3 11-3 16-1V10c-5-2-11-2-16 1z"/><path d="M22 11v26"/></svg>
+          <h3>Starter Handbook</h3>
+          <p>Whether you've never opened a pack or you're getting ready for your next tournament, the Starter Handbook walks you through Riftbound one piece at a time. It starts with how to read a card and build a deck, then takes you through the rules, keywords and every set so far. When you're ready to compete, the Legend Finder quiz suggests Legends that fit how you like to play, based on official tournament results. Its ban helper shows what to swap in if a card you rely on gets banned. Collectors will find rarities, print differences, card values and region-by-region event details, all kept up to date as Riot announces changes.</p>
+          <span class="door-find"><span class="door-find-tag">Find your Legend quiz</span><img src="https://cdn.jsdelivr.net/gh/unravelingtherift/collect-bound-data@main/homepage/images/legend-finder-quiz.jpg" alt="The Legend Finder quiz: six quick questions about how you like to play, then Legends that fit" width="1000" height="526" loading="lazy"></span>
+          <span class="door-go">Read the handbook <b>&rarr;</b></span>
+        </a>
+
+        <a class="door door--play" href="/riftbound-play-tutorial-simulator">
+          <span class="door-shot"><img src="https://cdn.jsdelivr.net/gh/unravelingtherift/collect-bound-data@main/homepage/images/door-play.jpg" alt="Screenshot of the Play Simulator lesson tiers" width="560" height="350" loading="lazy"></span>
+          <span class="door-tag">for learning by doing</span>
+          <svg class="door-icon" viewBox="0 0 44 44" aria-hidden="true"><rect x="9" y="9" width="20" height="28" rx="3" transform="rotate(-10 19 23)"/><rect x="17" y="8" width="20" height="28" rx="3" transform="rotate(9 27 22)"/><path d="M27 18l3 5-3 5-3-5z"/></svg>
+          <h3>Play Simulator</h3>
+          <p>Learn by playing, at your own pace. Three tiers of short lessons teach one idea at a time, from your first turn to Radiance's newest mechanics, like hiding cards face down. Then take what you've learned into a free game against the computer. Choose from seven decks, including Riot's new Evelynn and Seraphine Radiance decks, pick the computer's deck too, and play on Easy or Normal. There are no timers and no pressure, so you can make your mistakes here before game night.</p>
+          <span class="door-go">Start practicing <b>&rarr;</b></span>
+        </a>
+
+        <a class="door door--lore" href="/lore">
+          <span class="door-shot"><img src="https://cdn.jsdelivr.net/gh/unravelingtherift/collect-bound-data@main/homepage/images/door-lore.jpg" alt="Screenshot of the Lore Codex music page" width="560" height="350" loading="lazy"></span>
+          <span class="door-tag">for the story</span>
+          <svg class="door-icon" viewBox="0 0 44 44" aria-hidden="true"><path d="M36 6C22 8 12 18 10 34"/><path d="M36 6c0 14-8 24-22 26"/><path d="M10 34L7 40"/><path d="M18 26l8-3"/></svg>
+          <h3>Lore Codex</h3>
+          <p>Riftbound is its own game inside the League of Legends universe, so explore the connection, even if you've never played the PC game. Every Legend comes with its League story, tabletop translation, and foes and bonds. Wander the regions of Runeterra, the music of K/DA, True Damage and HEARTSTEEL, and fun quizzes, with new lore chapters still waiting to be discovered. Die-hard League fan or Riftbound player? The Community Codex has room for your fan lore, always alongside the canon.</p>
+          <span class="door-go">Explore the lore <b>&rarr;</b></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <aside class="note-pop" id="urtr-pop" role="status" hidden>
+    <button type="button" class="np-x" aria-label="Dismiss">&times;</button>
+    <strong>The site just got a refresh.</strong>
+    <p>Take a look around. The Lore Codex now has regions, music and quizzes.</p>
+  </aside>
+
+</div>
+
+<script>
+(function () {
+  var w;
+  function fit() {
+    w.style.marginLeft = '0';
+    w.style.width = 'auto';
+    var vw = document.documentElement.clientWidth;
+    var r = w.getBoundingClientRect();
+    if (Math.abs(r.left) > 1 || Math.abs(r.width - vw) > 1) {
+      w.style.width = vw + 'px';
+      w.style.marginLeft = (-r.left) + 'px';
+    }
+  }
+  function clear() {
+    // keep the hero text from sliding under a header that overlays the page
+    var hd = document.querySelector('header#header') || document.querySelector('header');
+    if (!hd) return;
+    var hr = hd.getBoundingClientRect();
+    var fixed = /fixed|sticky/.test(getComputedStyle(hd).position);
+    var hb = fixed ? hr.bottom : hr.bottom + window.pageYOffset;
+    var top = w.getBoundingClientRect().top + window.pageYOffset;
+    w.style.setProperty('--urtr-clear', Math.max(0, Math.round(hb - top)) + 'px');
+  }
+  function run() { fit(); clear(); }
+  function init() {
+    w = document.getElementById('urtr-home');
+    if (!w) return false;
+    // if the code was pasted in two places, keep only the first copy
+    var all = document.querySelectorAll('#urtr-home');
+    for (var i = 1; i < all.length; i++) all[i].parentNode.removeChild(all[i]);
+    run();
+    window.addEventListener('resize', run);
+    window.addEventListener('load', run);
+    setTimeout(run, 500);
+    setTimeout(run, 1500);
+    return true;
+  }
+  if (!init()) {
+    var tries = 0;
+    var t = setInterval(function () {
+      if (init() || ++tries > 40) clearInterval(t);
+    }, 100);
+  }
+})();
+
+(function () {
+  // one gentle "what's new" note, once per browser, until Nov 13 2026 (one week)
+  var KEY = 'urtr_refresh_seen', UNTIL = new Date('2026-11-13T23:59:59').getTime();
+  function ok() { try { return !localStorage.getItem(KEY); } catch (e) { return false; } }
+  function done() { try { localStorage.setItem(KEY, '1'); } catch (e) {} }
+  if (Date.now() > UNTIL || !ok()) return;
+  var tries = 0, t = setInterval(function () {
+    var p = document.getElementById('urtr-pop');
+    if (!p) { if (++tries > 40) clearInterval(t); return; }
+    clearInterval(t);
+    setTimeout(function () {
+      p.hidden = false;
+      p.classList.add('is-in');
+    }, 2500);
+    function close() { p.classList.remove('is-in'); setTimeout(function () { p.hidden = true; }, 300); done(); }
+    p.querySelector('.np-x').addEventListener('click', close);
+  }, 100);
+})();
+</script>
