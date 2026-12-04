@@ -5784,7 +5784,7 @@ async function requestBasicPrice(card){
     ? '<div class="cbp-trend" id="cbpTrend"></div>'
     : upgrade('tier1', "&#128200; See this card's price history back to June 2025 with the Collector Club &rarr;");
   el.innerHTML = `<div class="cbp-stats">${stats}</div>
-    <div class="cbp-meta">Source: TCGplayer (via TCGCSV), Near Mint, USD &middot; Updated ${escapeHtml(day)}</div>
+    <div class="cbp-meta">Source: TCGplayer, Near Mint, USD &middot; Updated ${escapeHtml(day)}</div>
     ${history}${priceLinksHtml(body)}`;
   if(isPaidTier()) loadPriceTrend(body, trendDays);
 }
@@ -5943,7 +5943,7 @@ function priceTrendHtml(res, days, o){
     <text x="${W-R}" y="${H-6}" text-anchor="end" class="trend-axis">${escapeHtml(fmtDay(last.day))}</text>
   </svg>`;
   return head + svg + `<div class="trend-sum ${cls}">${ch>=0?'+':''}${escapeHtml(money(ch))} (${ch>=0?'+':''}${pct.toFixed(1)}%) since ${escapeHtml(fmtDay(first.day))}</div>
-    <div class="cbp-meta">${o.caption || `Daily market price, English ${escapeHtml(printingLabel(trendBody.printing))}, Near Mint. Price data: TCGplayer via TCGCSV. Market history, not buying advice.`}</div>`;
+    <div class="cbp-meta">${o.caption || `Daily market price, English ${escapeHtml(printingLabel(trendBody.printing))}, Near Mint. Price data: TCGplayer. Market history, not buying advice.`}</div>`;
 }
 
 /* ---------- CardTrader listings for French / Chinese / Korean cards ----------
@@ -6057,7 +6057,7 @@ async function renderMoversPanel(){
   box.innerHTML = controls + `
     <div class="group-heading">Biggest risers <span class="count">${up.length}</span></div><div class="grid">${up.map(tile).join('') || '<div class="cbp-meta">None</div>'}</div>
     <div class="group-heading">Biggest drops <span class="count">${down.length}</span></div><div class="grid">${down.map(tile).join('') || '<div class="cbp-meta">None</div>'}</div>
-    <div class="cbp-meta">${span}English cards, Near Mint market price, cards $1 and up. Price data: TCGplayer via TCGCSV. Market history, not buying advice.</div>`;
+    <div class="cbp-meta">${span}English cards, Near Mint market price, cards $1 and up. Price data: TCGplayer. Market history, not buying advice.</div>`;
 }
 // The review (Preview) page runs with membership off: hide the VIP-only tab there.
 (function(){ const b = document.getElementById('tabMoversBtn'); if(b && !MEMBERSHIP_ENABLED) b.style.display = 'none'; })();

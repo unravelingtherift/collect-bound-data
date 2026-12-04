@@ -33,6 +33,7 @@
 #rbSim .rb-btn.good{background:linear-gradient(#8de6b5,#4fb987);color:#06281a}
 #rbSim .rb-btn.warn{background:linear-gradient(#f4a9a9,#d86a6a);color:#2d0707}
 #rbSim .rb-notice{margin-top:14px;font-size:.8rem;color:var(--faint);border-top:1px solid var(--line);padding-top:10px}
+#rbSim .rb-about{margin:6px 0 0;font-size:.78rem;color:var(--faint)}#rbSim .rb-about summary{cursor:pointer;font-weight:600}#rbSim .rb-about p{margin:6px 0 0}
 
 /* ---- full-screen mode (the game fills the window; no side margins) ---- */
 #rbSim.rb-full{position:fixed;inset:0;z-index:2147483000;max-width:none;width:100%;height:100vh;height:100dvh;margin:0;border:0;border-radius:0;padding:0;display:flex;flex-direction:column;overflow:hidden;
@@ -3192,7 +3193,7 @@ function homeHtml() {
     h += '</div></div>';
   });
   h += '<div class="rb-tier free"><span class="rb-badge">Free Play</span><h3>Play the Computer</h3><p>A normal 1v1 game. Pick one of seven decks; the Computer picks a deck at random and plays a simple, legal strategy. You can answer its spells with Reactions, and it can answer yours.</p><p>You can also choose the Computer’s deck (or keep it random) and play on Easy or Normal.</p><ul><li>Random first player</li><li>Full rules as implemented here</li></ul><p><b>New:</b> two Radiance decks, <b>Evelynn</b> and <b>Seraphine</b> (Riot’s Radiance Showdown decks), so you can try Radiance’s new mechanics: hiding cards face down, Show Off, Deploy gear, Predict and Gold tokens.</p><div class="rb-lessons"><button type="button" class="rb-btn" data-act="start">Start a game</button></div></div>';
-  h += '</div><div class="rb-notice">' + (HANDBOOK ? '<a class="rb-btn rb-hb-btn" href="' + esc(HANDBOOK) + '">Read the Starter Handbook</a> for the full beginner guide. ' : '') + 'Fan-made learning tool. Not affiliated with or endorsed by Riot Games. Card names and artwork belong to Riot Games. Rules follow the Riftbound Core Rules updated October 9, 2026, with these tutorial simplifications: the Chain is simplified (each player gets one chance to answer, then the newest card resolves), combat damage is assigned automatically, Repeat is not in yet, and only the cards in the Jayce, Zed, Shen, Viktor, Lillia, Evelynn and Seraphine decks are implemented. More decks are on the way. New: the Evelynn and Seraphine Radiance decks are now playable too, with Hidden and the other Radiance mechanics they use.</div></div>';
+  h += '</div><div class="rb-notice">' + (HANDBOOK ? '<a class="rb-btn rb-hb-btn" href="' + esc(HANDBOOK) + '">Read the Starter Handbook</a> for the full guide. ' : '') + 'Fan-made learning tool. Not affiliated with or endorsed by Riot Games. Card names and artwork belong to Riot Games.</div><details class="rb-about"><summary>About this simulator</summary><p>Rules follow the Riftbound Core Rules updated October 9, 2026, with these tutorial simplifications: the Chain is simplified (each player gets one chance to answer, then the newest card resolves), combat damage is assigned automatically, and Repeat is not in yet.</p><p>Only the cards in the Jayce, Zed, Shen, Viktor, Lillia, Evelynn and Seraphine decks are implemented. More decks are on the way.</p></details></div>';
   return h;
 }
 
