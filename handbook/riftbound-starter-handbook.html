@@ -1086,6 +1086,7 @@ footer .fbrand{font-family:var(--serif);color:var(--gold);font-size:1.1rem;margi
         <p style="color:var(--text-dim);font-size:.92rem;margin:0;">Falls <em>outside</em> the set's normal card count — artist-commissioned styles and premium foil/UV treatments. These do not count as a reprint and are the hardest single pulls in any box (see the pull-rate table further down).</p>
       </div>
     </div>
+    <div class="panel" style="margin-top:16px;"><h4 style="color:var(--gold-bright);font-family:var(--serif);font-size:.95rem;margin-bottom:8px;">Why “Showcase”?</h4><p style="color:var(--text-dim);font-size:.88rem;margin:0;">Riot consolidated Alternate Art (AA) and Overnumbered (ON) cards under the "Showcase" label to separate premium cosmetic upgrades from standard, gameplay-defining functional rarities. This unified branding eliminates digital UI crowding in search filters, standardizes packaging labels for pull rates, and simplifies confusion surrounding tournament legality and card numbering. Additionally, this flexible parent category gives the game an evergreen classification to cleanly integrate future premium styles like "Connecting Art" without constantly altering rarity nomenclature.</p></div>
   </div>
 </section>
 
@@ -1184,10 +1185,12 @@ footer .fbrand{font-family:var(--serif);color:var(--gold);font-size:1.1rem;margi
       <div class="set-tab active" data-set="sfd">Spiritforged</div>
       <div class="set-tab" data-set="unl">Unleashed</div>
       <div class="set-tab" data-set="ven">Vendetta</div>
+      <div class="set-tab" data-set="rad">Radiance</div>
     </div>
     <div class="set-panel active" id="setpanel-sfd"></div>
     <div class="set-panel" id="setpanel-unl"></div>
     <div class="set-panel" id="setpanel-ven"></div>
+    <div class="set-panel" id="setpanel-rad"></div>
 
     <h3 class="values-subhead" style="margin-top:40px;">Deck building</h3>
     <p style="color:var(--text-dim);font-size:.92rem;margin:0 0 16px;">Every deck is built from the same five pieces, and all of them (except your Legend itself) must share its Domain Identity.</p>
@@ -1755,7 +1758,7 @@ RIFT.rarity = [
   {img:"https://cdn.jsdelivr.net/gh/unravelingtherift/collect-bound-data@main/handbook-images/uncommon.png", name:"Uncommon", tier:"Booster: 3 / 14 slots", text:"Complex and narrower in their use."},
   {img:"https://cdn.jsdelivr.net/gh/unravelingtherift/collect-bound-data@main/handbook-images/rare.png", name:"Rare", tier:"Booster: 2 / 14 slots", text:"Powerful cards. All Champion Legends and Champion Units are rares."},
   {img:"https://cdn.jsdelivr.net/gh/unravelingtherift/collect-bound-data@main/handbook-images/epic.png", name:"Epic", tier:"~1 in every 4 packs", text:"Highest functional rarity. When Epics appear, they replace a rare in that pack's rare slot."},
-  {img:"https://cdn.jsdelivr.net/gh/unravelingtherift/collect-bound-data@main/handbook-images/alternate-art-aa-overnumbered-on-showcase.png", name:"Alternate Art (AA) & Overnumbered (ON) (Showcase)", tier:"AA ~1 in 12 packs<br>ON ~1 in 3 boxes<br>Signature ON ~1 in 30 boxes", extraTitle:"Why \u201cShowcase\u201d?", extra:"Riot consolidated Alternate Art (AA) and Overnumbered (ON) cards under the \"Showcase\" label to separate premium cosmetic upgrades from standard, gameplay-defining functional rarities. This unified branding eliminates digital UI crowding in search filters, standardizes packaging labels for pull rates, and simplifies confusion surrounding tournament legality and card numbering. Additionally, this flexible parent category gives the game an evergreen classification to cleanly integrate future premium styles like \"Connecting Art\" without constantly altering rarity nomenclature.", text:"Alternate Art (AA) cards feature League of Legends champions in alternative skins with special foil and hexagonal gems, with their collector numbering remaining inside the standard set limits. Overnumbered (ON) cards, by contrast, are much scarcer collector items. They boast exclusive art numbered beyond the main set, heavy texturing, selective UV treatments, premium foiling, and a strict \"reserve list\" no-reprint policy. This premium tier also includes ultra-rare Signature versions of the same artwork, distinguished by a foil artist signature and a unique asterisk printed right next to the card number."},
+  {img:"https://cdn.jsdelivr.net/gh/unravelingtherift/collect-bound-data@main/handbook-images/alternate-art-aa-overnumbered-on-showcase.png", name:"Alternate Art (AA) & Overnumbered (ON) (Showcase)", tier:"AA ~1 in 12 packs<br>ON ~1 in 3 boxes<br>Signature ON ~1 in 30 boxes", jumpTo:"showcase", jumpLabel:"See Showcase cards (section 3) \u2193", text:"Alternate Art (AA) cards feature League of Legends champions in alternative skins with special foil and hexagonal gems, with their collector numbering remaining inside the standard set limits. Overnumbered (ON) cards, by contrast, are much scarcer collector items. They boast exclusive art numbered beyond the main set, heavy texturing, selective UV treatments, premium foiling, and a strict \"reserve list\" no-reprint policy. This premium tier also includes ultra-rare Signature versions of the same artwork, distinguished by a foil artist signature and a unique asterisk printed right next to the card number."},
   {img:"https://cdn.jsdelivr.net/gh/unravelingtherift/collect-bound-data@main/handbook-images/promo-ribbon.png", name:"Promo Ribbon", tier:"Exclusive promo banner", text:"Riot Games uses this banner above various domains as exclusive promos for learn-to-play, pre-release, pre-rift events, Nexus Night, Summoner Skirmish, Regional Qualifiers, and Championship Tournaments. Early release (Project K) cards didn't use these banners — those promos instead fall under set codes FND and ARC."},
   {img:"https://cdn.jsdelivr.net/gh/unravelingtherift/collect-bound-data@main/handbook-images/champion-card-promo.png", name:"Champion Card Promo", tier:"Top 32 Promos: 32 copies per event<br>Top 8 Promos: 8 copies per event<br>Top 4 Promos: 4 copies per event<br>Championship Promos: 1 copy per event", text:"Given out to Top 32, Top 8, Top 4, and 1st place in tournament competitions. Origins Regionals in China used the Promo Ribbon instead — changed to this symbol in Spiritforged. Winners' cards are encased in glass with a backdrop color specific to each region."}
 ];
@@ -1793,7 +1796,10 @@ RIFT.rulesKeywords = [
   {name:"Deflect", text:"Opponents pay additional Power to target this card."},
   {name:"Ganking", text:"This unit may move directly from one battlefield to another."},
   {name:"Temporary", text:"At the start of your turn, kill this."},
-  {name:"Vision", text:"When you play this, look at the top card of your Main Deck. You may recycle it."}
+  {name:"Vision", text:"When you play this, look at the top card of your Main Deck. You may recycle it."},
+  {name:"Stun", text:"A stunned unit doesn\u2019t deal combat damage this turn."},
+  {name:"Buff", text:"Give a unit a +1 Might buff if it doesn\u2019t already have one. Some cards can spend a buff for an effect."},
+  {name:"Mighty", text:"A unit is Mighty while it has 5 or more Might. Some cards reward Mighty units."}
 ];
 
 RIFT.rulesPhases = [
@@ -2654,7 +2660,7 @@ RIFT.setKeywords = {
     tokens:[
       {abbr:"Sand Soldier", text:"2 Might Unit, Shurima."},
       {abbr:"Mech", text:"3 Might Unit, Mech."},
-      {abbr:"Gold", text:"A gear that normally enters exhausted. It has \u201cKill this, Reaction \u2192 Add 1 Energy.\u201d"}
+      {abbr:"Gold", text:"A gear that normally enters exhausted. It has \u201cReaction: Kill this, exhaust: add 1 Power of any Domain.\u201d"}
     ]
   },
   unl: {
@@ -2692,6 +2698,19 @@ RIFT.setKeywords = {
     ],
     extraTitle:"Empower and Empowered",
     extra:"Empowered is a keyword on legends, units, and gear. Most cards have an Empower cost you can pay to make them become empowered, though some become empowered by fulfilling a condition instead. Once empowered, a card gains its listed effect \u2014 a card without an Empowered ability can still be empowered by other cards, it just won\u2019t do anything. Some cards can disempower, removing the empowered status; if disempowering is the cost of an ability, you can\u2019t use that ability unless the card is already empowered. Track empowered status with any physical marker, such as the Empowered token."
+  },
+  rad: {
+    year:"\u00a92026RGI",
+    keywords:[
+      {name:"Deploy", text:"Play this gear only to a battlefield, where it gives its benefit. When an opponent holds that battlefield, kill this gear."},
+      {name:"Show Off", text:"As you play the card, reveal a qualifying card from your hand or pick one on your board to unlock an extra effect."},
+      {name:"Disarm", text:"When this unit attacks, give an enemy unit there \u2212Might this turn. Each instance of Disarm makes the reduction bigger."}
+    ],
+    tokens:[
+      {abbr:"Bomb", text:"A token you leave for your opponent. The more Bombs in play, the bigger the boom."}
+    ],
+    extraTitle:"Equipment that becomes a Unit",
+    extra:"Radiance also lets Equipment become a Unit through Orianna\u2019s Legend. When an Equipment becomes a Unit, it is automatically unequipped."
   }
 };
 
@@ -3087,7 +3106,7 @@ RIFT.rarity.forEach(r=>{
   const row = el('div','rarity-row');
   const extraHtml = r.extra ? `<div class="panel" style="margin-top:14px;"><h4 style="color:var(--gold-bright);font-family:var(--serif);font-size:.95rem;margin-bottom:8px;">${r.extraTitle}</h4><p style="color:var(--text-dim);font-size:.88rem;margin:0;">${r.extra}</p></div>` : '';
   row.innerHTML = `<div class="rarity-icon"><img src="${r.img}" alt="${r.name} icon"></div>
-    <div class="rarity-body"><b>${r.name}</b><p>${r.text}</p>${extraHtml}</div>
+    <div class="rarity-body"><b>${r.name}</b><p>${r.text}</p>${extraHtml}${r.jumpTo?`<a href="#${r.jumpTo}" class="jump-link" style="display:inline-block;margin-top:10px;">${r.jumpLabel}</a>`:''}</div>
     <div class="rarity-tier-label">${r.tier}</div>`;
   rarityLadder.appendChild(row);
 });
@@ -3159,7 +3178,7 @@ fillTimeline('rulesPhases', RIFT.rulesPhases);
 fillTimeline('rulesCombat', RIFT.rulesCombat);
 
 // rules: new keywords/tokens by set (tabbed)
-const setKeys = ['sfd','unl','ven'];
+const setKeys = ['sfd','unl','ven','rad'];
 setKeys.forEach(key=>{
   const s = RIFT.setKeywords[key];
   const panel = document.getElementById('setpanel-'+key);
