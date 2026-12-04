@@ -47,6 +47,16 @@ for (const tag of ['section', 'table', 'script']) {
   if (open !== close) problems.push(`<${tag}> tags are unbalanced (${open} opened, ${close} closed)`);
 }
 
+// Layout lock: the owner asked for these to stay put across every update.
+const LAYOUT = [
+  [/@media \(min-width:1024px\)\{#rift-handbook-root,body\.hb-standalone\{zoom:\.8;\}\}/, 'the 80% desktop size rule (zoom:.8 on #rift-handbook-root) was removed or changed'],
+  [/\.section-head\{max-width:none;/, 'section intros must span the full width (.section-head{max-width:none})'],
+  [/\bsection\{padding:76px 0 68px;\}/, 'section spacing changed from 76px/68px (keeps the space under the site header)'],
+  [/<body class="hb-standalone">/, 'the <body class="hb-standalone"> marker was removed'],
+];
+LAYOUT.forEach(([re, msg]) => { if (!re.test(html)) problems.push('layout lock: ' + msg); });
+if (/html\{[^}]*font-size/.test(html)) problems.push('layout lock: do not set a font-size on html (it also resizes the Squarespace header)');
+
 if (problems.length) {
   console.error('Handbook check FAILED:\n - ' + problems.join('\n - '));
   process.exit(1);
