@@ -21,6 +21,7 @@ import os
 import re
 import subprocess
 import sys
+from urllib.parse import urlparse
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 HANDBOOK = os.path.join(ROOT, 'handbook', 'riftbound-starter-handbook.html')
@@ -55,7 +56,7 @@ for s in SETS:
             title = re.sub(r' AA$', '', c['nm'].replace(' - Starter', ''))
             legends[f"{c['tg']}, {title}"] = {
                 'champ': c['tg'], 'title': title, 'set': c['se'], 'cn': cn,
-                'img': re.sub(r'\?.*$', '', c.get('img') or '') + ('?accountingTag=RB&fm=webp&q=80&w=360' if 'rgpub.io' in (c.get('img') or '') else ''),
+                'img': re.sub(r'\?.*$', '', c.get('img') or '') + ('?accountingTag=RB&fm=webp&q=80&w=360' if (urlparse(c.get('img') or '').hostname or '').endswith('.rgpub.io') else ''),
                 'dom': [d.strip() for d in (c.get('do') or '').split(',') if d.strip()],
             }
             continue
