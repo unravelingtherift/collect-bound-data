@@ -55,6 +55,7 @@ for s in SETS:
             title = re.sub(r' AA$', '', c['nm'].replace(' - Starter', ''))
             legends[f"{c['tg']}, {title}"] = {
                 'champ': c['tg'], 'title': title, 'set': c['se'], 'cn': cn,
+                'img': re.sub(r'\?.*$', '', c.get('img') or '') + ('?accountingTag=RB&fm=webp&q=80&w=360' if 'rgpub.io' in (c.get('img') or '') else ''),
                 'dom': [d.strip() for d in (c.get('do') or '').split(',') if d.strip()],
             }
             continue
@@ -209,7 +210,7 @@ out = []
 for key, lg in sorted(legends.items(), key=lambda kv: kv[0]):
     lst = per.get(key, [])
     entry = {
-        'k': norm(key), 'name': key, 'champ': lg['champ'], 'title': lg['title'], 'set': lg['set'], 'cn': lg['cn'],
+        'k': norm(key), 'name': key, 'champ': lg['champ'], 'title': lg['title'], 'set': lg['set'], 'cn': lg['cn'], 'img': lg.get('img', ''),
         'dom': lg['dom'], 'precon': precons.get(key, []),
     }
     if not lst:
