@@ -1,0 +1,32 @@
+# When the homepage changes on main (for example, after you merge an update),
+# tell jsDelivr to drop its cached copy so the live Squarespace page shows the
+# new version within minutes instead of up to 12 hours.
+name: Refresh homepage on CDN
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'homepage/**'
+  workflow_dispatch: # also lets you run it by hand from the Actions tab
+
+jobs:
+  purge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the preview copy matches the live copy
+        run: python3 homepage/tools/build_preview.py --check
+      - name: Purge jsDelivr cache
+        run: |
+          B="https://purge.jsdelivr.net/gh/${{ github.repository }}@main/homepage"
+          FILES="unraveling-homepage.html unraveling-homepage-preview.html $(cd homepage && ls images/* | tr '\n' ' ')"
+          # jsDelivr needs a moment to see the new commit; purge after 1 minute, then again after 3.
+          sleep 60
+          for f in $FILES; do curl -fsS "$B/$f" >/dev/null || true; done
+          sleep 120
+          for f in $FILES; do curl -fsS "$B/$f" >/dev/null || true; done
+          echo "Purged $(echo $FILES | wc -w) homepage files" >> "$GITHUB_STEP_SUMMARY"
