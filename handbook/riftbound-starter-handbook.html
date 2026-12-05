@@ -35,6 +35,8 @@
 }
 *{box-sizing:border-box;}
 html{scroll-behavior:smooth;}
+/* LAYOUT-LOCK: on computers the handbook is shown at 80% size (like browser zoom 80%) so a whole section fits on screen. Keep this. */
+@media (min-width:1024px){#rift-handbook-root,body.hb-standalone{zoom:.8;}}
 body{
   margin:0;
   background-color:var(--bg);
@@ -68,7 +70,7 @@ h1,h2,h3,h4{font-family:var(--serif);font-weight:700;letter-spacing:.02em;margin
   margin-bottom:14px;
 }
 .eyebrow::before{content:'';width:22px;height:1px;background:var(--gold-dim);display:inline-block;}
-.section-head{max-width:720px;margin:0 0 26px;}
+.section-head{max-width:none;margin:0 0 22px;}
 .section-head h2{font-size:clamp(1.7rem,3.4vw,2.5rem);color:var(--gold-bright);}
 .section-head p{color:var(--text-dim);font-size:1.02rem;margin-top:12px;}
 section{position:relative;}
@@ -214,7 +216,7 @@ section.alt{background:linear-gradient(180deg,transparent,rgba(255,255,255,.015)
 /* ---------- HERO ---------- */
 #hero{padding:150px 0 60px;overflow:hidden;}
 .hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center;}
-.hero-copy{max-width:660px;}
+.hero-copy{max-width:980px;}
 .anatomy-holo{max-width:600px;margin:0 auto;}
 .hero-title{font-size:clamp(2.6rem,6vw,4.4rem);line-height:1.03;color:var(--gold-bright);
   text-shadow:0 0 40px rgba(227,193,126,.25);}
@@ -1003,7 +1005,7 @@ footer .fbrand{font-family:var(--serif);color:var(--gold);font-size:1.1rem;margi
 .lf-sources{font-size:.8rem;color:var(--text-faint);margin-top:18px;line-height:1.6;}
 </style>
 </head>
-<body>
+<body class="hb-standalone">
 
 <nav id="topnav">
   <div class="wrap">
@@ -1041,6 +1043,7 @@ footer .fbrand{font-family:var(--serif);color:var(--gold);font-size:1.1rem;margi
         <a href="#path" class="btn btn-ghost">See the Path to Worlds</a>
         <a href="/riftbound-play-simulator" class="btn btn-ghost btn-sim">▶ Try the Play Simulator</a>
         <a href="/membership" class="btn btn-ghost btn-member">★ Track your collection</a>
+        <a href="#legendfinder" class="btn btn-ghost btn-member">◆ What Legend fits your game style?</a>
       </div>
       <div class="hero-jump-label">Or jump straight to a section:</div>
       <div class="hero-jump" id="heroJump"></div>

@@ -38,3 +38,13 @@ The "Find your Legend" section (quiz and ban helper) is built only from Riot dat
 - **Prices** on suggested swaps are the free English TCGplayer price from the tracker's price function. Card names link to the card in Collection-Bound (`#card=SET-NUMBER`), and each Legend links to Riot's latest list in the tracker's Decks tab (`#deck=`).
 
 When Riot posts a new Top Decks article or the ban list changes, add the decks to `data/riot-top-decks.json`, run the build script, then `node handbook/tools/validate.mjs`. A twice-daily scheduled task does this and opens a pull request.
+
+## Layout lock (keep on every update)
+
+The owner asked for these to stay the same no matter what else changes:
+
+- On computers (1024px and wider) the handbook shows at **80% size**, like browser zoom at 80%. This is the `zoom:.8` rule on `#rift-handbook-root`. Don't set a font-size on `html`, because that also resizes the Squarespace header.
+- Section intro paragraphs span the **full page width** (`.section-head{max-width:none}`).
+- Section spacing stays at **76px top / 68px bottom**, which keeps the gap under the site header.
+
+`tools/validate.mjs` checks all three, and the **Handbook check** workflow runs it on every pull request that touches the handbook. A change that breaks the layout shows a red check.

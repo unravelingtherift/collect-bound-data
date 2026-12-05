@@ -1,0 +1,22 @@
+name: Handbook check
+
+# Runs the Starter Handbook check (including the layout lock: 80% desktop size,
+# full-width section intros, spacing under the site header) on every pull request
+# that touches the handbook, so a change that breaks the layout shows a red check.
+on:
+  pull_request:
+    paths:
+      - 'handbook/**'
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: node handbook/tools/validate.mjs
