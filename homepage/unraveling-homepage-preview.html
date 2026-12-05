@@ -217,14 +217,13 @@ html:has(#urtr-home){overflow-x:clip;}
 #urtr-home .door--learn{--accent:var(--teal);}
 #urtr-home .door--play{--accent:var(--rose);}
 #urtr-home .door--lore{--accent:var(--violet);}
+#urtr-home .door--music{--accent:#e86fb0;}
+#urtr-home .door--find{--accent:#f0a05a;}
 #urtr-home .door-shot{
   display:block;margin:0 0 18px;aspect-ratio:8/5;overflow:hidden;
   border-radius:6px;border:1px solid var(--line);background:#0e0820;
 }
 #urtr-home .door-shot img{display:block;width:100%;height:100%;object-fit:cover;object-position:top center;transition:transform .35s ease;}
-#urtr-home .door-find{display:block;margin:6px 0 20px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel);}
-#urtr-home .door-find-tag{display:block;padding:8px 14px;font-family:'Cinzel',Georgia,serif;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);border-bottom:1px solid var(--line);}
-#urtr-home .door-find img{display:block;width:100%;height:auto;}
 #urtr-home .door:hover .door-shot img{transform:scale(1.04);}
 #urtr-home .door-tag{
   font-family:'Caveat','Segoe Script',cursive;
@@ -577,8 +576,16 @@ html:has(#urtr-home){overflow-x:clip;}
           <svg class="door-icon" viewBox="0 0 44 44" aria-hidden="true"><path d="M22 11c-5-3-11-3-16-1v26c5-2 11-2 16 1 5-3 11-3 16-1V10c-5-2-11-2-16 1z"/><path d="M22 11v26"/></svg>
           <h3>Starter Handbook</h3>
           <p>Whether you've never opened a pack or you're getting ready for your next tournament, the Starter Handbook walks you through Riftbound one piece at a time. It starts with how to read a card and build a deck, then takes you through the rules, keywords and every set so far. When you're ready to compete, the Legend Finder quiz suggests Legends that fit how you like to play, based on official tournament results. Its ban helper shows what to swap in if a card you rely on gets banned. Collectors will find rarities, print differences, card values and region-by-region event details, all kept up to date as Riot announces changes.</p>
-          <span class="door-find"><span class="door-find-tag">Find your Legend quiz</span><img src="https://cdn.jsdelivr.net/gh/unravelingtherift/collect-bound-data@main/homepage/images/legend-finder-quiz.jpg" alt="The Legend Finder quiz: six quick questions about how you like to play, then Legends that fit" width="1000" height="526" loading="lazy"></span>
           <span class="door-go">Read the handbook <b>&rarr;</b></span>
+        </a>
+
+        <a class="door door--find" href="/starter-handbook#legendfinder">
+          <span class="door-shot"><img src="https://cdn.jsdelivr.net/gh/unravelingtherift/collect-bound-data@main/homepage/images/door-legend-finder.jpg" alt="The Legend Finder quiz: six quick questions about how you like to play" width="840" height="525" loading="lazy"></span>
+          <span class="door-tag">to choose your deck</span>
+          <svg class="door-icon" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="15"/><path d="M27.5 16.5l-3.8 8.2-8.2 3.8 3.8-8.2z"/></svg>
+          <h3>Legend Finder</h3>
+          <p>Six quick questions about how you like to play, then Legends that fit, based on official tournament results. Deck hit by a ban? The ban helper shows what to swap in.</p>
+          <span class="door-go">Find your Legend <b>&rarr;</b></span>
         </a>
 
         <a class="door door--play" href="/riftbound-play-tutorial-simulator">
@@ -591,12 +598,21 @@ html:has(#urtr-home){overflow-x:clip;}
         </a>
 
         <a class="door door--lore" href="/lore">
-          <span class="door-shot"><img src="https://cdn.jsdelivr.net/gh/unravelingtherift/collect-bound-data@main/homepage/images/door-lore.jpg" alt="Screenshot of the Lore Codex music page" width="560" height="350" loading="lazy"></span>
+          <span class="door-shot"><img src="https://cdn.jsdelivr.net/gh/unravelingtherift/collect-bound-data@main/homepage/images/door-lore-map.jpg" alt="The illustrated map of Runeterra, from Demacia and Noxus to Ionia and the Void" width="1000" height="625" loading="lazy"></span>
           <span class="door-tag">for the story</span>
           <svg class="door-icon" viewBox="0 0 44 44" aria-hidden="true"><path d="M36 6C22 8 12 18 10 34"/><path d="M36 6c0 14-8 24-22 26"/><path d="M10 34L7 40"/><path d="M18 26l8-3"/></svg>
           <h3>Lore Codex</h3>
-          <p>Riftbound is its own game inside the League of Legends universe, so explore the connection, even if you've never played the PC game. Every Legend comes with its League story, tabletop translation, and foes and bonds. Wander the regions of Runeterra, the music of K/DA, True Damage and HEARTSTEEL, and fun quizzes, with new lore chapters still waiting to be discovered. Die-hard League fan or Riftbound player? The Community Codex has room for your fan lore, always alongside the canon.</p>
+          <p>Riftbound is its own game inside the League of Legends universe, so explore the connection, even if you've never played the PC game. Every Legend comes with its League story, tabletop translation, and foes and bonds. Wander the regions of Runeterra and test your knowledge with fun quizzes, with new lore chapters still waiting to be discovered. Die-hard League fan or Riftbound player? The Community Codex has room for your fan lore, always alongside the canon.</p>
           <span class="door-go">Explore the lore <b>&rarr;</b></span>
+        </a>
+
+        <a class="door door--music" href="/lore-codex-music">
+          <span class="door-shot"><img src="https://cdn.jsdelivr.net/gh/unravelingtherift/collect-bound-data@main/homepage/images/door-lore.jpg" alt="Screenshot of the Lore Codex Music page with K/DA, True Damage and HEARTSTEEL" width="560" height="350" loading="lazy"></span>
+          <span class="door-tag">for the soundtrack</span>
+          <svg class="door-icon" viewBox="0 0 44 44" aria-hidden="true"><path d="M16 32V10l18-4v22"/><circle cx="12" cy="32" r="4"/><circle cx="30" cy="28" r="4"/></svg>
+          <h3>Music</h3>
+          <p>Radiance turned the Rift into a concert hall. Meet the bands that crashed the set, K/DA, True Damage and HEARTSTEEL: who they are, where they come from, and every card they walked onstage with.</p>
+          <span class="door-go">Hear the bands <b>&rarr;</b></span>
         </a>
       </div>
     </div>
