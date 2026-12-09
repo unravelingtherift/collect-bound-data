@@ -494,12 +494,12 @@
       "note": "Season 3 RQ prize ladder; Top 8 and Champion promos not named. Events already covered by the Sydney/Vancouver/Utrecht/Hartford prize wall pages."
     },
     "https://playriftbound.com/ko-kr/news/organizedplay/": {
-      "checked": "2026-11-28",
+      "checked": "2026-12-09",
       "handled": [],
       "note": "Index readable now; all prize articles listed there already checked"
     },
     "https://playriftbound.com/zh-cn/news/": {
-      "checked": "2026-12-03",
+      "checked": "2026-12-09",
       "handled": [],
       "note": "Index readable now; all prize articles listed there already checked"
     },
@@ -568,6 +568,40 @@
       "checked": "2026-12-03",
       "handled": [],
       "note": "No named physical prizes"
+    },
+    "https://playriftbound.com/en-us/news/announcements/celebrate-convergence-fest-at-american-game-stores": {
+      "checked": "2026-12-09",
+      "event_added": [
+        "Ionic Spark battlefield promo - Packed Amphitheater (tracker: Packed Amphitheater (Sonic Spark LGS Promo))"
+      ]
+    },
+    "https://playriftbound.com/en-us/news/organizedplay/all-eyes-on-singapore": {
+      "checked": "2026-12-09",
+      "research": [
+        "Lux, Crownguard (Crystal Rose) Playmat - Top 128",
+        "Jayce, Brilliant Inventor (Alt Art) - Top 128 Promo",
+        "Jayce, Brilliant Inventor (Alt Art) - Top Cut Playmat",
+        "Jayce, Brilliant Inventor (Alt Art) - Top 8 Promo",
+        "Jayce, Brilliant Inventor (Exclusive Art) - Winners Playmat",
+        "Jayce, Brilliant Inventor (Exclusive Art) - Winners Promo"
+      ],
+      "note": "Placement prizes; 33 Foil Plated Legends best-of already handled via RQ Singapore prize wall"
+    },
+    "https://riftbound.leagueoflegends.com/en-us/news/announcements/eyes-on-houston---what-to-know": {
+      "checked": "2026-12-09",
+      "already_on_tracker": [
+        "Holographic metal Champion Legends (Best-Of, 16 Origins/Proving Grounds champions)"
+      ]
+    },
+    "https://riftboundop.com/events/regional-championship-europe/": {
+      "checked": "2026-12-09",
+      "handled": 0,
+      "note": "Hub page; links to rceu-prize-wall and season-5-rceu-prizing (already checked). No item list."
+    },
+    "https://playriftbound.com/zh-cn/news/organizedplay/riftbound-2027-premier-play": {
+      "checked": "2026-12-09",
+      "handled": 0,
+      "note": "Same 2027 premier play post as fr/ko; no item list"
     }
   },
   "not_read": {
@@ -575,6 +609,11 @@
     "https://playriftbound.com/ko-kr/news/": "fetch blocked 2026-11-25, 2026-11-26",
     "https://riftbound.zone/en/convergence-fest-prize-wall-plated-legends-tickets/": "RC North America prize wall catalog, fetch blocked 2026-11-25",
     "https://uvsgames.com/rq-houston-prizewall/": "fetch blocked 2026-11-26, 2026-12-03",
-    "https://playriftbound.com/en-us/news/announcements/eyes-on-bologna-what-to-know/": "fetch blocked 2026-11-28 (Bologna swoogo prize page already checked)"
+    "https://playriftbound.com/en-us/news/announcements/eyes-on-bologna-what-to-know/": "fetch blocked 2026-11-28 (Bologna swoogo prize page already checked)",
+    "https://playriftbound.com/en-us/news/announcements/eyes-on-sydney-what-to-know/": "fetch blocked 2026-12-09 (placement prizes; prize wall for that event already checked)",
+    "https://playriftbound.com/en-us/news/announcements/all-eyes-on-hartford/": "fetch blocked 2026-12-09 (placement prizes; prize wall for that event already checked)",
+    "https://playriftbound.com/en-us/news/announcements/all-eyes-on-utrecht/": "fetch blocked 2026-12-09 (placement prizes; prize wall for that event already checked)",
+    "https://playriftbound.com/en-us/news/announcements/all-eyes-on-vancouver/": "fetch blocked 2026-12-09 (placement prizes; prize wall for that event already checked)",
+    "https://teamfighttactics.leagueoflegends.com/ko-kr/news/esports/convergence-fest-everything-you-need-to-know/": "fetch blocked 2026-12-09"
   }
 }
