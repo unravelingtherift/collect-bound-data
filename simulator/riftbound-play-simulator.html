@@ -3098,6 +3098,9 @@ function decider() { // whose decision the game is waiting for
 }
 // Every move goes through DO, so an online game can send the same move to the other browser.
 // Both browsers run the same game from the same random seed, so replaying the moves keeps them identical.
+var MOVES = ['playCard', 'hideCard', 'resolvePending', 'moveUnits', 'useAbility', 'mulligan', 'channelRune', 'drawStart', 'exhaustRune', 'recycleRune', 'pass', 'endTurn'];
+function okArg(a) { return a == null || typeof a === 'number' || typeof a === 'boolean' || (typeof a === 'string' && a.length <= 80) || (Array.isArray(a) && a.length <= 40 && a.every(function (x) { return typeof x === 'number'; })); }
+function okMove(m) { return !!m && MOVES.indexOf(m.fn) >= 0 && Array.isArray(m.args) && m.args.length <= 4 && m.args.every(okArg); }
 function DO(fn) {
   var args = [].slice.call(arguments, 1), r = RB[fn].apply(null, [S].concat(args));
   var ok = fn === 'endTurn' ? !!r : !(r && r.ok === false);
@@ -3113,7 +3116,9 @@ function coverHtml() {
 var DOMCOL = { Fury: '#d6453d', Calm: '#3fae8a', Mind: '#4a86d8', Body: '#e08a2e', Chaos: '#9a55c8', Order: '#c9b43f' };
 var PH = [['awaken', 'Awaken'], ['beginning', 'Beginning'], ['channel', 'Channel'], ['draw', 'Draw'], ['main', 'Main'], ['ending', 'Ending']];
 
-function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+// Player names are plain text: letters, numbers, spaces and simple punctuation, up to 20 characters.
+function cleanName(v) { return String(v == null ? '' : v).replace(/[^\p{L}\p{N} ._\-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 20); }
 function $(sel, el) { return (el || root).querySelector(sel); }
 function $$(sel, el) { return Array.prototype.slice.call((el || root).querySelectorAll(sel)); }
 function me() { return S.players[ME]; }
@@ -3223,7 +3228,7 @@ function deckTiles(act, sel) {
   return '<div class="rb-bfpicks rb-decks">' + Object.keys(DECKS).map(function (k) { var d = DECKS[k], lg = DEFS[d.legend]; return '<div class="rb-bfpick' + (sel === k ? ' rec' : '') + '" data-act="' + act + '" data-deck="' + k + '"><div class="art" style="aspect-ratio:auto;height:100px">' + (lg && lg.img ? '<img src="' + esc(lg.img) + '" alt="" referrerpolicy="no-referrer" onerror="this.remove()">' : '') + '<span>' + esc(d.legend) + '</span></div><div class="nm">' + esc(d.label) + '</div><div class="tx">' + esc(d.source ? d.source : d.blurb) + '</div></div>'; }).join('') + '</div>';
 }
 function boChips() { return '<div><span class="rb-lbl">Match</span><div class="rb-chips">' + barBtn('Single game', 'setbo', 'small' + (setup.bo3 ? ' ghost' : ''), 'data-v="1"') + barBtn('Best of 3 (with sideboards)', 'setbo', 'small' + (setup.bo3 ? '' : ' ghost'), 'data-v="3"') + '</div></div>'; }
-function nameVal(i, def) { var el = root.querySelector('.rb-pname[data-p="' + i + '"]'); var v = el ? el.value.trim().slice(0, 20) : ''; return v || def; }
+function nameVal(i, def) { var el = root.querySelector('.rb-pname[data-p="' + i + '"]'); var v = el ? cleanName(el.value) : ''; return v || def; }
 function renderFriendSetup() {
   var h = '<div class="rb-modal rb-setup"><div class="rb-mbox">', m = setup.mode, f = setup.fs;
   if (m === 'local') {
@@ -3259,7 +3264,7 @@ function renderFriendSetup() {
   h += '</div></div>';
   root.insertAdjacentHTML('beforeend', h);
 }
-function keepNames() { var a0 = root.querySelector('.rb-pname[data-p="0"]'), a1 = root.querySelector('.rb-pname[data-p="1"]'); if (a0) setup.n0 = a0.value.trim().slice(0, 20); if (a1) setup.n1 = a1.value.trim().slice(0, 20); }
+function keepNames() { var a0 = root.querySelector('.rb-pname[data-p="0"]'), a1 = root.querySelector('.rb-pname[data-p="1"]'); if (a0) setup.n0 = cleanName(a0.value); if (a1) setup.n1 = cleanName(a1.value); }
 function inviteLink(code) { return location.href.split('#')[0] + '#room=' + code; }
 
 // ---------- play a friend online ----------
@@ -3270,6 +3275,29 @@ var SB_LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/um
 var SB_URL = 'https://jnxgkasdbzobwzyxiumg.supabase.co', SB_KEY = 'sb_publishable_cnsyWSOCpek5R1fjhf4o6Q_NP4rWyJI';
 function loadScript(src, cb) { if (window.supabase && window.supabase.createClient) { cb(true); return; } var s = document.createElement('script'); s.src = src; s.onload = function () { cb(true); }; s.onerror = function () { cb(false); }; document.head.appendChild(s); }
 function newCode() { var a = 'abcdefghjkmnpqrstuvwxyz23456789', c = ''; for (var i = 0; i < 6; i++) c += a[rndInt(a.length)]; return c; }
+// A deck from the other browser is only accepted if it is one of the simulator's own decks, with
+// at most its sideboard swapped in one for one (same cards overall, same Legend, runes and battlefields).
+function specFrom(x) {
+  var b = x && typeof x.id === 'string' && Object.prototype.hasOwnProperty.call(DECKS, x.id) ? DECKS[x.id] : null; if (!b) return null;
+  var o = cloneSpec(b); if (!Array.isArray(x.main)) return o;
+  var isName = function (n) { return typeof n === 'string' && Object.prototype.hasOwnProperty.call(DEFS, n); };
+  var side = Array.isArray(x.sideboard) ? x.sideboard : [], ch = x.champion == null ? null : x.champion;
+  var all = function (m, sb, c) { return m.concat(sb, [c || '']).slice().sort().join('\n'); };
+  if (x.main.length !== o.main.length || side.length > 10 || !x.main.every(isName) || !side.every(isName) || (ch !== null && !isName(ch))) return null;
+  if (all(x.main, side, ch) !== all(o.main, o.sideboard, o.champion) || champBase(ch) !== champBase(o.champion)) return null;
+  o.main = x.main.slice(); o.sideboard = side.slice(); o.champion = ch; return o;
+}
+function cleanStart(st) { // a game start sent by the host, checked before the guest uses it
+  try {
+    var mt = st.match, op = st.opts, cur = [specFrom(mt.cur[0]), specFrom(mt.cur[1])], reg = [specFrom(mt.reg[0]), specFrom(mt.reg[1])];
+    if (!cur[0] || !cur[1] || !reg[0] || !reg[1]) return null;
+    var nm = [cleanName(mt.names[0]) || 'Player 1', cleanName(mt.names[1]) || 'Player 2'];
+    var bf = (op.bfPick || []).map(function (v, i) { v = +v; return v >= 0 && v < cur[i].battlefields.length ? Math.floor(v) : 0; });
+    var w = (mt.wins || []).map(function (v) { v = +v; return v >= 0 && v <= 2 ? Math.floor(v) : 0; });
+    return { opts: { decks: cur.map(cloneSpec), seed: Math.floor(+op.seed) || 0, first: op.first === 1 ? 1 : 0, names: nm, bfPick: [bf[0] || 0, bf[1] || 0] },
+      match: { bo3: !!mt.bo3, game: Math.max(1, Math.min(3, Math.floor(+mt.game) || 1)), wins: [w[0] || 0, w[1] || 0], names: nm, reg: reg, cur: cur, lastLoser: mt.lastLoser === 0 || mt.lastLoser === 1 ? mt.lastLoser : null } };
+  } catch (e) { return null; }
+}
 function makeNet(code, seat) {
   var net = { code: code, seat: seat, connected: false, failed: false, queue: [], sent: 0, got: 0, buf: {}, moves: [], start: null, sb: {}, first: null, ch: null, client: null, bc: null, hello: null };
   function onStatus(ok) { net.connected = ok; if (ok) { var q = net.queue; net.queue = []; q.forEach(raw); } if (!S) renderSetup(); else render(); }
@@ -3296,15 +3324,17 @@ function makeNet(code, seat) {
   function applyMove(m) {
     if (!S) return;
     var ev0 = S.events.length;
+    if (!okMove(m)) return;
     REMOTE = true; try { RB[m.fn].apply(null, [S].concat(m.args)); } finally { REMOTE = false; }
     net.moves.push({ s: m.from, fn: m.fn, args: m.args });
     ui.flash = S.events.slice(ev0).filter(function (e) { return (e.t === 'play' || e.t === 'move' || e.t === 'enter' || e.t === 'attach') && e.uid != null; }).map(function (e) { return e.uid; });
   }
   function startFrom(st, moves) { // build the game from a start message, then replay any moves
+    st = cleanStart(st); if (!st) return;
     MATCH = st.match; net.start = st; net.moves = []; net.sent = 0; net.got = 0; net.buf = {}; net.sb = {}; net.first = null;
     ME = seat; S = RB.newGame(Object.assign({}, st.opts, { defs: DEFS, runeImg: window.RB_RUNEIMG })); S.manualStart = true;
     S.log.push(MATCH.names[0] + ' plays ' + MATCH.cur[0].label + '. ' + MATCH.names[1] + ' plays ' + MATCH.cur[1].label + '.');
-    (moves || []).forEach(function (m) { REMOTE = true; try { RB[m.fn].apply(null, [S].concat(m.args)); } finally { REMOTE = false; } net.moves.push(m); if (m.s === seat) net.sent++; else net.got++; });
+    (moves || []).filter(okMove).forEach(function (m) { REMOTE = true; try { RB[m.fn].apply(null, [S].concat(m.args)); } finally { REMOTE = false; } net.moves.push(m); if (m.s === seat) net.sent++; else net.got++; });
     closeSetup(); closeModal(); clearSel();
     $('.rb-title').textContent = 'Friend game · ' + MATCH.cur[0].label.split(' (')[0] + ' vs. ' + MATCH.cur[1].label.split(' (')[0] + matchScore();
     advance();
@@ -3337,25 +3367,25 @@ function makeNet(code, seat) {
   function waitMsg(t) { closeModal(); root.insertAdjacentHTML('beforeend', '<div class="rb-modal rb-setup"><div class="rb-mbox"><h2>Best of 3 · game ' + MATCH.game + '</h2><p class="rb-why">' + esc(t) + '</p></div></div>'); }
   function render0() { $('.rb-board').innerHTML = ''; }
   function onMsg(m) {
-    if (!m || m.from === seat) return;
+    if (!m || typeof m !== 'object' || (m.from !== 0 && m.from !== 1) || m.from === seat) return;
     if (m.t === 'hello') {
       if (seat !== 0) return;
       if (net.start && S) { net.send('sync', { st: net.start, moves: net.moves }); return; }
       if (net.start) return;
       // first contact: start game 1 (a random flip picks who goes first, as at a real table)
-      var hn = setup.n0 || 'Player 1', gn = String(m.name || 'Player 2').slice(0, 20); if (gn === hn) gn += ' (2)';
-      newMatch([DECKS[setup.d0], m.spec], [hn, gn], setup.bo3);
-      MATCH.reg[1] = cloneSpec(m.spec); MATCH.cur[1] = cloneSpec(m.spec);
+      var gs = specFrom(m.spec); if (!gs) return;
+      var hn = setup.n0 || 'Player 1', gn = cleanName(m.name) || 'Player 2'; if (gn === hn) gn = gn.slice(0, 16) + ' (2)';
+      newMatch([DECKS[setup.d0], gs], [hn, gn], setup.bo3);
       hostStart(rndInt(2));
     } else if (m.t === 'start') { if (seat === 1) { clearInterval(net.hello); startFrom(m.st, []); } }
     else if (m.t === 'sync') { if (!S || net.got + net.sent < m.moves.length) { clearInterval(net.hello); startFrom(m.st, m.moves); } }
     else if (m.t === 'move') {
-      if (m.i < net.got) return;
+      if (!okMove(m) || typeof m.i !== 'number' || m.i % 1 !== 0 || m.i < net.got || m.i > net.got + 500 || net.buf[m.i]) return;
       net.buf[m.i] = m;
       while (net.buf[net.got]) { var x = net.buf[net.got]; delete net.buf[net.got]; net.got++; applyMove(x); }
       advance();
-    } else if (m.t === 'sb') { if (MATCH && m.game === MATCH.game) { net.sb[m.from] = m.spec; maybeNext(); } }
-    else if (m.t === 'first') { if (MATCH && m.game === MATCH.game) { net.first = m.first; if (seat === 0) maybeNext(); } }
+    } else if (m.t === 'sb') { var ss = specFrom(m.spec); if (MATCH && m.game === MATCH.game && (m.from === 0 || m.from === 1) && ss && ss.id === MATCH.reg[m.from].id) { net.sb[m.from] = ss; maybeNext(); } }
+    else if (m.t === 'first') { if (MATCH && m.game === MATCH.game && (m.first === 0 || m.first === 1) && m.from === MATCH.lastLoser) { net.first = m.first; if (seat === 0) maybeNext(); } }
     else if (m.t === 'bye') { toast(((MATCH && MATCH.names[m.from]) || 'Your friend') + ' left the game.'); }
   }
   net.join = function (spec, name) { // guest: say hello until the host answers (also re-syncs after a reload)
@@ -4049,7 +4079,7 @@ try {
     if (!hostHere) {
       startGame(null, 'online-guest', rm[1]);
       var back = null; try { back = JSON.parse(sessionStorage.getItem('rbguest:' + rm[1]) || 'null'); } catch (e) {}
-      if (back && DECKS[back.d]) { setup.d1 = back.d; setup.n1 = back.n; MODE = 'online'; ME = 1; NET = makeNet(rm[1], 1); NET.join(cloneSpec(DECKS[back.d]), back.n); setup.fs = 'wait'; renderSetup(); }
+      if (back && typeof back.d === 'string' && Object.prototype.hasOwnProperty.call(DECKS, back.d)) { back.n = cleanName(back.n) || 'Player 2'; setup.d1 = back.d; setup.n1 = back.n; MODE = 'online'; ME = 1; NET = makeNet(rm[1], 1); NET.join(cloneSpec(DECKS[back.d]), back.n); setup.fs = 'wait'; renderSetup(); }
     }
   }
 } catch (e) {}
