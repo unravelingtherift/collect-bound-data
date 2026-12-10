@@ -10,6 +10,8 @@ The live Starter Handbook on unravelingtherift.com loads from this folder.
 | `data/riot-top-decks.json` | Decklists from official Riftbound events: every list Riot published in its "Top Decks" / "Best-of" posts, plus Top 8 lists from official events Riot doesn't post (China National Open, Showdown Series) transcribed by Runes & Rift. Runes & Rift's own community events are never included. The Legend Finder is built from it. |
 | `data/china-results.json` | Official China event results (from 符文战场 graphics the owner sends as screenshots), used by the Legend Finder. |
 | `data/china-weekly.json` | China's weekly Best-of-1 meta reports (top decks from official store events and City Challenges) and store-event winners, from the official China posts the owner sends as screenshots. Shown in the Legend Finder separately; it doesn't change the "right now" ranking. |
+| `tools/riot_top_decks.py` | Checks Riot's Organized Play and Announcements news for new "Top Decks" / "Best-of" posts, reads every decklist straight from Riot's page into `data/riot-top-decks.json`, and notices ban-list changes: `python3 handbook/tools/riot_top_decks.py` (`--dry-run` to only report). |
+| `tools/smoke_test.mjs` | Opens the handbook in a browser at desktop and phone width, tries the Legend Finder quiz and ban tab, and fails on any page error. |
 | `tools/build_legend_finder.py` | Rebuilds the Legend Finder table inside the handbook from the two data files, the card files and the handbook's ban list: `python3 handbook/tools/build_legend_finder.py` |
 | `tools/validate.mjs` | Safety check run before any update is proposed: `node handbook/tools/validate.mjs` |
 
@@ -37,7 +39,7 @@ The "Find your Legend" section (quiz and ban helper) is built only from Riot dat
 - **Ban impact** lists banned cards that the Legend's most recent Riot lists still played. **Suggested swaps** are cards that fill the same slot (same card type, cost within 1, legal in the Legend's domains) in other Riot-posted lists. They're labelled on the page as suggestions, not guaranteed winners.
 - **Prices** on suggested swaps are the free English TCGplayer price from the tracker's price function. Card names link to the card in Collection-Bound (`#card=SET-NUMBER`), and each Legend links to Riot's latest list in the tracker's Decks tab (`#deck=`).
 
-When Riot posts a new Top Decks article or the ban list changes, add the decks to `data/riot-top-decks.json`, run the build script, then `node handbook/tools/validate.mjs`. A twice-daily scheduled task does this and opens a pull request.
+When Riot posts a new Top Decks article or the ban list changes, add the decks to `data/riot-top-decks.json`, run the build script, then `node handbook/tools/validate.mjs`. The **Legend Finder refresh** GitHub Action (`.github/workflows/legend-finder-refresh.yml`) does this twice a day with no AI and no credits: it opens or updates a `legend-data-` pull request and emails the owner, or emails if the check fails. Decks it can't be sure about (a Legend Riot didn't name, a card name with a typo) are listed with ⚠️ in the pull request.
 
 ## Layout lock (keep on every update)
 
