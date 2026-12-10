@@ -7724,7 +7724,7 @@ function scanRenderList(){
   const el = document.getElementById('scanList'); if(!el) return;
   const lang = (document.getElementById('scanLang') || {}).value;
   el.innerHTML = SCAN.list.length ? SCAN.list.map(x => { const c = deckCardFor({ lang }, x.key);
-    return `<div class="dk-card ok">${c && c.img ? `<img src="${escapeHtml(c.img)}" alt="" loading="lazy">` : '<span class="dk-noimg"></span>'}<div class="dk-cn">${escapeHtml(c ? deckDisplayName(c) : x.key)}<small>${escapeHtml(x.key.replace('|', ' '))}</small></div>
+    return `<div class="dk-card ok">${c && c.img ? `<img src="${escapeHtml(c.img)}" alt="" loading="lazy">` : '<span class="dk-noimg"></span>'}<div class="dk-cn">${escapeHtml(c ? deckDisplayName(c) : x.key)}<small>${escapeHtml(x.key.split('|').join(' '))}</small></div>
       <div class="dk-qty"><button type="button" data-k="${escapeHtml(x.key)}" onclick="scanQty(this.dataset.k,-1)">&minus;</button><b>${x.qty}</b><button type="button" data-k="${escapeHtml(x.key)}" onclick="scanQty(this.dataset.k,1)">+</button></div></div>`; }).join('')
     : '<div class="dk-dim">Scanned cards show up here.</div>';
   const n = SCAN.list.reduce((a, x) => a + x.qty, 0), b = document.getElementById('scanApply');
@@ -7754,13 +7754,13 @@ async function scanApply(){
   const missing = []; let done = 0;
   for(const x of SCAN.list){
     const c = (deckIndex().owners.get(x.key) || []).find(y => y.language === lang);
-    if(!c){ missing.push(x.key.replace('|', ' ')); continue; }
+    if(!c){ missing.push(x.key.split('|').join(' ')); continue; }
     const p = (c.printings || ['Normal']).includes(print) ? print : (c.printings || ['Normal'])[0];
     if(!cardEffectiveOwned(c) && !canAddMoreItems(true)) break;
     await setCardQty(c.id, p, getCardQty(c.id, p) + x.qty); done += x.qty;
   }
   try{ renderSetAll(); refreshBinderIfVisible(); }catch(e){}
-  SCAN.list = SCAN.list.filter(x => missing.includes(x.key.replace('|', ' ')));
+  SCAN.list = SCAN.list.filter(x => missing.includes(x.key.split('|').join(' ')));
   scanRenderList();
   rep.textContent = (done ? 'Added ' + done + ' to your collection.' : '') + (missing.length ? ' Not on the tracker in ' + lang + ': ' + missing.join(', ') + '.' : '');
 }
