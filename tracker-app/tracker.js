@@ -7222,7 +7222,46 @@ function deckEnsureUI(){
 }
 function deckPick(id){ DECK_STATE.current = id; DECK_STATE.q = ''; renderDecks(); }
 function deckRename(){ const d = deckCur(); if(!d) return; const n = prompt('Deck name', d.name); if(n && n.trim()){ d.name = n.trim().slice(0,60); d.updated = new Date().toISOString(); deckPersist(); renderDecks(); } }
-function deckDelete(){ const d = deckCur(); if(!d) return; if(!confirm('Delete "' + d.name + '"? This cannot be undone.')) return; DECK_STATE.decks = DECK_STATE.decks.filter(x => x.id !== d.id); DECK_STATE.current = null; deckPersist(); renderDecks(); }
+// Swipe a deck left in the list to show its Delete button (phones). Always asks before deleting.
+function deckSwipeSetup(panel){
+  panel.querySelectorAll('.dk-swipe').forEach(row => {
+    const btn = row.querySelector('.dk-deck'); let x0 = null, y0 = 0, dx = 0, sideways = null;
+    row.addEventListener('touchstart', e => { const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; dx = 0; sideways = null; btn.style.transition = 'none'; }, { passive: true });
+    row.addEventListener('touchmove', e => {
+      if(x0 === null) return; const t = e.touches[0]; dx = t.clientX - x0;
+      if(sideways === null && (Math.abs(dx) > 8 || Math.abs(t.clientY - y0) > 8)) sideways = Math.abs(dx) > Math.abs(t.clientY - y0);
+      if(!sideways) return;
+      const base = 0; if(row.classList.contains('open')) return;
+      btn.style.transform = 'translateX(' + Math.max(-110, Math.min(0, base + dx)) + 'px)';
+    }, { passive: true });
+    row.addEventListener('touchend', () => {
+      btn.style.transition = ''; btn.style.transform = '';
+      if(sideways){
+        panel.querySelectorAll('.dk-swipe.open').forEach(o => { if(o !== row) o.classList.remove('open'); });
+        if(dx < -40) row.classList.add('open'); else if(dx > 30) row.classList.remove('open');
+      }
+      x0 = null;
+    });
+  });
+}
+function deckAskDelete(id){
+  deckLoad(); const d = DECK_STATE.decks.find(x => x.id === id); if(!d) return;
+  const old = document.getElementById('dkAskDel'); if(old) old.remove();
+  const box = document.createElement('div'); box.id = 'dkAskDel'; box.className = 'patch-notice-backdrop';
+  box.onclick = e => { if(e.target === box) box.remove(); };
+  box.innerHTML = `<div class="patch-notice dk-askdel" role="dialog" aria-label="Delete deck?">
+    <h3>Delete &ldquo;${escapeHtml(d.name)}&rdquo;?</h3>
+    <p class="dk-dim">Are you sure you want to delete this deck (${deckCount(d)} cards)? This can't be undone.</p>
+    <div class="pn-actions"><button type="button" class="dk-btn dk-danger-solid" id="dkAskDelYes">Yes, delete it</button><button type="button" class="dk-btn" onclick="document.getElementById('dkAskDel').remove()">Keep it</button></div></div>`;
+  cbPopupHost().appendChild(box);
+  document.getElementById('dkAskDelYes').onclick = () => {
+    box.remove();
+    DECK_STATE.decks = DECK_STATE.decks.filter(x => x.id !== id);
+    if(DECK_STATE.current === id) DECK_STATE.current = null;
+    deckPersist(); renderDecks();
+  };
+}
+function deckDelete(){ const d = deckCur(); if(d) deckAskDelete(d.id); }
 function deckCopyText(){ const d = deckCur(); if(!d) return; const t = deckExportText(d); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(()=>deckFlash('Copied to clipboard'), ()=>deckDownload(deckSlug(d.name)+'.txt', t)); }
 function deckFlash(m){ const e = document.getElementById('dkFlash'); if(e){ e.textContent = m; setTimeout(()=>{ if(e.textContent === m) e.textContent = ''; }, 2500); } }
 function deckExportFile(){ const d = deckCur(); if(d) deckDownload(deckSlug(d.name) + '.txt', deckExportText(d)); }
@@ -7550,7 +7589,7 @@ function renderDecks(){
   if(!CARDS.length){ panel.innerHTML = '<div class="dk-wrap"><p class="dk-dim">Loading cards&hellip;</p></div>'; return; }
   const decks = DECK_STATE.decks; const ro = !!DECK_STATE.shared; const d = ro ? DECK_STATE.shared : deckCur();
   const lim = deckLimit();
-  const side = decks.map(x => `<button class="dk-deck${d && d.id===x.id?' on':''}" data-id="${escapeHtml(x.id)}" onclick="DECK_STATE.shared=null; deckPick(this.dataset.id)"><span>${escapeHtml(x.name)}</span><small>${deckCount(x)} cards</small></button>`).join('')
+  const side = decks.map(x => `<div class="dk-swipe" data-id="${escapeHtml(x.id)}"><button type="button" class="dk-swipe-del" data-id="${escapeHtml(x.id)}" onclick="deckAskDelete(this.dataset.id)" aria-label="Delete ${escapeHtml(x.name)}">Delete</button><button class="dk-deck${d && d.id===x.id?' on':''}" data-id="${escapeHtml(x.id)}" onclick="if(this.closest('.dk-swipe').classList.contains('open')){ this.closest('.dk-swipe').classList.remove('open'); return; } DECK_STATE.shared=null; deckPick(this.dataset.id)"><span>${escapeHtml(x.name)}</span><small>${deckCount(x)} cards</small></button></div>`).join('')
     || '<div class="dk-dim">No decks yet. Start one or import a list.</div>';
   let main = '';
   if(!d){
@@ -7606,6 +7645,7 @@ function renderDecks(){
       ${decks.length ? '<button class="dk-btn" onclick="deckExportAll()">Export all decks</button>' : ''}
     </div><div class="dk-main">${main}</div></div>`;
   const s = document.getElementById('dkSearch');
+  deckSwipeSetup(panel);
   if(s) s.addEventListener('input', () => { DECK_STATE.q = s.value; document.getElementById('dkHits').innerHTML = deckSearchHtml(d); });
 }
 // Add ?decks=debug to the page address to see a note when the Decks tab could not start.

@@ -2306,6 +2306,12 @@
   #askPrinting .pn-actions button{ flex:1 1 30%; min-height:44px; border-radius:10px; font:700 15px var(--sans); cursor:pointer; border:1px solid var(--gold); background:var(--gold); color:#1b1607; }
   #askPrinting .pn-actions .pn-secondary{ background:transparent; color:var(--text); border-color:var(--line-strong); flex-basis:100%; }
   #askPrinting h3{ margin:0 0 14px; font-size:18px; }
+  .dk-swipe{ position:relative; overflow:hidden; border-radius:8px; }
+  .dk-swipe .dk-deck{ position:relative; z-index:1; width:100%; transition:transform .18s ease, width .18s ease; }
+  .dk-swipe.open .dk-deck{ width:calc(100% - 94px); }
+  .dk-swipe-del{ position:absolute; top:0; right:0; bottom:0; width:88px; border:0; border-radius:8px; background:#b33a3a; color:#fff; font:700 13px var(--sans); cursor:pointer; }
+  .dk-askdel h3{ margin:0 0 8px; } .dk-askdel .pn-actions{ display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; } .dk-askdel .dk-btn{ flex:1 1 40%; min-height:44px; font-size:14px; }
+  .dk-danger-solid{ background:#b33a3a; border-color:#b33a3a; color:#fff; } .dk-danger-solid:hover{ color:#fff; border-color:#d55; }
   .dk-langrow{ margin:-4px 0 10px; } .dk-lang{ width:auto; margin:0; padding:6px 10px; }
   .dk-spark{ width:100%; height:50px; color:var(--gold-bright); margin-top:8px; }
   .dk-up{ color:#5c9; font-weight:700; } .dk-down{ color:#e66; font-weight:700; } .dk-cheap{ color:var(--gold-bright); margin-left:6px; }
