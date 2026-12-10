@@ -2750,6 +2750,7 @@ async function saveCardOwnership(id){
       normalCond: cond.Normal || '', foilCond: cond.Foil || ''
     }), false);
   }catch(e){}
+  await syncLinkedPromo(id);
 }
 
 async function toggleCardPrinting(id, style){
@@ -4250,8 +4251,29 @@ function getTierLimit(){
   return TIER_LIMITS[currentUserTier] ?? TIER_LIMITS.free;
 }
 
+// Card Sets cards that are the same physical card as a Promos & Collectibles entry.
+// Marking the card also marks the promo, with the same number of copies (one-way: Card Sets decides).
+const CARD_PROMO_LINKS = {
+  'card-kr-81336': 'item-10649',   // Korean OGN 303  = Nine-Tailed Fox [Korea Launch Exclusive] (unsigned)
+  'card-kr-81337': 'item-10737'    // Korean OGN 303* = Ahri - Nine-Tailed Fox (Korean Exclusive, Signed)
+};
+const PROMO_LINKED_CARD = Object.fromEntries(Object.entries(CARD_PROMO_LINKS).map(([c, p]) => [p, c]));
+async function syncLinkedPromo(cardId){
+  const pid = CARD_PROMO_LINKS[cardId]; if(!pid) return;
+  const n = getCardQty(cardId, 'Normal') + getCardQty(cardId, 'Foil');
+  const was = !!state.owned[pid];
+  state.owned[pid] = n > 0; state.qty[pid] = n;
+  try{ await window.storage.set('owned:' + pid, n > 0 ? '1' : '0', false); await window.storage.set('qty:' + pid, String(n), false); }catch(e){}
+  const el = document.getElementById('qtyValue-' + pid); if(el) el.textContent = n;
+  if(was !== (n > 0) && typeof renderAll === 'function'){ try{ renderAll(); }catch(e){} }
+}
+// A linked promo counts once (as its card) toward the binder limit.
+function linkedPromoCountedAsCard(pid){
+  const cid = PROMO_LINKED_CARD[pid]; if(!cid) return false;
+  const c = CARDS.find(x => x.id === cid); return !!(c && cardEffectiveOwned(c));
+}
 function getTotalBinderCount(){
-  const promoCount = ITEMS.filter(i=>!!state.owned[i.id]).length;
+  const promoCount = ITEMS.filter(i=>!!state.owned[i.id] && !linkedPromoCountedAsCard(i.id)).length;
   const cardCount = CARDS.filter(cardEffectiveOwned).length;
   const productCount = (typeof PRODUCTS !== 'undefined') ? getOwnedProducts().length : 0;
   return promoCount + cardCount + productCount;
