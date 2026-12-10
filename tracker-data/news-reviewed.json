@@ -1,6 +1,6 @@
 {
   "_about": "Riftbound news posts and China-inbox files already reviewed by the hourly Collection-Bound news check, so later runs skip them.",
-  "checked_through": "2026-10-26",
+  "checked_through": "2026-12-09",
   "posts": [
     {
       "url": "https://playriftbound.com/en-us/news/announcements/riftbounds-2026-drawings",
@@ -393,6 +393,334 @@
       "title": "Radiance developer diary",
       "result": "skipped",
       "note": "YouTube-only post"
+    },
+    {
+      "url": "https://teamfighttactics.leagueoflegends.com/en-us/news/esports/convergence-fest-everything-you-need-to-know",
+      "locale": "en-us",
+      "date": "2026-12-03",
+      "title": "Convergence Fest: Everything You Need to Know",
+      "result": "skipped",
+      "note": "Convergence Fest event guide; Riftbound items are existing products and drops are emotes; Convergence promos already on tracker"
+    },
+    {
+      "url": "https://teamfighttactics.leagueoflegends.com/fr-fr/news/esports/convergence-fest-everything-you-need-to-know/",
+      "locale": "fr-fr",
+      "date": "2026-12-03",
+      "title": "Convergence Fest: Everything You Need to Know",
+      "result": "skipped",
+      "note": "Convergence Fest event guide; Riftbound items are existing products and drops are emotes; Convergence promos already on tracker"
+    },
+    {
+      "url": "https://teamfighttactics.leagueoflegends.com/ko-kr/news/esports/convergence-fest-everything-you-need-to-know/",
+      "locale": "ko-kr",
+      "date": "2026-12-03",
+      "title": "Convergence Fest: Everything You Need to Know",
+      "result": "skipped",
+      "note": "Convergence Fest event guide; Riftbound items are existing products and drops are emotes; Convergence promos already on tracker"
+    },
+    {
+      "url": "http://teamfighttactics.leagueoflegends.com/en-us/news/community/convergence-fest-side-events-and-the-encore-details",
+      "locale": "en-us",
+      "date": "2026-11-17",
+      "title": "Convergence Fest Side Events and The Encore Details!",
+      "result": "skipped",
+      "note": "Side event schedule; prize wall items not named in article"
+    },
+    {
+      "url": "https://playriftbound.com/en-us/news/announcements/celebrate-convergence-fest-at-american-game-stores",
+      "locale": "en-us",
+      "date": "2026-11-16",
+      "title": "Celebrate Convergence Fest at Your Local Game Store!",
+      "result": "already-listed",
+      "note": "Ionic Spark battlefield promo already on tracker (sql 2026-12-09-a)"
+    },
+    {
+      "url": "https://playriftbound.com/en-us/news/organizedplay/regional-championship-na-rules-update",
+      "locale": "en-us",
+      "date": "2026-11-23",
+      "title": "Regional Championship NA Rules Update",
+      "result": "skipped",
+      "note": "Rules update"
+    },
+    {
+      "url": "https://playriftbound.com/en-us/news/announcements/radiance-ban-list-updates-effective-november-23-2026",
+      "locale": "en-us",
+      "date": "2026-11-13",
+      "title": "Radiance Ban List Updates (Effective November 23, 2026)",
+      "result": "skipped",
+      "note": "Ban list"
+    },
+    {
+      "url": "https://playriftbound.com/fr-fr/news/announcements/radiance-ban-list-updates-effective-november-23-2026",
+      "locale": "fr-fr",
+      "date": "2026-11-13",
+      "title": "Liste de bannissements Radiance",
+      "result": "skipped",
+      "note": "Ban list"
+    },
+    {
+      "url": "https://playriftbound.com/zh-cn/news/announcements/radiance-ban-list-updates-effective-november-23-2026",
+      "locale": "zh-cn",
+      "date": "2026-11-13",
+      "title": "辉耀群星禁卡表更新",
+      "result": "skipped",
+      "note": "Ban list"
+    },
+    {
+      "url": "https://playriftbound.com/zh-tw/news/announcements/radiance-ban-list-updates-effective-november-23-2026",
+      "locale": "zh-tw",
+      "date": "2026-11-13",
+      "title": "熠耀光彩禁牌清單更新",
+      "result": "skipped",
+      "note": "Ban list"
+    },
+    {
+      "url": "https://playriftbound.com/ko-kr/news/announcements/kr-ban-list-nov-14",
+      "locale": "ko-kr",
+      "date": "2026-11-13",
+      "title": "대한민국 카드 금지 목록 운영 안내",
+      "result": "skipped",
+      "note": "Korean ban list"
+    },
+    {
+      "url": "https://playriftbound.com/ko-kr/news/announcements/errata-nov-2026",
+      "locale": "ko-kr",
+      "date": "2026-11-06",
+      "title": "리프트바운드 한국어판 정오표(2026년 11월 6일)",
+      "result": "skipped",
+      "note": "Korean errata"
+    },
+    {
+      "url": "https://playriftbound.com/en-us/news/organizedplay/best-ofs-for-the-european-championship",
+      "locale": "en-us",
+      "date": "2026-11-11",
+      "title": "Best Ofs for the European Championship",
+      "result": "skipped",
+      "note": "Deck lists"
+    },
+    {
+      "url": "https://playriftbound.com/en-us/news/organizedplay/all-eyes-on-rc-europe",
+      "locale": "en-us",
+      "date": "2026-10-27",
+      "title": "All Eyes on RC Europe",
+      "result": "already-listed",
+      "note": "RC Stuttgart prizes already on tracker"
+    },
+    {
+      "url": "https://playriftbound.com/en-us/news/announcements/product-drawing-faq/",
+      "locale": "en-us",
+      "date": "2026-11-06",
+      "title": "Riftbound T1 Player Bundle and Worlds 2026 Drawing",
+      "result": "already-listed",
+      "note": "T1 bundle (prod-79) and Worlds 2026 Edition (prod-134) already have drawing dates and contents"
+    },
+    {
+      "url": "https://playriftbound.com/fr-fr/news/announcements/product-drawing-faq/",
+      "locale": "fr-fr",
+      "date": "2026-11-06",
+      "title": "Tirage pour le T1 Player Bundle et Worlds 2026",
+      "result": "already-listed",
+      "note": "T1 bundle (prod-79) and Worlds 2026 Edition (prod-134) already have drawing dates and contents"
+    },
+    {
+      "url": "https://playriftbound.com/ko-kr/news/announcements/product-drawing-faq/",
+      "locale": "ko-kr",
+      "date": "2026-11-06",
+      "title": "리프트바운드 T1 플레이어 번들 및 2026 월드 챔피언십 추첨",
+      "result": "already-listed",
+      "note": "T1 bundle (prod-79) and Worlds 2026 Edition (prod-134) already have drawing dates and contents"
+    },
+    {
+      "url": "https://playriftbound.com/zh-cn/news/announcements/product-drawing-faq/",
+      "locale": "zh-cn",
+      "date": "2026-11-06",
+      "title": "符文战场 x T1 玩家套装及2026全球总决赛礼盒抽签活动",
+      "result": "already-listed",
+      "note": "T1 bundle (prod-79) and Worlds 2026 Edition (prod-134) already have drawing dates and contents"
+    },
+    {
+      "url": "https://playriftbound.com/zh-tw/news/announcements/product-drawing-faq/",
+      "locale": "zh-tw",
+      "date": "2026-11-06",
+      "title": "《符文戰場》T1選手組合包與2026世界大賽紀念版抽選",
+      "result": "already-listed",
+      "note": "T1 bundle (prod-79) and Worlds 2026 Edition (prod-134) already have drawing dates and contents"
+    },
+    {
+      "url": "https://playriftbound.com/en-us/news/organizedplay/riftbound-world-showcase",
+      "locale": "en-us",
+      "date": "2026-11-05",
+      "title": "Riftbound World Showcase",
+      "result": "skipped",
+      "note": "Shanghai Jan 22-23 2027; serialized promo card not named yet, OVN Plated Legends drafted; recheck when Riot names the promo"
+    },
+    {
+      "url": "https://playriftbound.com/fr-fr/news/organizedplay/riftbound-world-showcase",
+      "locale": "fr-fr",
+      "date": "2026-11-05",
+      "title": "Riftbound World Showcase",
+      "result": "skipped",
+      "note": "Shanghai Jan 22-23 2027; serialized promo card not named yet, OVN Plated Legends drafted; recheck when Riot names the promo"
+    },
+    {
+      "url": "https://playriftbound.com/ko-kr/news/organizedplay/riftbound-world-showcase",
+      "locale": "ko-kr",
+      "date": "2026-11-05",
+      "title": "Riftbound World Showcase",
+      "result": "skipped",
+      "note": "Shanghai Jan 22-23 2027; serialized promo card not named yet, OVN Plated Legends drafted; recheck when Riot names the promo"
+    },
+    {
+      "url": "https://playriftbound.com/zh-cn/news/organizedplay/riftbound-world-showcase",
+      "locale": "zh-cn",
+      "date": "2026-11-05",
+      "title": "Riftbound World Showcase",
+      "result": "skipped",
+      "note": "Shanghai Jan 22-23 2027; serialized promo card not named yet, OVN Plated Legends drafted; recheck when Riot names the promo"
+    },
+    {
+      "url": "https://playriftbound.com/zh-tw/news/organizedplay/riftbound-world-showcase",
+      "locale": "zh-tw",
+      "date": "2026-11-05",
+      "title": "Riftbound World Showcase",
+      "result": "skipped",
+      "note": "Shanghai Jan 22-23 2027; serialized promo card not named yet, OVN Plated Legends drafted; recheck when Riot names the promo"
+    },
+    {
+      "url": "https://playriftbound.com/en-us/news/organizedplay/radiance-rules-faq-and-clarifications",
+      "locale": "en-us",
+      "date": "2026-10-26",
+      "title": "Radiance Rules FAQ and Clarifications",
+      "result": "skipped",
+      "note": "Rules"
+    },
+    {
+      "url": "https://playriftbound.com/fr-fr/news/organizedplay/radiance-rules-faq-and-clarifications",
+      "locale": "fr-fr",
+      "date": "2026-10-26",
+      "title": "Radiance Rules FAQ and Clarifications",
+      "result": "skipped",
+      "note": "Rules"
+    },
+    {
+      "url": "https://playriftbound.com/ko-kr/news/organizedplay/radiance-rules-faq-and-clarifications",
+      "locale": "ko-kr",
+      "date": "2026-10-26",
+      "title": "Radiance Rules FAQ and Clarifications",
+      "result": "skipped",
+      "note": "Rules"
+    },
+    {
+      "url": "https://playriftbound.com/zh-cn/news/organizedplay/radiance-rules-faq-and-clarifications",
+      "locale": "zh-cn",
+      "date": "2026-10-26",
+      "title": "Radiance Rules FAQ and Clarifications",
+      "result": "skipped",
+      "note": "Rules"
+    },
+    {
+      "url": "https://playriftbound.com/zh-tw/news/organizedplay/radiance-rules-faq-and-clarifications",
+      "locale": "zh-tw",
+      "date": "2026-10-26",
+      "title": "Radiance Rules FAQ and Clarifications",
+      "result": "skipped",
+      "note": "Rules"
+    },
+    {
+      "url": "https://playriftbound.com/en-us/news/organizedplay/riftbound-2027-premier-play",
+      "locale": "en-us",
+      "date": "2026-10-26",
+      "title": "Riftbound 2027 Premier Play",
+      "result": "skipped",
+      "note": "Organized play program overview"
+    },
+    {
+      "url": "https://playriftbound.com/fr-fr/news/organizedplay/riftbound-2027-premier-play",
+      "locale": "fr-fr",
+      "date": "2026-10-26",
+      "title": "Riftbound 2027 Premier Play",
+      "result": "skipped",
+      "note": "Organized play program overview"
+    },
+    {
+      "url": "https://playriftbound.com/ko-kr/news/organizedplay/riftbound-2027-premier-play",
+      "locale": "ko-kr",
+      "date": "2026-10-26",
+      "title": "Riftbound 2027 Premier Play",
+      "result": "skipped",
+      "note": "Organized play program overview"
+    },
+    {
+      "url": "https://playriftbound.com/zh-cn/news/organizedplay/riftbound-2027-premier-play",
+      "locale": "zh-cn",
+      "date": "2026-10-26",
+      "title": "Riftbound 2027 Premier Play",
+      "result": "skipped",
+      "note": "Organized play program overview"
+    },
+    {
+      "url": "https://playriftbound.com/zh-tw/news/organizedplay/riftbound-2027-premier-play",
+      "locale": "zh-tw",
+      "date": "2026-10-26",
+      "title": "Riftbound 2027 Premier Play",
+      "result": "skipped",
+      "note": "Organized play program overview"
+    },
+    {
+      "url": "https://playriftbound.com/fr-fr/news/organizedplay/riftbound-2027-local-play",
+      "locale": "fr-fr",
+      "date": "2026-10-26",
+      "title": "Riftbound 2027 Local Play",
+      "result": "skipped",
+      "note": "Organized play program overview"
+    },
+    {
+      "url": "https://playriftbound.com/ko-kr/news/organizedplay/riftbound-2027-local-play",
+      "locale": "ko-kr",
+      "date": "2026-10-26",
+      "title": "Riftbound 2027 Local Play",
+      "result": "skipped",
+      "note": "Organized play program overview"
+    },
+    {
+      "url": "https://playriftbound.com/zh-cn/news/organizedplay/riftbound-2027-local-play",
+      "locale": "zh-cn",
+      "date": "2026-10-26",
+      "title": "Riftbound 2027 Local Play",
+      "result": "skipped",
+      "note": "Organized play program overview"
+    },
+    {
+      "url": "https://playriftbound.com/zh-tw/news/organizedplay/riftbound-2027-local-play",
+      "locale": "zh-tw",
+      "date": "2026-10-26",
+      "title": "Riftbound 2027 Local Play",
+      "result": "skipped",
+      "note": "Organized play program overview"
+    },
+    {
+      "url": "https://youtu.be/egXq3n8UHfE",
+      "locale": "all",
+      "date": "2026-10-27",
+      "title": "Riftbound x K/DA: Behind the Scenes with Fortiche",
+      "result": "skipped",
+      "note": "YouTube only"
+    },
+    {
+      "url": "https://playriftbound.com/ko-kr/news/announcements/spiritforged-kr-launch-reveal",
+      "locale": "ko-kr",
+      "date": "2026-11-27",
+      "title": "스피릿포지드 대한민국 출시 안내",
+      "result": "drafted",
+      "note": "Korean Spiritforged release Dec 11: Booster Display and Booster Pack set to soon; other Korean SFD products not listed in article, left tbd"
+    },
+    {
+      "url": "https://playriftbound.com/ko-kr/news/announcements/riftbound-origin-kr-major-tournament",
+      "locale": "ko-kr",
+      "date": "2026-11-21",
+      "title": "리프트바운드 오리진 코리아 메이저 대회 안내",
+      "result": "already-listed",
+      "note": "Korea Major prize pack already added (sql 2026-12-03-a)"
     }
   ],
   "inbox": []
