@@ -3496,7 +3496,7 @@ document.getElementById('chinaProductsNote').textContent = RIFT.chinaProductsNot
       <span class="lf-tip" style="display:block;margin-top:6px;">Saves Riot’s latest ${esc(l.champ)} list to your Decks tab in Collection-Bound, checked against your collection. <a class="src-link" href="${TRACKER}#deck=${enc}" target="_blank" rel="noopener">Just look at it first</a></span>`;
   }
   // Legends that have a ready-made deck in the Play Simulator (simulator/riftbound-play-simulator.html RB_DECKS)
-  const SIM = {"Jayce, Defender of Tomorrow":"jayce","Zed, Master of Shadows":"zed","Shen, Eye of Twilight":"shen","Viktor, Herald of the Arcane":"viktor","Lillia, Bashful Bloom":"lillia","Evelynn, Agony\u2019s Embrace":"evelynn","Evelynn, Agony's Embrace":"evelynn","Seraphine, Starry-Eyed Songstress":"seraphine"};
+  const SIM = {"Jayce, Defender of Tomorrow":"jayce","Zed, Master of Shadows":"zed","Shen, Eye of Twilight":"shen","Viktor, Herald of the Arcane":"viktor","Lillia, Bashful Bloom":"lillia","Evelynn, Agony\u2019s Embrace":"evelynn","Evelynn, Agony's Embrace":"evelynn","Seraphine, Starry-Eyed Songstress":"seraphine","Orianna, Lady of Clockwork":"orianna","Ziggs, Hexplosives Expert":"ziggs"};
   function simTry(l){
     const own = SIM[l.name];
     if(own) return `<div class="lf-sim-try"><a class="btn btn-ghost btn-sim" href="/riftbound-play-simulator#deck=${own}" target="_blank" rel="noopener">▶ Test ${esc(l.champ)} in the Play Simulator</a>
