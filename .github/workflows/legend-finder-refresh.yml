@@ -1,0 +1,173 @@
+# Twice a day: look for new Riot "Top Decks" / "Best-of" posts and for ban-list
+# changes in the Starter Handbook, and when there is something new, rebuild the
+# Legend Finder and open (or update) a pull request for Jessica to review.
+#
+# This replaces the twice-daily Claude task, so it keeps running even when
+# Claude credits run out. It runs free on GitHub's own computers.
+#
+# Most runs find nothing and finish in under a minute without changing anything.
+# Merge the pull request to publish; close it to discard.
+#
+# Repository secrets it uses (already set for the other email workflows):
+#   RESEND_API_KEY, REPORT_EMAIL  - to email you when a PR opens or a run fails
+name: Legend Finder refresh
+
+on:
+  schedule:
+    - cron: '41 14 * * *'   # about 6:41 AM Pacific
+    - cron: '41 2 * * *'    # about 6:41 PM Pacific
+  workflow_dispatch:         # "Run workflow" button on the Actions tab
+
+concurrency: legend-finder-refresh
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Look for new Riot posts and ban-list changes
+        id: check
+        run: python3 handbook/tools/riot_top_decks.py
+
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.changed == 'true'
+        with:
+          node-version: '20'
+
+      - name: Rebuild the Legend Finder and check the page
+        if: steps.check.outputs.changed == 'true'
+        run: |
+          python3 handbook/tools/build_legend_finder.py | tee build.txt
+          node handbook/tools/validate.mjs
+          npm install --no-save --no-package-lock playwright@1.49.1 >/dev/null
+          npx playwright install --with-deps chromium >/dev/null
+          node handbook/tools/smoke_test.mjs
+
+      - name: Open or update the pull request
+        id: pr
+        if: steps.check.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SUMMARY: ${{ steps.check.outputs.summary }}
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          python3 - <<'EOF'
+          import hashlib, json, os, subprocess, datetime
+          def sh(*a, out=False):
+              r = subprocess.run(a, check=True, capture_output=out, text=True)
+              return r.stdout if out else None
+          repo, summary = os.environ['REPO'], os.environ['SUMMARY']
+          report = open('report.md', encoding='utf-8').read().strip()
+          build = open('build.txt', encoding='utf-8').read().strip()
+          state = hashlib.sha1(report.encode()).hexdigest()[:12]
+          gho = open(os.environ['GITHUB_OUTPUT'], 'a')
+
+          prs = json.loads(sh('gh', 'api', f'repos/{repo}/pulls?state=open&per_page=100', out=True))
+          pr = next((p for p in prs if p['head']['ref'].startswith('legend-data-')), None)
+          if pr and f'<!-- state: {state} -->' in (pr['body'] or ''):
+              print('The open pull request already has these changes - nothing to do.')
+              gho.write('opened=false\n'); raise SystemExit
+          branch = f"legend-data-{datetime.date.today().isoformat()}"
+          if pr:
+              # Reuse the open PR's branch only if this workflow made every commit on it,
+              # so hand edits are never overwritten.
+              sh('git', 'fetch', '-q', 'origin', pr['head']['ref'])
+              authors = set(sh('git', 'log', '--format=%an', f"origin/main..origin/{pr['head']['ref']}", out=True).split())
+              if authors <= {'github-actions'}:
+                  branch = pr['head']['ref']
+              else:
+                  pr = None
+                  branch += '-auto'
+          sh('git', 'checkout', '-q', '-B', branch)
+          sh('git', 'add', 'handbook/data/riot-top-decks.json', 'handbook/riftbound-starter-handbook.html')
+          sh('git', 'commit', '-qm', f'Legend Finder: new Riot tournament data ({summary})')
+          sh('git', 'push', '-q', '-f', 'origin', branch)
+
+          body = f"""Riot posted something new, so the Legend Finder in the Starter Handbook was rebuilt from Riot's own data.
+
+          {report}
+
+          **Result:** {build.splitlines()[0] if build else ''}
+
+          Everything was checked automatically: the handbook check passed, and the page was opened on desktop and phone sizes with the "Find a Legend" quiz and the ban tab tried once each, with no errors.
+
+          Lines marked ⚠️ above are things the script couldn't be sure about (usually a typo on Riot's page). They don't break anything; those cards or decks are just left out of the numbers.
+
+          **Preview:** https://unravelingtherift.squarespace.com/starter-handbook?preview={branch} (open while logged in; a gold bar marks the preview)
+
+          **To publish:** press **Merge pull request** below.
+          **To discard:** press **Close pull request**.
+
+          _Made automatically by the "Legend Finder refresh" GitHub Action._
+          <!-- state: {state} -->
+          """
+          title = f'Legend Finder: new Riot tournament data ({summary})'
+          if pr:
+              sh('gh', 'pr', 'edit', str(pr['number']), '--title', title, '--body', body)
+              url = pr['html_url']
+          else:
+              url = sh('gh', 'pr', 'create', '-B', 'main', '-H', branch, '-t', title, '-b', body, out=True).strip()
+          print('Pull request:', url)
+          gho.write(f'opened=true\nurl={url}\n')
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
+              f.write(f'## Legend Finder\n{summary}: {url}\n')
+          EOF
+
+      - name: Email Jessica about the pull request
+        if: steps.pr.outputs.opened == 'true'
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          REPORT_EMAIL: ${{ secrets.REPORT_EMAIL }}
+          URL: ${{ steps.pr.outputs.url }}
+          SUMMARY: ${{ steps.check.outputs.summary }}
+        run: |
+          python3 - <<'EOF'
+          import html, json, os, urllib.request
+          key, to = os.environ.get('RESEND_API_KEY'), os.environ.get('REPORT_EMAIL')
+          if not key or not to:
+              print('No email secrets set - skipping email.'); raise SystemExit
+          report = open('report.md', encoding='utf-8').read()
+          body = (f"<p>The Legend Finder has new Riot data ({html.escape(os.environ['SUMMARY'])}).</p>"
+                  f"<p><a href=\"{os.environ['URL']}\">Review the pull request</a>: merge to publish, close to discard.</p>"
+                  f"<pre style='white-space:pre-wrap;font-family:inherit'>{html.escape(report)}</pre>")
+          req = urllib.request.Request('https://api.resend.com/emails', method='POST',
+              data=json.dumps({'from': 'Collection-Bound <updates@unravelingtherift.com>', 'to': [to],
+                               'subject': f"Legend Finder: new Riot tournament data ({os.environ['SUMMARY']})",
+                               'html': body}).encode(),
+              headers={'Authorization': f'Bearer {key}', 'Content-Type': 'application/json', 'User-Agent': 'collect-bound-data'})
+          urllib.request.urlopen(req, timeout=30)
+          print('Email sent.')
+          EOF
+
+      - name: Email Jessica if the run failed
+        if: failure()
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          REPORT_EMAIL: ${{ secrets.REPORT_EMAIL }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          python3 - <<'EOF'
+          import json, os, urllib.request
+          key, to = os.environ.get('RESEND_API_KEY'), os.environ.get('REPORT_EMAIL')
+          if not key or not to:
+              raise SystemExit
+          body = (f"<p>The twice-daily Legend Finder check couldn't finish, so nothing was changed.</p>"
+                  f"<p><a href=\"{os.environ['RUN']}\">See what went wrong</a> (the red step shows the reason). "
+                  "Usually Riot changed its page layout or a decklist has a problem the handbook check caught.</p>")
+          req = urllib.request.Request('https://api.resend.com/emails', method='POST',
+              data=json.dumps({'from': 'Collection-Bound <updates@unravelingtherift.com>', 'to': [to],
+                               'subject': 'Legend Finder check failed', 'html': body}).encode(),
+              headers={'Authorization': f'Bearer {key}', 'Content-Type': 'application/json', 'User-Agent': 'collect-bound-data'})
+          urllib.request.urlopen(req, timeout=30)
+          EOF
