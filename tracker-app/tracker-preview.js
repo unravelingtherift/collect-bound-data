@@ -7478,12 +7478,14 @@ async function deckReadPicture(file){
   try{ if(worker) await worker.terminate(); }catch(e){}
   deckSideboardSplit(found);
   const sum = list => { const m = new Map(); list.forEach(t => m.set(t.key, (m.get(t.key) || 0) + t.qty)); return [...m].map(([k, q]) => { const c = deckCard(k); const [se, nu] = k.split('|'); return q + ' ' + se + '-' + nu + ' ' + (c ? deckDisplayName(c) : ''); }); };
-  const main = sum(found.filter(t => !t.side)), side = sum(found.filter(t => t.side));
+  // The sideboard is always part of the deck (main deck and sideboard cards are added together).
+  const sideN = found.filter(t => t.side).reduce((a, t) => a + t.qty, 0);
+  const main = sum(found), side = [];
   done();
   deckPicFill(main, side);
-  const total = found.filter(t => !t.side).reduce((a, t) => a + t.qty, 0);
+  const total = found.reduce((a, t) => a + t.qty, 0);
   rep.innerHTML = deckPicLangAsk([...new Set(found.map(t => t.key))]) + 'Found <b>' + total + '</b> cards (' + main.length + ' different) from the picture.' +
-    (side.length ? ' The sideboard (' + side.length + ' different) was left out. <button type="button" class="dk-btn" id="dkAddSide" onclick="deckAddSideboard()">Add sideboard too</button>' : '') +
+    (sideN ? ' That includes the sideboard (' + sideN + ' card' + (sideN === 1 ? '' : 's') + ').' : '') +
     (unmatched ? ' <b>' + unmatched + '</b> card' + (unmatched === 1 ? '' : 's') + ' could not be matched.' : '') +
     '<br>Legends, champions and runes shown large or tilted aren\'t read yet, so add those with search after importing. Check the counts above, then press <b>Import</b>.';
 }
