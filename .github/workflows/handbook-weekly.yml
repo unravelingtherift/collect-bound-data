@@ -1,0 +1,141 @@
+# Weekly Starter Handbook update, run by GitHub (no Claude chat credits needed).
+#
+# 1. Free check: handbook/tools/riot_news_watch.py reads Riot's Riftbound news on
+#    playriftbound.com (English, Chinese, Taiwanese, French, Korean) and lists posts
+#    that aren't in handbook/riot-posts-reviewed.json yet. No new posts = nothing happens.
+# 2. If there are new posts and an Anthropic key is set, Claude reads them and edits the
+#    handbook following handbook/tools/weekly-update-prompt.md. This workflow then checks
+#    the page, commits, and opens (or updates) a pull request for you to merge or close.
+# 3. If there's no key, or the AI step fails, it emails you the list of new posts
+#    (and the run turns red if it can't email), so nothing is missed.
+#
+# Repository secrets it uses:
+#   ANTHROPIC_API_KEY        (optional, recommended) an API key from console.anthropic.com.
+#                            Billed per use, separate from your claude.ai plan, so it
+#                            never waits for chat credits to reset.
+#   CLAUDE_CODE_OAUTH_TOKEN  (optional alternative) uses your Claude plan's limits instead.
+#   RESEND_API_KEY, REPORT_EMAIL  (already set) for the email when the AI step can't run.
+#
+# It never pushes to main or merges anything.
+name: Weekly handbook update
+
+on:
+  schedule:
+    - cron: '23 15 * * 3'   # Wednesdays, about 7:23 am Pacific
+  workflow_dispatch:
+
+concurrency: handbook-weekly
+
+permissions:
+  contents: write
+  pull-requests: write
+  id-token: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      HAS_AI: ${{ secrets.ANTHROPIC_API_KEY != '' || secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Build on last week's pull request if it's still open
+        id: branch
+        run: |
+          open=$(gh api "repos/${{ github.repository }}/pulls?state=open&per_page=100" \
+            --jq '[.[] | select(.head.ref | startswith("handbook-update-") or startswith("handbook-review-"))][0] | "\(.number) \(.head.ref)"')
+          if [ -n "$open" ] && [ "$open" != "null null" ]; then
+            set -- $open
+            echo "Building on open pull request #$1 ($2)"
+            git fetch -q origin "$2"
+            git checkout -q -B "$2" "origin/$2"
+            echo "pr=$1" >> "$GITHUB_OUTPUT"; echo "name=$2" >> "$GITHUB_OUTPUT"
+          else
+            echo "pr=" >> "$GITHUB_OUTPUT"; echo "name=" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Look for new Riot posts
+        id: watch
+        run: |
+          echo "today=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+          python3 handbook/tools/riot_news_watch.py | tee /tmp/watch.txt
+          {
+            echo "## Riot news check"
+            echo '```'; cat /tmp/watch.txt; echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          errs=$(grep -c 'warning:' /tmp/watch.txt || true)
+          if [ "$errs" -ge 9 ]; then
+            echo "::error title=Couldn't read Riot's news::Every news listing failed. playriftbound.com may be down or its page layout changed."
+            exit 1
+          fi
+
+      - name: Claude reads the posts and edits the handbook
+        id: ai
+        if: steps.watch.outputs.new_count != '0' && env.HAS_AI == 'true'
+        continue-on-error: true
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          prompt: |
+            Today is ${{ steps.watch.outputs.today }}. Follow the instructions in
+            handbook/tools/weekly-update-prompt.md exactly. The new posts are listed in
+            handbook/.new-riot-posts.json.
+          claude_args: >-
+            --permission-mode acceptEdits
+            --max-turns 80
+            --allowedTools "Read,Edit,Write,Glob,Grep,WebFetch,WebSearch,Bash(node handbook/tools/validate.mjs),Bash(python3 handbook/tools/build_legend_finder.py)"
+
+      - name: Check the page and open or update the pull request
+        id: pr
+        if: steps.ai.outcome == 'success'
+        run: |
+          set -eo pipefail
+          if git diff --quiet -- handbook/riot-posts-reviewed.json handbook/riftbound-starter-handbook.html handbook/data; then
+            echo "::warning::Claude finished but changed nothing."; echo "made=no" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          node handbook/tools/validate.mjs
+          today=$(date -u +%F)
+          branch="${{ steps.branch.outputs.name }}"
+          if [ -z "$branch" ]; then
+            if git diff --quiet -- handbook/riftbound-starter-handbook.html; then branch="handbook-review-$today"; else branch="handbook-update-$today"; fi
+            git checkout -q -b "$branch"
+          fi
+          title=$(head -n1 handbook/.pr-title.txt 2>/dev/null || echo "Handbook update ($today)")
+          {
+            cat handbook/.pr-body.md 2>/dev/null || echo "Claude updated the handbook from this week's Riot posts."
+            echo
+            echo "**Preview:** https://unravelingtherift.squarespace.com/starter-handbook?preview=$branch (open it while logged in; a gold bar at the bottom marks the preview)."
+            echo
+            echo "**To publish:** click \"Merge pull request\" (the live page refreshes within minutes). **To discard:** click \"Close pull request\"."
+            echo
+            echo "_Made by the Weekly handbook update workflow on GitHub. The handbook check passed before this was opened._"
+          } > /tmp/body.md
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git add handbook/riot-posts-reviewed.json handbook/riftbound-starter-handbook.html handbook/data
+          git commit -qm "$title" -m "Co-Authored-By: Claude <noreply@anthropic.com>"
+          git push -q origin "$branch"
+          pr="${{ steps.branch.outputs.pr }}"
+          if [ -n "$pr" ]; then
+            gh api -X PATCH "repos/${{ github.repository }}/pulls/$pr" -f title="$title" -F body=@/tmp/body.md --jq .html_url
+          else
+            gh api "repos/${{ github.repository }}/pulls" -f title="$title" -f head="$branch" -f base=main -F body=@/tmp/body.md --jq .html_url
+          fi | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "made=yes" >> "$GITHUB_OUTPUT"
+
+      - name: No AI available (or it failed) - email the list of new posts
+        if: always() && steps.watch.outcome == 'success' && steps.watch.outputs.new_count != '0' && (steps.ai.outcome != 'success' || steps.pr.outcome != 'success' || steps.pr.outputs.made != 'yes')
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          REPORT_EMAIL: ${{ secrets.REPORT_EMAIL }}
+          REASON: ${{ env.HAS_AI != 'true' && 'No Anthropic key is set, so the handbook was not edited automatically.' || 'The AI step did not finish (it may have hit a usage limit, or the handbook check failed), so the handbook was not edited.' }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python3 handbook/tools/riot_news_email.py

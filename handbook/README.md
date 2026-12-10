@@ -14,10 +14,13 @@ The live Starter Handbook on unravelingtherift.com loads from this folder.
 | `tools/smoke_test.mjs` | Opens the handbook in a browser at desktop and phone width, tries the Legend Finder quiz and ban tab, and fails on any page error. |
 | `tools/build_legend_finder.py` | Rebuilds the Legend Finder table inside the handbook from the two data files, the card files and the handbook's ban list: `python3 handbook/tools/build_legend_finder.py` |
 | `tools/validate.mjs` | Safety check run before any update is proposed: `node handbook/tools/validate.mjs` |
+| `tools/riot_news_watch.py` | Lists Riot news posts (English, Chinese, Taiwanese, French, Korean) not yet in `riot-posts-reviewed.json`. Free, no AI. |
+| `tools/weekly-update-prompt.md` | The instructions Claude follows in the weekly GitHub workflow. |
+| `tools/riot_news_email.py` | Emails the new posts when the AI step can't run. |
 
 ## How updates go live
 
-1. A weekly scheduled task reads Riot's news on playriftbound.com. If a new post affects the handbook, it edits the handbook on a new branch and opens a pull request with a plain-English summary and a preview link.
+1. Every Wednesday the **Weekly handbook update** GitHub workflow (`.github/workflows/handbook-weekly.yml`) checks Riot's news on playriftbound.com. It runs on GitHub, so it doesn't depend on Claude chat credits. If there are new posts, Claude (using the `ANTHROPIC_API_KEY` repository secret) reads them, edits the handbook if needed, and the workflow opens a pull request with a plain-English summary and a preview link. With no key, or if the AI step fails, it emails the list of new posts to `REPORT_EMAIL` instead. You can also run it any time from **Actions → Weekly handbook update → Run workflow**.
 2. Open the preview link to see the change on the real page (a gold bar at the bottom marks it as a preview).
 3. Merge the pull request to publish, or close it to discard. A merged change shows on the live page within a few minutes, after the "Refresh handbook on CDN" workflow clears the CDN copy. Each browser also keeps its own copy of the handbook so return visits open instantly; if the fresh copy is slow to arrive, that visitor sees the update on their next visit.
 
