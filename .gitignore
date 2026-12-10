@@ -1,1 +1,6 @@
 dist/
+
+# Weekly handbook workflow scratch files
+handbook/.new-riot-posts.json
+handbook/.pr-title.txt
+handbook/.pr-body.md
