@@ -213,6 +213,18 @@
 #rbSim .rb-bfpick:hover{border-color:var(--gold);transform:translateY(-2px)}
 #rbSim .rb-bfpick.off{opacity:.35;pointer-events:none}
 #rbSim .rb-bfpick.rec{border-color:#ffd36b;box-shadow:0 0 14px #ffd36b88}
+#rbSim .rb-cover{position:absolute;inset:0;z-index:40;background:radial-gradient(circle at 50% 30%,#2a2160,#0b0d22 70%);display:flex;align-items:center;justify-content:center;padding:16px}
+#rbSim .rb-cover .rb-mbox{max-width:460px;text-align:center}
+#rbSim .rb-pname{background:#0e1230;border:1px solid var(--gold);border-radius:8px;color:inherit;padding:6px 10px;font:inherit;min-width:130px}
+#rbSim .rb-invite{display:flex;gap:8px;max-width:560px;margin:8px auto 0}
+#rbSim .rb-invite input{flex:1;min-width:0;background:#0e1230;border:1px solid var(--gold);border-radius:8px;color:inherit;padding:8px 10px;font:inherit}
+#rbSim .rb-sbcols{display:grid;grid-template-columns:1fr 1fr;gap:14px;text-align:left;margin-top:8px}
+#rbSim .rb-sblist{display:flex;flex-direction:column;gap:4px;max-height:46vh;overflow:auto;margin-top:4px}
+#rbSim .rb-sbrow{padding:6px 10px;border:1px solid #ffffff22;border-radius:8px;cursor:pointer;background:#0e1230}
+#rbSim .rb-sbrow b{display:inline-block;min-width:22px;color:var(--gold)}
+#rbSim .rb-sbrow:hover{border-color:var(--gold)}
+#rbSim .rb-sbrow.on{border-color:#ffd36b;box-shadow:0 0 10px #ffd36b88}
+@media (max-width:600px){#rbSim .rb-sbcols{grid-template-columns:1fr}}
 #rbSim .rb-bfpick .art{aspect-ratio:7/5;border-radius:6px;background:linear-gradient(160deg,#2e3571,#171b3f);position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:6px;font:700 .8rem 'Cinzel',serif;color:var(--gold2)}
 #rbSim .rb-bfpick .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #rbSim .rb-bfpick .nm{font:700 .85rem 'Cinzel',serif;color:var(--gold2)}
@@ -2289,7 +2301,7 @@ function exhaustRune(state, p, uid) {
   var c = runeUseCheck(state, p, uid); if (!c.ok) return c;
   var r = c.rune; if (r.exhausted) return { ok: false, why: 'That rune is already exhausted. Runes ready again at the start of your turn.' };
   r.exhausted = true; state.players[p].pool.energy++;
-  emit(state, { t: 'rune-exhaust', uid: r.uid, p: p }); log(state, (p === 0 ? 'You exhaust' : 'Computer exhausts') + ' a ' + r.domain + ' rune for 1 Energy.');
+  emit(state, { t: 'rune-exhaust', uid: r.uid, p: p }); log(state, (state.players[p].name === 'You' ? 'You exhaust' : state.players[p].name + ' exhausts') + ' a ' + r.domain + ' rune for 1 Energy.');
   return { ok: true };
 }
 function recycleRune(state, p, uid) {
@@ -2297,7 +2309,7 @@ function recycleRune(state, p, uid) {
   var r = c.rune, P = state.players[p];
   removeFrom(P.runes, r); r.exhausted = false; r.loc = 'runeDeck'; P.runeDeck.push(r);
   P.pool.power[r.domain] = (P.pool.power[r.domain] || 0) + 1;
-  emit(state, { t: 'rune-recycle', uid: r.uid, p: p, domain: r.domain }); log(state, (p === 0 ? 'You recycle' : 'Computer recycles') + ' a ' + r.domain + ' rune for 1 ' + r.domain + ' Power.');
+  emit(state, { t: 'rune-recycle', uid: r.uid, p: p, domain: r.domain }); log(state, (state.players[p].name === 'You' ? 'You recycle' : state.players[p].name + ' recycles') + ' a ' + r.domain + ' rune for 1 ' + r.domain + ' Power.');
   return { ok: true };
 }
 root.RB = { hideCard: hideCard, hideCheck: hideCheck, playDests: playDests, quickOptions: quickOptions, runeCheck: runeUseCheck, exhaustRune: exhaustRune, recycleRune: recycleRune, flowCost: flowCost, paymentSummary: paymentSummary, newGame: newGame, mulligan: mulligan, playCard: playCard, playable: playable, moveUnits: moveUnits, pass: pass, endTurn: endTurn, resolvePending: resolvePending,
@@ -2546,14 +2558,46 @@ var RB = window.RB, DEFS = window.RB_DEFS, DECK = window.RB_DECK, DECKS = window
 var HANDBOOK = window.RB_HANDBOOK || '';
 var tipsOff = false; try { tipsOff = localStorage.getItem('rbTipsOff') === '1'; } catch (e) {}
 var S = null, ui = {}, lesson = null, coach = null, timer = null, toastT = null;
+
+// ---------- who is playing: the Computer, a friend on this device, or a friend online ----------
+// ME is the player whose cards this screen shows. Vs. the Computer it is always 0. On one device it
+// follows whoever has to decide next (with a "pass the device" screen in between); online it is this
+// browser's seat (0 = the player who made the game, 1 = the friend who joined).
+var MODE = 'ai', ME = 0, NET = null, REMOTE = false, cover = false;
+function OPP() { return 1 - ME; }
+function oppName() { return MODE === 'ai' ? 'Computer' : ((S && S.players[OPP()] && S.players[OPP()].name) || 'Your opponent'); }
+function theOpp() { return MODE === 'ai' ? 'the Computer' : oppName(); }
+function theOppCap() { var t = theOpp(); return t.charAt(0).toUpperCase() + t.slice(1); }
+function theOppPoss() { return theOpp() + '’s'; }
+function logMine(l) { return MODE === 'ai' ? /^You\b|^Your\b/.test(l) : !!(S && l.indexOf(S.players[ME].name + ' ') === 0); }
+function logTheirs(l) { return MODE === 'ai' ? /^Computer/.test(l) : !!(S && l.indexOf(S.players[OPP()].name + ' ') === 0); }
+function decider() { // whose decision the game is waiting for
+  if (!S) return 0;
+  if (S.phase === 'mulligan') return MODE === 'online' ? ME : (S.mulliganDone[0] ? 1 : 0);
+  return S.pending ? S.pending.for : S.active;
+}
+// Every move goes through DO, so an online game can send the same move to the other browser.
+// Both browsers run the same game from the same random seed, so replaying the moves keeps them identical.
+function DO(fn) {
+  var args = [].slice.call(arguments, 1), r = RB[fn].apply(null, [S].concat(args));
+  var ok = fn === 'endTurn' ? !!r : !(r && r.ok === false);
+  if (MODE === 'online' && NET && !REMOTE && ok) NET.sendMove(fn, args);
+  return r;
+}
+function clearSel() { ui.sel = null; ui.selUnits = []; ui.mull = []; ui.multi = []; ui.detail = null; ui.placeAsk = null; ui.runePop = null; }
+function coverHtml() {
+  if (!cover || !S) return '';
+  var nm = S.players[ME].name, other = S.players[OPP()].name;
+  return '<div class="rb-cover"><div class="rb-mbox"><h2>Pass the device to ' + esc(nm) + '</h2><p>' + esc(other) + ', look away so you don’t see ' + esc(nm) + '’s hand.</p><p>' + esc(nm) + ': tap when you’re holding the device.</p><div class="rb-opts">' + barBtn('I’m ' + esc(nm) + ' — show my cards', 'uncover', 'good') + '</div></div></div>';
+}
 var DOMCOL = { Fury: '#d6453d', Calm: '#3fae8a', Mind: '#4a86d8', Body: '#e08a2e', Chaos: '#9a55c8', Order: '#c9b43f' };
 var PH = [['awaken', 'Awaken'], ['beginning', 'Beginning'], ['channel', 'Channel'], ['draw', 'Draw'], ['main', 'Main'], ['ending', 'Ending']];
 
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function $(sel, el) { return (el || root).querySelector(sel); }
 function $$(sel, el) { return Array.prototype.slice.call((el || root).querySelectorAll(sel)); }
-function me() { return S.players[0]; }
-function opp() { return S.players[1]; }
+function me() { return S.players[ME]; }
+function opp() { return S.players[OPP()]; }
 
 // ---------- text helpers ----------
 function sym(t) { // turn rule-text symbols into readable text
@@ -2568,20 +2612,242 @@ function typeLabel(c) { var d = c.def; if (d.type === 'Rune') return 'Rune'; var
 var setup = null, fullPrev = '';
 function enterFull() { root.classList.add('rb-full'); try { fullPrev = document.documentElement.style.overflow; document.documentElement.style.overflow = 'hidden'; document.body.style.overflow = 'hidden'; } catch (e) {} window.scrollTo(0, 0); }
 function leaveFull() { root.classList.remove('rb-full'); try { document.documentElement.style.overflow = fullPrev || ''; document.body.style.overflow = ''; } catch (e) {} try { root.scrollIntoView({ block: 'start' }); } catch (e) {} }
-function startGame(l) {
+function startGame(l, mode, code) {
   clearTimeout(timer); var ob = root.querySelector('.rb-banner'); if (ob) ob.remove();
+  if (NET) { NET.close(); NET = null; }
+  MODE = 'ai'; ME = 0; cover = false;
   lesson = l || null; coach = null; S = null;
   ui = { sel: null, selUnits: [], mull: [], detail: null, delay: 650, log: true, runePop: null };
-  setup = { step: 0, deck: 'jayce', bf: null, first: null, ai: 'rnd', diff: 'normal' };
+  setup = { step: 0, deck: 'jayce', bf: null, first: null, ai: 'rnd', diff: 'normal', mode: lesson ? 'ai' : (mode || 'ai'), fs: 'deck', code: code || null };
   $('.rb-home').hidden = true; $('.rb-game').hidden = false; enterFull();
-  $('.rb-title').textContent = lesson ? lesson.title : 'Free Play vs. Computer';
+  $('.rb-title').textContent = lesson ? lesson.title : (setup.mode === 'local' ? 'Play a friend · same device' : (setup.mode === 'ai' ? 'Free Play vs. Computer' : 'Play a friend · online'));
   $('.rb-board').innerHTML = ''; $('.rb-side').innerHTML = ''; $('.rb-phases').innerHTML = ''; $('.rb-trackwrap').innerHTML = ''; $('.rb-hint').hidden = true;
   if (lesson) { finishSetup(); return; }
   renderSetup();
 }
 function closeSetup() { var m = $('.rb-setup'); if (m) m.remove(); }
+// ---------- matches: a single game or best of 3 with sideboarding (Tournament Rules 403, 407.4, 601.1.c) ----------
+// MATCH.reg = each player's registered deck; MATCH.cur = the deck after this match's sideboard swaps.
+var MATCH = null, SB = null;
+function cloneSpec(d) { return JSON.parse(JSON.stringify({ id: d.id, label: d.label, legend: d.legend, champion: d.champion || null, main: d.main, runes: d.runes, battlefields: d.battlefields, sideboard: d.sideboard || [], source: d.source || '' })); }
+function newMatch(specs, names, bo3) { MATCH = { bo3: !!bo3, game: 1, wins: [0, 0], names: names, reg: specs.map(cloneSpec), cur: specs.map(cloneSpec), lastLoser: null }; }
+function matchOver() { return !MATCH || !MATCH.bo3 || MATCH.wins[0] >= 2 || MATCH.wins[1] >= 2; }
+function rndInt(n) { var b = new Uint32Array(1); window.crypto.getRandomValues(b); return b[0] % n; }
+function champBase(n) { return String(n || '').split(',')[0].trim(); }
+function isChampCard(n) { var d = DEFS[n]; return !!(d && (d.labels || []).indexOf('Champion') >= 0); }
+function countBy(arr) { var o = {}; arr.forEach(function (n) { o[n] = (o[n] || 0) + 1; }); return o; }
+function sbHtml() { // the sideboard screen for SB.p
+  var d = MATCH.cur[SB.p], reg = MATCH.reg[SB.p], mc = countBy(d.main), sc = countBy(d.sideboard);
+  var row = function (n, k, zone) { var on = SB.pick && SB.pick.zone === zone && SB.pick.n === n; return '<div class="rb-sbrow' + (on ? ' on' : '') + '" data-act="sbpick" data-zone="' + zone + '" data-n="' + esc(n) + '"><b>' + k + '</b> ' + esc(n) + '</div>'; };
+  var champs = d.main.concat(d.sideboard).filter(function (n, i, a) { return a.indexOf(n) === i && isChampCard(n) && champBase(n) === champBase(d.champion); });
+  var h = '<div class="rb-modal rb-setup rb-sb"><div class="rb-mbox"><div class="rb-step">Best of 3 · before game ' + MATCH.game + '</div><h2>' + esc(MATCH.names[SB.p]) + ': sideboarding</h2>';
+  h += '<p class="rb-why">Swap cards <b>one for one</b> between your Main Deck and your sideboard: click a card on one side, then a card on the other. Your Main Deck stays at 40 cards. Your Legend, runes and battlefields can’t change. ' + (d.sideboard.length ? '' : '<b>This deck has no sideboard</b>, so there is nothing to swap.') + '</p>';
+  if (champs.length > 1) h += '<p class="rb-why">Chosen Champion: ' + champs.map(function (n) { return barBtn(esc(n), 'sbchamp', 'small' + (n === d.champion ? '' : ' ghost'), 'data-n="' + esc(n) + '"'); }).join(' ') + '</p>';
+  h += '<div class="rb-sbcols"><div><span class="rb-lbl">Main Deck (' + (d.main.length + (d.champion ? 1 : 0)) + ')</span><div class="rb-sblist">' + Object.keys(mc).sort().map(function (n) { return row(n, mc[n], 'main'); }).join('') + '</div></div>' +
+    '<div><span class="rb-lbl">Sideboard (' + d.sideboard.length + ')</span><div class="rb-sblist">' + (Object.keys(sc).sort().map(function (n) { return row(n, sc[n], 'side'); }).join('') || '<span class="rb-mini">Empty</span>') + '</div></div></div>';
+  h += '<div class="rb-row">' + barBtn('Done', 'sbdone', 'good') + (JSON.stringify(d.main.slice().sort()) !== JSON.stringify(reg.main.slice().sort()) || d.champion !== reg.champion ? barBtn('Undo all swaps', 'sbreset', 'ghost') : '') + '</div></div></div>';
+  return h;
+}
+function sbClick(zone, n) {
+  var d = MATCH.cur[SB.p];
+  if (!SB.pick || SB.pick.zone === zone) { SB.pick = SB.pick && SB.pick.n === n && SB.pick.zone === zone ? null : { zone: zone, n: n }; return; }
+  var fromMain = zone === 'main' ? n : SB.pick.n, fromSide = zone === 'side' ? n : SB.pick.n;
+  d.main.splice(d.main.indexOf(fromMain), 1); d.sideboard.splice(d.sideboard.indexOf(fromSide), 1);
+  d.main.push(fromSide); d.sideboard.push(fromMain); SB.pick = null;
+}
+function sbChamp(n) { // the old Champion goes where the new one came from
+  var d = MATCH.cur[SB.p]; if (n === d.champion) return;
+  var zone = d.main.indexOf(n) >= 0 ? d.main : d.sideboard; zone.splice(zone.indexOf(n), 1); zone.push(d.champion); d.champion = n;
+}
+function showSideboard(p, done) { SB = { p: p, pick: null, done: done }; closeModal(); root.insertAdjacentHTML('beforeend', sbHtml()); }
+function redrawSb() { closeModal(); root.insertAdjacentHTML('beforeend', sbHtml()); }
+function askFirst(p, done) { // Rule 407.4: the loser of the previous game chooses to play first or last
+  closeModal();
+  root.insertAdjacentHTML('beforeend', '<div class="rb-modal rb-setup"><div class="rb-mbox"><div class="rb-step">Best of 3 · game ' + MATCH.game + '</div><h2>' + esc(MATCH.names[p]) + ', you lost the last game</h2><p class="rb-why">The loser of the previous game chooses whether to play first or last (Tournament Rules 407.4).</p><div class="rb-row">' + barBtn('Play first', 'mfirst', 'good', 'data-i="' + p + '"') + barBtn('Play last', 'mfirst', '', 'data-i="' + (1 - p) + '"') + '</div></div></div>');
+  SB = { firstDone: done };
+}
+function matchScore() { return MATCH && MATCH.bo3 ? ' · Game ' + MATCH.game + ' · ' + MATCH.names[0] + ' ' + MATCH.wins[0] + '–' + MATCH.wins[1] + ' ' + MATCH.names[1] : ''; }
+function nextGame() { // after a game of an unfinished best of 3
+  closeModal(); MATCH.game++;
+  var loser = MATCH.lastLoser;
+  if (MODE === 'ai') {
+    showSideboard(0, function () { if (loser === 0) askFirst(0, function (f) { beginGame(f); }); else beginGame(1); });
+  } else if (MODE === 'local') {
+    S = null; ME = 0; cover = false;
+    var go = function () { ME = loser; coverThen(loser, function () { askFirst(loser, function (f) { beginGame(f); }); }); };
+    coverThen(0, function () { showSideboard(0, function () { coverThen(1, function () { showSideboard(1, go); }); }); });
+  } else NET.nextGame(loser);
+}
+function coverThen(p, fn) { // one device: hand over before a private screen
+  closeModal(); var nm = MATCH.names[p];
+  root.insertAdjacentHTML('beforeend', '<div class="rb-modal rb-setup"><div class="rb-mbox"><h2>Pass the device to ' + esc(nm) + '</h2><p>' + esc(MATCH.names[1 - p]) + ', look away.</p><div class="rb-opts">' + barBtn('I’m ' + esc(nm) + ' — continue', 'coverok', 'good') + '</div></div></div>');
+  SB = { coverDone: fn };
+}
+function beginGame(first, seed, bfPick) { // start the next game of the match (or the first) with MATCH.cur decks
+  closeModal(); clearSel();
+  var o = { decks: MATCH.cur.map(cloneSpec), defs: DEFS, seed: seed != null ? seed : rndInt(100000), first: first, names: MATCH.names.slice(), runeImg: window.RB_RUNEIMG,
+    bfPick: bfPick || [rndInt(MATCH.cur[0].battlefields.length), rndInt(MATCH.cur[1].battlefields.length)] };
+  S = RB.newGame(o); S.manualStart = true; S.startOpts = o;
+  if (MODE === 'ai') { S.players[1].isAI = true; S.aiOpts = { difficulty: setup && setup.diff === 'easy' ? 'easy' : 'normal' }; }
+  if (MODE === 'local') ME = 0;
+  S.log.push(MATCH.names[0] + ' plays ' + MATCH.cur[0].label + '. ' + MATCH.names[1] + ' plays ' + MATCH.cur[1].label + '.');
+  if (MATCH.bo3) S.log.push('Best of 3 · game ' + MATCH.game + '. Score ' + MATCH.wins[0] + '–' + MATCH.wins[1] + '.');
+  $('.rb-title').textContent = (MODE === 'ai' ? 'Free Play · ' : 'Friend game · ') + MATCH.cur[0].label.split(' (')[0] + ' vs. ' + MATCH.cur[1].label.split(' (')[0] + matchScore();
+  var sd = $('.rb-side'); if (sd) sd.classList.remove('open');
+  cover = MODE === 'local';
+  advance();
+}
+
+// ---------- play a friend: setup screens ----------
+function deckTiles(act, sel) {
+  return '<div class="rb-bfpicks rb-decks">' + Object.keys(DECKS).map(function (k) { var d = DECKS[k], lg = DEFS[d.legend]; return '<div class="rb-bfpick' + (sel === k ? ' rec' : '') + '" data-act="' + act + '" data-deck="' + k + '"><div class="art" style="aspect-ratio:auto;height:100px">' + (lg && lg.img ? '<img src="' + esc(lg.img) + '" alt="" referrerpolicy="no-referrer" onerror="this.remove()">' : '') + '<span>' + esc(d.legend) + '</span></div><div class="nm">' + esc(d.label) + '</div><div class="tx">' + esc(d.source ? d.source : d.blurb) + '</div></div>'; }).join('') + '</div>';
+}
+function boChips() { return '<div><span class="rb-lbl">Match</span><div class="rb-chips">' + barBtn('Single game', 'setbo', 'small' + (setup.bo3 ? ' ghost' : ''), 'data-v="1"') + barBtn('Best of 3 (with sideboards)', 'setbo', 'small' + (setup.bo3 ? '' : ' ghost'), 'data-v="3"') + '</div></div>'; }
+function nameVal(i, def) { var el = root.querySelector('.rb-pname[data-p="' + i + '"]'); var v = el ? el.value.trim().slice(0, 20) : ''; return v || def; }
+function renderFriendSetup() {
+  var h = '<div class="rb-modal rb-setup"><div class="rb-mbox">', m = setup.mode, f = setup.fs;
+  if (m === 'local') {
+    if (f === 'deck') {
+      h += '<div class="rb-step">Play a friend · same device</div><h2>Two players, one device</h2><p class="rb-why">Take turns on this screen. Before each turn the game hides the board and asks you to pass the device, so neither of you sees the other’s hand.</p>';
+      h += '<div class="rb-opp"><div><span class="rb-lbl">Names</span><div class="rb-chips"><input class="rb-pname" data-p="0" maxlength="20" placeholder="Player 1" value="' + esc(setup.n0 || '') + '"><input class="rb-pname" data-p="1" maxlength="20" placeholder="Player 2" value="' + esc(setup.n1 || '') + '"></div></div>' + boChips() + '</div>';
+      h += '<p class="rb-lbl" style="margin:10px 0 6px">' + esc(setup.n0 || 'Player 1') + '’s deck</p>' + deckTiles('fdeck0', setup.d0) + '<p class="rb-lbl" style="margin:10px 0 6px">' + esc(setup.n1 || 'Player 2') + '’s deck</p>' + deckTiles('fdeck1', setup.d1);
+      h += '<div class="rb-row">' + barBtn('Start', 'flocalgo', 'good' + (setup.d0 && setup.d1 ? '' : ' ghost'), setup.d0 && setup.d1 ? '' : 'disabled') + barBtn('← Menu', 'menu', 'ghost') + '</div>';
+    } else {
+      h += '<div class="rb-step">Play a friend · same device</div><h2>Who goes first?</h2><p class="rb-why">In a real match a random flip decides and the winner chooses. The second player channels an extra rune on their first turn.</p><div class="rb-row">' + barBtn(esc(setup.n0 || 'Player 1') + ' first', 'flfirst', '', 'data-i="0"') + barBtn(esc(setup.n1 || 'Player 2') + ' first', 'flfirst', '', 'data-i="1"') + barBtn('Random', 'flfirst', 'ghost', 'data-i="rnd"') + barBtn('← Back', 'fback', 'ghost') + '</div>';
+    }
+  } else if (m === 'online-host') {
+    if (f === 'deck') {
+      h += '<div class="rb-step">Play a friend · online</div><h2>Make a game and send the link</h2><p class="rb-why">Pick your deck, then send your friend the invite link. They open it on their own phone or computer, pick their deck, and the game starts. Nothing is stored: the link only works while you both have the page open.</p>';
+      h += '<div class="rb-opp"><div><span class="rb-lbl">Your name</span><div class="rb-chips"><input class="rb-pname" data-p="0" maxlength="20" placeholder="Player 1" value="' + esc(setup.n0 || '') + '"></div></div>' + boChips() + '</div>';
+      h += '<p class="rb-lbl" style="margin:10px 0 6px">Your deck</p>' + deckTiles('fdeck0', setup.d0) + '<div class="rb-row">' + barBtn('Make the invite link', 'fhostgo', 'good' + (setup.d0 ? '' : ' ghost'), setup.d0 ? '' : 'disabled') + barBtn('← Menu', 'menu', 'ghost') + '</div>';
+    } else {
+      var link = inviteLink(setup.code);
+      h += '<div class="rb-step">Play a friend · online</div><h2>Send this link to your friend</h2><p class="rb-why">Keep this page open. The game starts as soon as your friend opens the link and picks a deck.</p>';
+      h += '<div class="rb-invite"><input readonly value="' + esc(link) + '" onclick="this.select()">' + barBtn('Copy link', 'fcopy', 'good') + '</div>';
+      h += '<p class="rb-mini" style="margin-top:8px">Game code <b>' + esc(setup.code) + '</b> · ' + (NET && NET.connected ? 'Waiting for your friend to join…' : (NET && NET.failed ? '<span style="color:#ffb3b3">Couldn’t connect. Check your internet connection, then go back and try again.</span>' : 'Connecting…')) + '</p>';
+      h += '<div class="rb-row">' + barBtn('← Menu', 'menu', 'ghost') + '</div>';
+    }
+  } else if (m === 'online-guest') {
+    if (f === 'deck') {
+      h += '<div class="rb-step">Play a friend · online</div><h2>You’ve been invited to a game</h2><p class="rb-why">Pick your deck and the game starts.</p>';
+      h += '<div class="rb-opp"><div><span class="rb-lbl">Your name</span><div class="rb-chips"><input class="rb-pname" data-p="1" maxlength="20" placeholder="Player 2" value="' + esc(setup.n1 || '') + '"></div></div></div>';
+      h += '<p class="rb-lbl" style="margin:10px 0 6px">Your deck</p>' + deckTiles('fdeck1', setup.d1) + '<div class="rb-row">' + barBtn('Join the game', 'fjoingo', 'good' + (setup.d1 ? '' : ' ghost'), setup.d1 ? '' : 'disabled') + barBtn('← Menu', 'menu', 'ghost') + '</div>';
+    } else {
+      h += '<div class="rb-step">Play a friend · online</div><h2>Joining…</h2><p class="rb-why">' + (NET && NET.failed ? '<span style="color:#ffb3b3">Couldn’t connect. Check your internet connection and open the link again.</span>' : 'Waiting for your friend’s game. They need to keep their page open.') + '</p><div class="rb-row">' + barBtn('← Menu', 'menu', 'ghost') + '</div>';
+    }
+  }
+  h += '</div></div>';
+  root.insertAdjacentHTML('beforeend', h);
+}
+function keepNames() { var a0 = root.querySelector('.rb-pname[data-p="0"]'), a1 = root.querySelector('.rb-pname[data-p="1"]'); if (a0) setup.n0 = a0.value.trim().slice(0, 20); if (a1) setup.n1 = a1.value.trim().slice(0, 20); }
+function inviteLink(code) { return location.href.split('#')[0] + '#room=' + code; }
+
+// ---------- play a friend online ----------
+// Both browsers run the same game from the same random seed, and send each other only their moves.
+// The connection uses Supabase Realtime "broadcast" (messages pass straight between the two players;
+// nothing is saved). For testing, ?net=local uses the browser's own BroadcastChannel instead.
+var SB_LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js';
+var SB_URL = 'https://jnxgkasdbzobwzyxiumg.supabase.co', SB_KEY = 'sb_publishable_cnsyWSOCpek5R1fjhf4o6Q_NP4rWyJI';
+function loadScript(src, cb) { if (window.supabase && window.supabase.createClient) { cb(true); return; } var s = document.createElement('script'); s.src = src; s.onload = function () { cb(true); }; s.onerror = function () { cb(false); }; document.head.appendChild(s); }
+function newCode() { var a = 'abcdefghjkmnpqrstuvwxyz23456789', c = ''; for (var i = 0; i < 6; i++) c += a[rndInt(a.length)]; return c; }
+function makeNet(code, seat) {
+  var net = { code: code, seat: seat, connected: false, failed: false, queue: [], sent: 0, got: 0, buf: {}, moves: [], start: null, sb: {}, first: null, ch: null, client: null, bc: null, hello: null };
+  function onStatus(ok) { net.connected = ok; if (ok) { var q = net.queue; net.queue = []; q.forEach(raw); } if (!S) renderSetup(); else render(); }
+  function raw(m) { if (!net.connected) { net.queue.push(m); return; } if (net.bc) net.bc.postMessage(m); else if (net.ch) net.ch.send({ type: 'broadcast', event: 'm', payload: m }); }
+  net.send = function (type, data) { var m = Object.assign({ t: type, from: seat }, data || {}); raw(m); };
+  if (/[?&]net=local/.test(location.search) || window.RB_NET_LOCAL) {
+    net.bc = new BroadcastChannel('rb-sim-' + code); net.bc.onmessage = function (e) { onMsg(e.data); }; setTimeout(function () { onStatus(true); }, 0);
+  } else {
+    loadScript(SB_LIB, function (ok) {
+      if (!ok || !window.supabase) { net.failed = true; onStatus(false); return; }
+      try {
+        net.client = window.supabase.createClient(SB_URL, SB_KEY);
+        net.ch = net.client.channel('rb-sim-' + code, { config: { broadcast: { self: false } } });
+        net.ch.on('broadcast', { event: 'm' }, function (p) { onMsg(p.payload); });
+        net.ch.subscribe(function (st) { if (st === 'SUBSCRIBED') onStatus(true); else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') { net.failed = !net.connected; onStatus(false); } else if (st === 'CLOSED') onStatus(false); });
+      } catch (e) { net.failed = true; onStatus(false); }
+    });
+  }
+  net.close = function () { clearInterval(net.hello); try { net.send('bye'); } catch (e) {} try { if (net.bc) net.bc.close(); if (net.client && net.ch) net.client.removeChannel(net.ch); } catch (e) {} };
+  net.sendMove = function (fn, args) {
+    args = args.slice(); while (args.length && args[args.length - 1] === undefined) args.pop();
+    net.moves.push({ s: seat, fn: fn, args: args }); net.send('move', { i: net.sent++, fn: fn, args: args });
+  };
+  function applyMove(m) {
+    if (!S) return;
+    var ev0 = S.events.length;
+    REMOTE = true; try { RB[m.fn].apply(null, [S].concat(m.args)); } finally { REMOTE = false; }
+    net.moves.push({ s: m.from, fn: m.fn, args: m.args });
+    ui.flash = S.events.slice(ev0).filter(function (e) { return (e.t === 'play' || e.t === 'move' || e.t === 'enter' || e.t === 'attach') && e.uid != null; }).map(function (e) { return e.uid; });
+  }
+  function startFrom(st, moves) { // build the game from a start message, then replay any moves
+    MATCH = st.match; net.start = st; net.moves = []; net.sent = 0; net.got = 0; net.buf = {}; net.sb = {}; net.first = null;
+    ME = seat; S = RB.newGame(Object.assign({}, st.opts, { defs: DEFS, runeImg: window.RB_RUNEIMG })); S.manualStart = true;
+    S.log.push(MATCH.names[0] + ' plays ' + MATCH.cur[0].label + '. ' + MATCH.names[1] + ' plays ' + MATCH.cur[1].label + '.');
+    (moves || []).forEach(function (m) { REMOTE = true; try { RB[m.fn].apply(null, [S].concat(m.args)); } finally { REMOTE = false; } net.moves.push(m); if (m.s === seat) net.sent++; else net.got++; });
+    closeSetup(); closeModal(); clearSel();
+    $('.rb-title').textContent = 'Friend game · ' + MATCH.cur[0].label.split(' (')[0] + ' vs. ' + MATCH.cur[1].label.split(' (')[0] + matchScore();
+    advance();
+  }
+  function hostStart(first, seedless) { // host: start the next game once both decks (and who goes first) are known
+    var o = { decks: MATCH.cur.map(cloneSpec), seed: rndInt(100000), first: first, names: MATCH.names.slice(), bfPick: [rndInt(MATCH.cur[0].battlefields.length), rndInt(MATCH.cur[1].battlefields.length)] };
+    var st = { opts: o, match: JSON.parse(JSON.stringify(MATCH)) };
+    net.send('start', { st: st }); startFrom(st, []);
+  }
+  net.hostStart = hostStart;
+  net.nextGame = function (loser) { // both: sideboard privately, then the loser picks play first/last
+    S = null; render0();
+    showSideboard(seat, function () {
+      net.sb[seat] = MATCH.cur[seat]; net.send('sb', { spec: MATCH.cur[seat], game: MATCH.game });
+      waitMsg('Waiting for ' + MATCH.names[1 - seat] + ' to finish sideboarding…');
+      maybeNext();
+    });
+    net.loser = loser;
+  };
+  function maybeNext() {
+    if (!net.sb[0] || !net.sb[1]) return;
+    MATCH.cur = [net.sb[0], net.sb[1]];
+    if (net.first == null) {
+      if (net.loser === seat) askFirst(seat, function (f) { net.first = f; net.send('first', { first: f, game: MATCH.game }); if (seat === 0) hostStart(f); else waitMsg('Starting game ' + MATCH.game + '…'); });
+      else waitMsg(MATCH.names[net.loser] + ' is choosing whether to play first…');
+      return;
+    }
+    if (seat === 0) hostStart(net.first);
+  }
+  function waitMsg(t) { closeModal(); root.insertAdjacentHTML('beforeend', '<div class="rb-modal rb-setup"><div class="rb-mbox"><h2>Best of 3 · game ' + MATCH.game + '</h2><p class="rb-why">' + esc(t) + '</p></div></div>'); }
+  function render0() { $('.rb-board').innerHTML = ''; }
+  function onMsg(m) {
+    if (!m || m.from === seat) return;
+    if (m.t === 'hello') {
+      if (seat !== 0) return;
+      if (net.start && S) { net.send('sync', { st: net.start, moves: net.moves }); return; }
+      if (net.start) return;
+      // first contact: start game 1 (a random flip picks who goes first, as at a real table)
+      var hn = setup.n0 || 'Player 1', gn = String(m.name || 'Player 2').slice(0, 20); if (gn === hn) gn += ' (2)';
+      newMatch([DECKS[setup.d0], m.spec], [hn, gn], setup.bo3);
+      MATCH.reg[1] = cloneSpec(m.spec); MATCH.cur[1] = cloneSpec(m.spec);
+      hostStart(rndInt(2));
+    } else if (m.t === 'start') { if (seat === 1) { clearInterval(net.hello); startFrom(m.st, []); } }
+    else if (m.t === 'sync') { if (!S || net.got + net.sent < m.moves.length) { clearInterval(net.hello); startFrom(m.st, m.moves); } }
+    else if (m.t === 'move') {
+      if (m.i < net.got) return;
+      net.buf[m.i] = m;
+      while (net.buf[net.got]) { var x = net.buf[net.got]; delete net.buf[net.got]; net.got++; applyMove(x); }
+      advance();
+    } else if (m.t === 'sb') { if (MATCH && m.game === MATCH.game) { net.sb[m.from] = m.spec; maybeNext(); } }
+    else if (m.t === 'first') { if (MATCH && m.game === MATCH.game) { net.first = m.first; if (seat === 0) maybeNext(); } }
+    else if (m.t === 'bye') { toast(((MATCH && MATCH.names[m.from]) || 'Your friend') + ' left the game.'); }
+  }
+  net.join = function (spec, name) { // guest: say hello until the host answers (also re-syncs after a reload)
+    var say = function () { net.send('hello', { spec: spec, name: name }); };
+    say(); net.hello = setInterval(function () { if (net.start) { clearInterval(net.hello); return; } say(); }, 2000);
+  };
+  return net;
+}
+
 function renderSetup() {
   closeSetup();
+  if (setup.mode && setup.mode !== 'ai') { renderFriendSetup(); return; }
   var names = (DECKS[setup.deck] || DECK).battlefields, fixed = lesson && lesson.bfPick ? lesson.bfPick[0] : null, h = '';
   h += '<div class="rb-modal rb-setup"><div class="rb-mbox">';
   if (setup.step === 0) {
@@ -2589,7 +2855,7 @@ function renderSetup() {
     h += '<p class="rb-why"><b>Why:</b> each player brings a deck built around a <b>Legend</b> (it shows which two Domains you may use). The Computer will pick a deck too, at random. Cards marked <b>Reaction</b> can be played in answer to a spell — every deck has some, and Zed, Shen and Lillia have the most.</p>';
     h += '<p class="rb-why" style="margin-top:-4px">You can also choose the <b>Computer’s deck</b> below (or keep it random) and <b>how hard it plays</b>, then pick your deck.</p>';
     h += '<div class="rb-opp"><div><span class="rb-lbl">Computer’s deck</span><div class="rb-chips">' + barBtn('Random', 'setai', 'small' + (setup.ai === 'rnd' ? '' : ' ghost'), 'data-v="rnd"') + Object.keys(DECKS).map(function (k) { return barBtn(esc(DECKS[k].label.split(' (')[0]), 'setai', 'small' + (setup.ai === k ? '' : ' ghost'), 'data-v="' + k + '"'); }).join('') + '</div></div>' +
-      '<div><span class="rb-lbl">Difficulty</span><div class="rb-chips">' + barBtn('Easy', 'setdiff', 'small' + (setup.diff === 'easy' ? '' : ' ghost'), 'data-v="easy"') + barBtn('Normal', 'setdiff', 'small' + (setup.diff === 'normal' ? '' : ' ghost'), 'data-v="normal"') + '</div><p class="rb-mini" style="margin:4px 0 0">' + (setup.diff === 'easy' ? 'Easy: the Computer never answers your spells, plays one card a turn and only attacks when it’s clearly ahead.' : 'Normal: the Computer plays a simple, legal strategy and can answer your spells with Reactions.') + '</p></div></div>';
+      '<div><span class="rb-lbl">Difficulty</span><div class="rb-chips">' + barBtn('Easy', 'setdiff', 'small' + (setup.diff === 'easy' ? '' : ' ghost'), 'data-v="easy"') + barBtn('Normal', 'setdiff', 'small' + (setup.diff === 'normal' ? '' : ' ghost'), 'data-v="normal"') + '</div><p class="rb-mini" style="margin:4px 0 0">' + (setup.diff === 'easy' ? 'Easy: the Computer never answers your spells, plays one card a turn and only attacks when it’s clearly ahead.' : 'Normal: the Computer plays a simple, legal strategy and can answer your spells with Reactions.') + '</p></div>' + boChips() + '</div>';
     h += '<p class="rb-lbl" style="margin:10px 0 6px">Your deck</p>';
     h += '<div class="rb-bfpicks rb-decks">' + Object.keys(DECKS).map(function (k) { var d = DECKS[k], lg = DEFS[d.legend]; return '<div class="rb-bfpick" data-act="setdeck" data-deck="' + k + '"><div class="art" style="aspect-ratio:auto;height:100px">' + (lg && lg.img ? '<img src="' + esc(lg.img) + '" alt="" referrerpolicy="no-referrer" onerror="this.remove()">' : '') + '<span>' + esc(d.legend) + '</span></div><div class="nm">' + esc(d.label) + '</div><div class="tx">' + esc(d.blurb) + '</div></div>'; }).join('') + '</div>';
     h += '<div class="rb-row">' + barBtn('← Menu', 'menu', 'ghost') + '</div>';
@@ -2619,6 +2885,8 @@ function finishSetup() {
   var nb = myDeck.battlefields.length;
   var bfPick = lesson && lesson.bfPick ? lesson.bfPick : [setup.bf === 'rnd' ? rnd(nb) : setup.bf, rnd(aiDeck.battlefields.length)];
   var first = lesson && lesson.first != null ? lesson.first : (setup.first === 'rnd' ? rnd(2) : setup.first);
+  if (!lesson) { MODE = 'ai'; ME = 0; newMatch([myDeck, aiDeck], ['You', 'Computer'], setup.bo3); beginGame(first, null, bfPick); return; }
+  MATCH = null;
   var o = { decks: [myDeck, aiDeck], defs: DEFS, seed: lesson && lesson.seed != null ? lesson.seed : (Date.now() % 100000), first: first, names: ['You', 'Computer'], runeImg: window.RB_RUNEIMG, bfPick: bfPick };
   if (lesson) { o.stacks = lesson.stacks; o.runeStacks = lesson.runeStacks; }
   S = RB.newGame(o);
@@ -2629,8 +2897,8 @@ function finishSetup() {
   if (lesson && lesson.aiOpts) S.aiOpts = lesson.aiOpts;
   if (!lesson && setup) S.aiOpts = { difficulty: setup.diff === 'easy' ? 'easy' : 'normal' };
   if (lesson && lesson.scenario) RB.scenario(S, lesson.scenario);
-  if (lesson && lesson.scenario && S.active === 0 && S.phase === 'main') {
-    var P0 = S.players[0], back = P0.runes.filter(function (r) { return !r.exhausted; }).slice(-2);
+  if (lesson && lesson.scenario && S.active === ME && S.phase === 'main') {
+    var P0 = S.players[ME], back = P0.runes.filter(function (r) { return !r.exhausted; }).slice(-2);
     if (back.length) {
       back.forEach(function (r) { P0.runes.splice(P0.runes.indexOf(r), 1); r.loc = 'runeDeck'; });
       P0.runeDeck = back.concat(P0.runeDeck); S.phase = 'channel'; S.startTodo = { channel: back.length, draw: 0 };
@@ -2641,7 +2909,7 @@ function finishSetup() {
   var sd = $('.rb-side'); if (sd) sd.classList.remove('open');
   advance();
 }
-function toMenu() { clearTimeout(timer); var ob = root.querySelector('.rb-banner'); if (ob) ob.remove(); S = null; lesson = null; coach = null; setup = null; $('.rb-game').hidden = true; $('.rb-home').hidden = false; closeModal(); closeSetup(); leaveFull(); }
+function toMenu() { clearTimeout(timer); var ob = root.querySelector('.rb-banner'); if (ob) ob.remove(); if (NET) { NET.close(); NET = null; } MODE = 'ai'; ME = 0; cover = false; try { if (/room=/.test(location.hash)) history.replaceState(null, '', location.href.split('#')[0]); } catch (e) {} S = null; lesson = null; coach = null; setup = null; $('.rb-game').hidden = true; $('.rb-home').hidden = false; closeModal(); closeSetup(); leaveFull(); }
 
 // ---------- start-of-turn reminder (what happens automatically, and that you do it yourself at a real table) ----------
 function turnBanner() { var old = $('.rb-banner'); if (old) old.remove(); }
@@ -2650,33 +2918,33 @@ function turnBanner() { var old = $('.rb-banner'); if (old) old.remove(); }
 
 // ---------- Computer's turn: narration + flash ----------
 function aiLines() { // what the Computer did during its most recent turn
-  var i = -1; for (var k = S.log.length - 1; k >= 0; k--) { if (/^— Turn \d+: Computer —/.test(S.log[k])) { i = k; break; } }
+  var i = -1; for (var k = S.log.length - 1; k >= 0; k--) { if (S.log[k].indexOf('— Turn ') === 0 && S.log[k].indexOf(': ' + oppName() + ' —') > 0) { i = k; break; } }
   if (i < 0) return [];
   var out = [];
-  for (var j = i + 1; j < S.log.length; j++) { var l = S.log[j]; if (/^— Turn /.test(l)) break; if (/^Computer (plays|moves|attacks|scores)|^Computer .*(plays|moves) /.test(l) || /Conquer|Hold/.test(l) && /Computer/.test(l)) out.push(l.replace(/\s*\([^)]*\)\.?$/, '.')); }
+  for (var j = i + 1; j < S.log.length; j++) { var l = S.log[j]; if (/^— Turn /.test(l)) break; var on = oppName(); if (l.indexOf(on + ' ') === 0 && /(plays|moves|attacks|scores)/.test(l) || /Conquer|Hold/.test(l) && l.indexOf(on) >= 0) out.push(l.replace(/\s*\([^)]*\)\.?$/, '.')); }
   return out;
 }
 function recapHtml() {
-  if (!S || S.active !== 0 || ui.acted || lesson && lesson.scenario || S.turn < 3) return '';
-  var L = aiLines(); var t = L.length ? L.slice(-3).join(' ') : 'The Computer did nothing on its turn.';
-  return '<span class="rb-recap"><b>Computer\'s turn:</b> ' + esc(t) + '</span> ';
+  if (!S || S.active !== ME || ui.acted || lesson && lesson.scenario || S.turn < 3) return '';
+  var L = aiLines(); var t = L.length ? L.slice(-3).join(' ') : theOppCap() + ' did nothing on ' + (MODE === 'ai' ? 'its' : 'their') + ' turn.';
+  return '<span class="rb-recap"><b>' + esc(oppName()) + '’s turn:</b> ' + esc(t) + '</span> ';
 }
 // ---------- Tips: when someone keeps clicking around, say what to do next (with a skip) ----------
 function nextStepText() {
   var narrow = window.matchMedia('(max-width:900px)').matches;
   if (coach && coach.steps[coach.i]) return '<b>Next in the lesson:</b> ' + esc(coach.steps[coach.i].t) + '. Read the Guide panel' + (narrow ? ' (tap the Guide button at the top)' : ' on the right') + ' for what to do.';
-  var P = S.pending, me0 = S.players[0];
+  var P = S.pending, me0 = S.players[ME];
   if (S.startTodo) return S.startTodo.channel > 0 ? 'Start of your turn: click your <b>Rune Deck</b> (it glows, left of your runes) to Channel runes onto your mat.' : 'Now click your <b>Main Deck</b> (it glows, right of your runes) to draw a card.';
   if (S.phase === 'mulligan') return 'Click up to 2 cards you want to swap (or none), then press the button to confirm your starting hand.';
-  if (P && P.for === 0) {
+  if (P && P.for === ME) {
     if (P.type === 'target') return 'Choose one of the <b>glowing targets</b>, or press Cancel.';
     if (P.type === 'showdown' || P.type === 'chain') return 'A window to respond is open: drag a green-edged Action/Reaction card onto your <b>Base</b>, or press <b>Pass</b> to let things happen.';
     return 'Answer the choice shown on screen.';
   }
-  if (S.active !== 0) return 'It is the <b>Computer\'s turn</b>. Watch what it plays; your turn comes right after.';
-  var ok = me0.hand.filter(function (c) { return RB.playable(S, 0, c).ok; });
+  if (S.active !== ME) return 'It is <b>' + esc(theOppPoss()) + ' turn</b>. Watch what ' + (MODE === 'ai' ? 'it plays' : 'they play') + '; your turn comes right after.';
+  var ok = me0.hand.filter(function (c) { return RB.playable(S, ME, c).ok; });
   if (ok.length) { var c = ok.filter(RB.isUnit)[0] || ok[0]; return 'You can play <b>' + esc(c.def.name) + '</b> right now: <b>drag it from your hand onto your Base</b>. (Your runes are tapped for you.)'; }
-  var ready = RB.allUnitsOnBoard(S).filter(function (u) { return u.controller === 0 && !u.exhausted; });
+  var ready = RB.allUnitsOnBoard(S).filter(function (u) { return u.controller === ME && !u.exhausted; });
   if (ready.length) return 'You have a ready unit (<b>' + esc(ready[0].def.name) + '</b>). Click it, then click a battlefield to move there and try to score. Or press <b>End turn</b>.';
   return 'There is nothing more to play this turn. Press <b>End turn</b>.';
 }
@@ -2687,22 +2955,29 @@ function tipHtml() {
 function advance() {
   clearTimeout(timer);
   if (!S) return;
-  if (S.phase === 'mulligan' && !S.mulliganDone[1]) RB.mulligan(S, 1, []);
-  if (ui.tipTurn !== S.turn) { ui.tipTurn = S.turn; ui.acted = false; ui.tip = null; ui.idle = 0; if (S.active === 0) ui.flash = []; }
+  if (MODE === 'ai' && S.phase === 'mulligan' && !S.mulliganDone[1]) RB.mulligan(S, 1, []);
+  var who = decider();
+  // auto-pass a showdown the other player started when this player has nothing they could play (explained in the log)
+  var autoP = S.winner == null && S.phase !== 'mulligan' && S.pending && S.pending.type === 'showdown' && S.showdown && S.showdown.attacker !== who &&
+    !S.players[who].isAI && ui.autoPass !== false && (MODE !== 'online' || who === ME) && RB.quickOptions(S, who) === 0;
+  // one device: when the other player has to decide, show the "pass the device" screen first
+  if (MODE === 'local' && !autoP && S.winner == null && who !== ME) { ME = who; clearSel(); cover = true; }
+  if (ui.tipTurn !== S.turn) { ui.tipTurn = S.turn; ui.acted = false; ui.tip = null; ui.idle = 0; if (S.active === ME) ui.flash = []; }
   render(); coachUpdate(); turnBanner();
-  if (S.winner != null) { showEnd(); return; }
+  if (S.winner != null) { cover = false; showEnd(); return; }
   if (S.phase === 'mulligan') return;
-  var who = S.pending ? S.pending.for : S.active;
-  // auto-pass the Computer's showdowns when you have nothing you could play (explained in the log)
-  if (S.pending && S.pending.type === 'showdown' && S.pending.for === 0 && S.showdown && S.showdown.attacker === 1 && ui.autoPass !== false) {
-    var canDo = RB.quickOptions(S, 0) > 0;
-    if (!canDo) { timer = setTimeout(function () { S.log.push('You have no Action spell you can play, so you pass.'); RB.pass(S, 0); advance(); }, ui.delay + 500); return; }
+  if (autoP) {
+    timer = setTimeout(function () {
+      S.log.push(MODE === 'ai' ? 'You have no Action spell you can play, so you pass.' : S.players[who].name + ' has no Action spell they can play, so they pass.');
+      DO('pass', who); advance();
+    }, ui.delay + 500);
+    return;
   }
   if (S.players[who].isAI) {
     var d = ui.delay >= 300 ? Math.max(ui.delay, 1300) : ui.delay;
     timer = setTimeout(function () {
       var ev0 = S.events.length, r = RB.aiAct(S, who); if (r == null) { render(); return; }
-      ui.flash = S.events.slice(ev0).filter(function (e) { return (e.t === 'play' || e.t === 'move' || e.t === 'enter' || e.t === 'attach') && e.p !== 0 && (e.uid != null); }).map(function (e) { return e.uid; });
+      ui.flash = S.events.slice(ev0).filter(function (e) { return (e.t === 'play' || e.t === 'move' || e.t === 'enter' || e.t === 'attach') && e.p !== ME && (e.uid != null); }).map(function (e) { return e.uid; });
       advance();
     }, d);
   }
@@ -2731,7 +3006,7 @@ function tile(c, o) {
   h += '<div class="rb-face"><div class="rb-ty">' + esc(typeLabel(c)) + '</div><div class="rb-nm">' + esc(d.name) + '</div></div>';
   if (d.img) h += '<img src="' + esc(d.img) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">';
   if ((o.zone === 'hand' || o.zone === 'champion') && d.type !== 'Battlefield') {
-    var cost = o.flow ? RB.flowCost(c) : RB.playCost(S, c, 0);
+    var cost = o.flow ? RB.flowCost(c) : RB.playCost(S, c, ME);
     h += '<span class="rb-cost">' + cost.energy + '</span>';
     if (cost.power.length) { h += '<span class="rb-pw">'; cost.power.forEach(function (p) { h += '<i style="background:' + (DOMCOL[p] || 'linear-gradient(45deg,#d6453d,#4a86d8,#3fae8a)') + '"></i>'; }); h += '</span>'; }
   }
@@ -2751,7 +3026,7 @@ function tile(c, o) {
   return h + '</div>';
 }
 function runeHtml(r, mine) {
-  var isNew = mine && ui.seenRunes && ui.seenRunes[r.uid] === S.turn && !r.exhausted && S.active === 0 && S.phase === 'main' && !(lesson && lesson.scenario);
+  var isNew = mine && ui.seenRunes && ui.seenRunes[r.uid] === S.turn && !r.exhausted && S.active === ME && S.phase === 'main' && !(lesson && lesson.scenario);
   var img = (window.RB_RUNEIMG || {})[r.domain] || '';
   var cls = 'rb-rune r-' + r.domain.toLowerCase() + (r.exhausted ? ' ex' : '') + (mine ? ' mine' : '') + (isNew ? ' new' : '');
   var tip = r.domain + ' rune — ' + (r.exhausted ? 'exhausted (turned sideways)' : 'ready') + (mine ? (r.exhausted ? '' : '. Click to exhaust it for 1 Energy. The ↻ button recycles it for 1 ' + r.domain + ' Power.') : '');
@@ -2762,13 +3037,13 @@ function trackHtml() {
   var h = '<div class="rb-track" data-hl="points opppoints">';
   for (var i = RB.VICTORY; i >= 0; i--) {
     var m = me().points === i, o = opp().points === i;
-    h += '<div class="rb-tk' + (i === RB.VICTORY ? ' win' : '') + '"><span class="rb-tkn' + (m && o ? ' both' : m ? ' me' : o ? ' cpu' : '') + '" title="' + (m ? 'You are here. ' : '') + (o ? 'Computer is here.' : '') + '">' + i + '</span></div>';
+    h += '<div class="rb-tk' + (i === RB.VICTORY ? ' win' : '') + '"><span class="rb-tkn' + (m && o ? ' both' : m ? ' me' : o ? ' cpu' : '') + '" title="' + (m ? 'You are here. ' : '') + (o ? oppName() + ' is here.' : '') + '">' + i + '</span></div>';
   }
-  return h + '<div class="rb-tk-l"><i class="you">Y</i> You<br><i class="cpu">C</i> CPU</div></div>';
+  return h + '<div class="rb-tk-l"><i class="you">Y</i> You<br><i class="cpu">' + esc(oppName().charAt(0)) + '</i> ' + esc(MODE === 'ai' ? 'CPU' : oppName()) + '</div></div>';
 }
 
 function canMoveDest(dest) {
-  if (!ui.selUnits.length || S.phase !== 'main' || S.active !== 0 || S.pending || S.showdown) return false;
+  if (!ui.selUnits.length || S.phase !== 'main' || S.active !== ME || S.pending || S.showdown) return false;
   return ui.selUnits.every(function (uid) {
     var u = RB.byUid(S, uid); if (!u) return false;
     if (dest === 'base') return u.bf != null;
@@ -2777,7 +3052,7 @@ function canMoveDest(dest) {
   });
 }
 function targetSet() {
-  var t = {}; if (S.pending && S.pending.for === 0 && S.pending.type === 'target') S.pending.options.forEach(function (o) { t[o] = true; }); return t;
+  var t = {}; if (S.pending && S.pending.for === ME && S.pending.type === 'target') S.pending.options.forEach(function (o) { t[o] = true; }); return t;
 }
 function unitsHtml(arr, zone, tg) {
   return arr.map(function (u) {
@@ -2787,22 +3062,22 @@ function unitsHtml(arr, zone, tg) {
 }
 function bfHtml(b) {
   var tg = targetSet(), d = b.card.def;
-  var ctl = b.controller == null ? '<span class="rb-ctl">Uncontrolled</span>' : '<span class="rb-ctl ' + (b.controller === 0 ? 'me' : 'opp') + '">' + (b.controller === 0 ? 'You control' : 'Computer controls') + '</span>';
-  var cls = 'rb-bf' + (b.controller != null ? ' ctl' + b.controller : '') + (canMoveDest(b.idx) ? ' drop' : '') + (S.showdown && S.showdown.bf === b.idx ? ' sdbf' : '') + (tg['bf' + b.idx] ? ' drop' : '');
+  var ctl = b.controller == null ? '<span class="rb-ctl">Uncontrolled</span>' : '<span class="rb-ctl ' + (b.controller === ME ? 'me' : 'opp') + '">' + (b.controller === ME ? 'You control' : oppName() + ' controls') + '</span>';
+  var cls = 'rb-bf' + (b.controller != null ? ' ctl' + (b.controller === ME ? 0 : 1) : '') + (canMoveDest(b.idx) ? ' drop' : '') + (S.showdown && S.showdown.bf === b.idx ? ' sdbf' : '') + (tg['bf' + b.idx] ? ' drop' : '');
   var h = '<div class="' + cls + '" data-act="bf" data-bf="' + b.idx + '" data-hl="bf' + b.idx + '">';
-  var oppU = b.units.filter(function (u) { return u.controller === 1; }), myU = b.units.filter(function (u) { return u.controller === 0; });
+  var oppU = b.units.filter(function (u) { return u.controller === OPP(); }), myU = b.units.filter(function (u) { return u.controller === ME; });
   var extra = function (p) {
     var x = (b.gear || []).filter(function (g) { return g.controller === p; }).map(function (g) { return tile(g, { zone: 'bfgear', act: 'card', cls: tg[g.uid] ? 'tgt' : '' }); }).join('');
     (b.hidden || []).filter(function (c) { return c.controller === p; }).forEach(function (c) {
-      if (p === 1) x += '<div class="rb-card back hid" data-act="none" title="A face-down (Hidden) card. The Computer can play it for free on a later turn — even on your turn."><div class="rb-face"></div><span class="rb-hidtag">Hidden</span></div>';
-      else { var ok = canPlayNow() && RB.playable(S, 0, c).ok; x += tile(c, { zone: 'hidden', act: 'hidden', cls: 'hid ' + (ok ? 'can' : '') }).replace(/<\/div>$/, '<span class="rb-hidtag">Hidden' + (ok ? ' · play' : '') + '</span></div>'); }
+      if (p === OPP()) x += '<div class="rb-card back hid" data-act="none" title="A face-down (Hidden) card. ' + esc(theOppCap()) + ' can play it for free on a later turn — even on your turn."><div class="rb-face"></div><span class="rb-hidtag">Hidden</span></div>';
+      else { var ok = canPlayNow() && RB.playable(S, ME, c).ok; x += tile(c, { zone: 'hidden', act: 'hidden', cls: 'hid ' + (ok ? 'can' : '') }).replace(/<\/div>$/, '<span class="rb-hidtag">Hidden' + (ok ? ' · play' : '') + '</span></div>'); }
     });
     return x;
   };
-  h += '<div class="rb-bfu" data-act="bf" data-bf="' + b.idx + '"><span class="rb-lbl">Computer</span>' + unitsHtml(oppU, 'bf', tg) + extra(1) + '</div>';
+  h += '<div class="rb-bfu" data-act="bf" data-bf="' + b.idx + '"><span class="rb-lbl">' + esc(oppName()) + '</span>' + unitsHtml(oppU, 'bf', tg) + extra(OPP()) + '</div>';
   h += '<div class="rb-bfmid" data-act="bf" data-bf="' + b.idx + '"><div class="rb-bfcard" title="' + esc(d.name + ' — ' + cleanText(d.text)) + '"><span class="nm">' + esc(d.name) + '</span>' +
     (d.img ? '<img src="' + esc(d.img) + '" alt="" referrerpolicy="no-referrer" onload="if(this.naturalHeight>this.naturalWidth)this.classList.add(\'rot\')" onerror="this.remove()">' : '') + '</div>' + ctl + '</div>';
-  h += '<div class="rb-bfu" data-act="bf" data-bf="' + b.idx + '"><span class="rb-lbl">You</span>' + unitsHtml(myU, 'bf', tg) + extra(0) + '</div>';
+  h += '<div class="rb-bfu" data-act="bf" data-bf="' + b.idx + '"><span class="rb-lbl">You</span>' + unitsHtml(myU, 'bf', tg) + extra(ME) + '</div>';
   return h + '</div>';
 }
 function poolHtml() {
@@ -2813,7 +3088,7 @@ function poolHtml() {
   return '<span class="rb-pool" data-hl="pool" title="Floating Energy and Power. It empties at the end of your turn.">' + '<span class="rb-chip">Energy <b>' + pl.energy + '</b></span>' + pw + (hasAny ? '' : '<span class="rb-mini">pool empty</span>') + '</span>';
 }
 function pside(p) {
-  var P = S.players[p], isMe = p === 0, tg = targetSet();
+  var P = S.players[p], isMe = p === ME, tg = targetSet();
   var legend = '<span class="rb-z rb-zleg" data-hl="' + (isMe ? 'legend' : 'opplegend') + '"><em>Legend</em>' + tile(P.legend, { zone: 'legend', act: 'card' }) + '</span>';
   var champ = '<span class="rb-z rb-zch" data-hl="' + (isMe ? 'champion' : 'oppchampion') + '"><em>Champion</em>' + (P.champion.length ? P.champion.map(function (c) { return tile(c, { zone: 'champion', act: 'card' }); }).join('') : '<span class="rb-slot"></span>') + '</span>';
   var gear = P.base.filter(RB.isGear).map(function (g) { return tile(g, { zone: 'base', act: 'card', cls: (ui.detail === g.uid ? 'sel ' : '') + (tg[g.uid] ? 'tgt' : '') }); }).join('');
@@ -2823,20 +3098,20 @@ function pside(p) {
   var trashP = '<span class="rb-pile trash"><b>' + P.trash.length + '</b><em>Trash</em></span>';
   var main = '<div class="rb-mainrow">' + (isMe ? base + legend + champ : champ + legend + base) + '</div>';
   var rdeck = '<span class="rb-pile rdeck' + (isMe && S.startTodo && S.startTodo.channel > 0 ? ' glow' : '') + '"' + (isMe ? ' data-act="chanpile"' : '') + ' title="Rune Deck: ' + P.runeDeck.length + ' left' + (isMe ? ' — click to Channel a rune' : '') + '"><b>' + P.runeDeck.length + '</b><em>Rune Deck</em></span>';
-  var mid = '<span class="rb-runemid"><span class="rb-nm2">' + (isMe ? 'You' : 'Computer') + '</span><span class="rb-runes" style="--rov:' + (P.runes.length > 8 ? 0.3 : 0) + '">' + P.runes.map(function (r) { return runeHtml(r, isMe); }).join('') + (P.runes.length ? '' : '<span class="rb-mini">' + (isMe ? 'no runes yet — at the start of every turn you Channel: click your Rune Deck to move runes here' : 'no runes yet') + '</span>') + '</span>' + (isMe ? poolHtml() : '<span class="rb-chip">Hand <b>' + P.hand.length + '</b></span>') + '</span>';
+  var mid = '<span class="rb-runemid"><span class="rb-nm2">' + (isMe ? 'You' : esc(oppName())) + '</span><span class="rb-runes" style="--rov:' + (P.runes.length > 8 ? 0.3 : 0) + '">' + P.runes.map(function (r) { return runeHtml(r, isMe); }).join('') + (P.runes.length ? '' : '<span class="rb-mini">' + (isMe ? 'no runes yet — at the start of every turn you Channel: click your Rune Deck to move runes here' : 'no runes yet') + '</span>') + '</span>' + (isMe ? poolHtml() : '<span class="rb-chip">Hand <b>' + P.hand.length + '</b></span>') + '</span>';
   var runes = '<div class="rb-runerow"' + (isMe ? ' data-hl="runes"' : '') + '>' + (isMe ? rdeck + mid + deckP + trashP : trashP + deckP + mid + rdeck) + '</div>';
   return '<div class="rb-pside">' + (isMe ? main + runes : runes + main) + '</div>';
 }
 
-function canPlayNow() { var P = S.pending; return (S.phase === 'main' && !P) || !!(P && P.for === 0 && (P.type === 'showdown' || P.type === 'chain')); }
+function canPlayNow() { var P = S.pending; return (S.phase === 'main' && !P) || !!(P && P.for === ME && (P.type === 'showdown' || P.type === 'chain')); }
 function chainHtml() {
   if (!S.chain || !S.chain.length) return '';
   var h = '<div class="rb-chain" data-hl="chain"><div class="rb-chh">The Chain <span>newest on top — it resolves first</span></div>';
   for (var i = S.chain.length - 1; i >= 0; i--) {
     if (i < S.chain.length - 1) h += '<span class="rb-mini">then ▸</span>';
     var it = S.chain[i], tg = it.choice && typeof it.choice === 'object' ? it.choice : null;
-    var isT = S.pending && S.pending.type === 'target' && S.pending.for === 0 && S.pending.options.indexOf(it.c.uid) >= 0;
-    h += '<div class="rb-chi ' + (it.p === 0 ? 'me' : 'opp') + (i === S.chain.length - 1 ? ' top' : '') + (it.countered ? ' dead' : '') + (isT ? ' tgt' : '') + '"' + (isT ? ' data-act="card" data-uid="' + it.c.uid + '" style="cursor:pointer"' : '') + '><b>' + (i === S.chain.length - 1 ? '▶ ' : '') + esc(it.c.def.name) + '</b><small>' + (it.p === 0 ? 'You' : 'Computer') + (tg ? ' → ' + esc(tg.def.name) : '') + (it.countered ? ' · countered' : '') + '</small></div>';
+    var isT = S.pending && S.pending.type === 'target' && S.pending.for === ME && S.pending.options.indexOf(it.c.uid) >= 0;
+    h += '<div class="rb-chi ' + (it.p === ME ? 'me' : 'opp') + (i === S.chain.length - 1 ? ' top' : '') + (it.countered ? ' dead' : '') + (isT ? ' tgt' : '') + '"' + (isT ? ' data-act="card" data-uid="' + it.c.uid + '" style="cursor:pointer"' : '') + '><b>' + (i === S.chain.length - 1 ? '▶ ' : '') + esc(it.c.def.name) + '</b><small>' + (it.p === ME ? 'You' : esc(oppName())) + (tg ? ' → ' + esc(tg.def.name) : '') + (it.countered ? ' · countered' : '') + '</small></div>';
   }
   return h + '</div>';
 }
@@ -2846,20 +3121,21 @@ function render() {
   var present0 = {}; me().runes.forEach(function (r) { present0[r.uid] = 1; if (!ui.seenRunes[r.uid]) ui.seenRunes[r.uid] = S.turn; });
   Object.keys(ui.seenRunes).forEach(function (k) { if (!present0[k]) delete ui.seenRunes[k]; });
   var P0 = me();
-  var turnTxt = S.phase === 'mulligan' ? 'Mulligan' : ('Turn ' + S.turn + ' — ' + (S.active === 0 ? 'your' : "Computer's") + ' turn');
+  var turnTxt = S.phase === 'mulligan' ? 'Mulligan' : ('Turn ' + S.turn + ' — ' + (S.active === ME ? 'your' : esc(oppName()) + '’s') + ' turn');
   $('.rb-phases').innerHTML = '<span class="rb-chip">' + turnTxt + '</span>' + PH.map(function (p) { return '<span class="rb-ph' + (S.phase === p[0] ? ' on' : '') + '">' + p[1] + '</span>'; }).join('');
   $('.rb-trackwrap').innerHTML = trackHtml();
-  var h = legendHtml() + pside(1) + '<div class="rb-bfs">' + S.bf.map(bfHtml).join('') + '</div>' + pside(0);
+  var h = legendHtml() + pside(OPP()) + '<div class="rb-bfs">' + S.bf.map(bfHtml).join('') + '</div>' + pside(ME);
   h += chainHtml() + tipHtml() + '<div class="rb-bar" id="rbBar"></div>';
   var hand = P0.hand.map(function (c) {
     var cls = (ui.sel === c.uid ? 'sel ' : '') + (S.phase === 'mulligan' && ui.mull.indexOf(c.uid) >= 0 ? 'sel ' : '');
-    if (canPlayNow()) { var pc = RB.playable(S, 0, c); cls += pc.ok ? 'can ' : 'nope '; }
+    if (canPlayNow()) { var pc = RB.playable(S, ME, c); cls += pc.ok ? 'can ' : 'nope '; }
     return tile(c, { zone: 'hand', act: 'hand', cls: cls });
   }).join('');
   var n = P0.hand.length, ov = n <= 6 ? 0.06 : Math.min(0.5, 0.06 + (n - 6) * 0.07);
   var flowCards = P0.trash.filter(function (c) { return RB.flowCost(c); });
-  var flowHtml = flowCards.length ? '<div class="rb-flow" data-hl="flow" title="Flow: spells in your trash you may play again (then they are banished)"><span class="rb-lbl">Flow</span>' + flowCards.map(function (c) { var pc = canPlayNow() ? RB.playable(S, 0, c) : { ok: false }; return tile(c, { zone: 'hand', act: 'hand', flow: true, cls: (ui.sel === c.uid ? 'sel ' : '') + (pc.ok ? 'can' : 'nope') }); }).join('') + '</div>' : '';
+  var flowHtml = flowCards.length ? '<div class="rb-flow" data-hl="flow" title="Flow: spells in your trash you may play again (then they are banished)"><span class="rb-lbl">Flow</span>' + flowCards.map(function (c) { var pc = canPlayNow() ? RB.playable(S, ME, c) : { ok: false }; return tile(c, { zone: 'hand', act: 'hand', flow: true, cls: (ui.sel === c.uid ? 'sel ' : '') + (pc.ok ? 'can' : 'nope') }); }).join('') + '</div>' : '';
   h += '<div class="rb-handrow"><div class="rb-hand" data-hl="hand" style="--ov:' + ov + '">' + (hand || '<span class="rb-mini" style="align-self:center">Your hand is empty.</span>') + '</div>' + flowHtml + '</div>';
+  h += coverHtml();
   $('.rb-board').innerHTML = h;
   if (ui.flash && ui.flash.length) { ui.flash.forEach(function (id) { root.querySelectorAll('.rb-board [data-uid="' + id + '"]').forEach(function (n) { n.classList.add('aiflash'); }); }); }
   var tt = $('.rb-tipbtn'); if (tt) tt.textContent = tipsOff ? 'Tips: off' : 'Tips: on';
@@ -2872,36 +3148,40 @@ function renderBar() {
   var bar = $('#rbBar'), P = S.pending, h = '', cls = '';
   var sel = ui.sel != null ? RB.byUid(S, ui.sel) : null;
   if (S.winner != null) { bar.className = 'rb-bar wait'; bar.innerHTML = '<span class="rb-msg">Game over.</span>'; return; }
-  if (S.phase === 'mulligan') {
-    h = '<span class="rb-msg"><b>Setup · step 4 of 4 — Mulligan = a one-time do-over for your starting hand.</b> Your 4 cards were dealt at random. If the hand looks bad (for example, all expensive cards you can\'t play for several turns), click up to <b>2</b> cards you don\'t want, then press <b>Swap</b>: you draw new cards first, <i>then</i> your old ones go to the bottom of your deck, so you can\'t draw them again. Happy with it? Press <b>Keep hand</b>. This only happens once, before turn 1.</span><span class="rb-btns">' +
+  if (S.phase === 'mulligan' && MODE === 'online' && S.mulliganDone[ME]) {
+    cls = 'wait'; h = '<span class="rb-msg">Waiting for <b>' + esc(oppName()) + '</b> to finish their mulligan…</span>';
+  } else if (S.phase === 'mulligan') {
+    h = '<span class="rb-msg"><b>' + (MODE === 'local' ? esc(S.players[ME].name) + ' · ' : '') + 'Setup · step 4 of 4 — Mulligan = a one-time do-over for your starting hand.</b> Your 4 cards were dealt at random. If the hand looks bad (for example, all expensive cards you can\'t play for several turns), click up to <b>2</b> cards you don\'t want, then press <b>Swap</b>: you draw new cards first, <i>then</i> your old ones go to the bottom of your deck, so you can\'t draw them again. Happy with it? Press <b>Keep hand</b>. This only happens once, before turn 1.</span><span class="rb-btns">' +
       barBtn(ui.mull.length ? 'Swap ' + ui.mull.length + ' card' + (ui.mull.length > 1 ? 's' : '') : 'Keep hand', 'mull', 'good') + '</span>';
-  } else if (P && P.for === 0) {
-    var selC = sel && (S.players[0].hand.indexOf(sel) >= 0 || S.players[0].trash.indexOf(sel) >= 0) ? sel : null;
+  } else if (P && P.for === ME) {
+    var selC = sel && (S.players[ME].hand.indexOf(sel) >= 0 || S.players[ME].trash.indexOf(sel) >= 0) ? sel : null;
     var selMsg = '';
     if (selC && (P.type === 'showdown' || P.type === 'chain')) {
-      var pcx = RB.playable(S, 0, selC);
-      selMsg = '<span class="rb-msg"><b>' + esc(selC.def.name) + '</b> — costs ' + esc(RB.costText(pcx.cost || RB.playCost(S, selC, 0))) + '. ' + (pcx.ok ? payText(pcx.cost) + (RB.isUnit(selC) && /\[Ambush\]/.test(selC.def.text || '') ? ' <b>Ambush:</b> click a battlefield where you have units to play it there.' : DRAGTXT) : '<span style="color:#ffb3b3">' + esc(pcx.why) + '</span>') + '</span><span class="rb-btns">' + barBtn('Cancel', 'clearsel', 'ghost') + barBtn('Pass', 'pass', 'ghost') + '</span>';
+      var pcx = RB.playable(S, ME, selC);
+      selMsg = '<span class="rb-msg"><b>' + esc(selC.def.name) + '</b> — costs ' + esc(RB.costText(pcx.cost || RB.playCost(S, selC, ME))) + '. ' + (pcx.ok ? payText(pcx.cost) + (RB.isUnit(selC) && /\[Ambush\]/.test(selC.def.text || '') ? ' <b>Ambush:</b> click a battlefield where you have units to play it there.' : DRAGTXT) : '<span style="color:#ffb3b3">' + esc(pcx.why) + '</span>') + '</span><span class="rb-btns">' + barBtn('Cancel', 'clearsel', 'ghost') + barBtn('Pass', 'pass', 'ghost') + '</span>';
     }
     if (P.type === 'showdown') {
       var b = S.bf[P.bf].card.def.name;
       h = selMsg || '<span class="rb-msg"><b>Showdown at ' + esc(b) + (P.combat ? ' (combat)' : '') + '.</b> You have <b>Focus</b>. Play an <b>Action</b> or <b>Reaction</b> card (cards that glow green): drag it onto your <b>Base</b> — or <b>Pass</b>. When both players pass in a row, the showdown ends' + (P.combat ? ' and combat damage is dealt.' : '.') + '</span><span class="rb-btns">' + barBtn('Pass', 'pass', 'good') + '</span>';
     } else if (P.type === 'chain') {
       var top = S.chain[S.chain.length - 1];
-      h = selMsg || '<span class="rb-msg"><b>Reaction window.</b> <b>' + esc(top.c.def.name) + '</b> (' + (top.p === 0 ? 'yours' : "the Computer's") + ') is on the Chain and has <b>not happened yet</b>. You hold a <b>Reaction</b> you can play (glowing green): drag it onto your <b>Base</b>, and your card will resolve <b>first</b>. Or press <b>Pass</b> to let it happen. <span class="rb-mini">When both players pass in a row, the newest card on the Chain resolves.</span></span><span class="rb-btns">' + barBtn('Pass', 'pass', 'good') + '</span>';
+      h = selMsg || '<span class="rb-msg"><b>Reaction window.</b> <b>' + esc(top.c.def.name) + '</b> (' + (top.p === ME ? 'yours' : esc(theOppPoss())) + ') is on the Chain and has <b>not happened yet</b>. You hold a <b>Reaction</b> you can play (glowing green): drag it onto your <b>Base</b>, and your card will resolve <b>first</b>. Or press <b>Pass</b> to let it happen. <span class="rb-mini">When both players pass in a row, the newest card on the Chain resolves.</span></span><span class="rb-btns">' + barBtn('Pass', 'pass', 'good') + '</span>';
     } else if (P.type === 'target') {
       h = '<span class="rb-msg"><b>Choose:</b> ' + esc(P.prompt) + ' <span class="rb-mini">(click a glowing target)</span></span><span class="rb-btns">' + (P.cancelable ? barBtn('Cancel', 'cancel', 'ghost') : '') + '</span>';
     } else h = '<span class="rb-msg">Make your choice…</span>';
+  } else if (MODE !== 'ai' && decider() !== ME) {
+    cls = 'wait'; h = '<span class="rb-msg">' + (P && P.type === 'chain' ? esc(theOppCap()) + ' is deciding whether to answer with a Reaction…' : 'Waiting for <b>' + esc(oppName()) + '</b>…') + (MODE === 'online' && NET && !NET.connected ? ' <span style="color:#ffb3b3">Connection lost — trying to reconnect.</span>' : '') + '</span>';
   } else if (S.players[(P ? P.for : S.active)].isAI) {
-    cls = 'wait'; h = '<span class="rb-msg">' + (P && P.type === 'chain' ? 'The Computer is deciding whether to answer with a Reaction…' : '<b>Computer\'s turn</b> — ' + (aiLines().slice(-3).join(' ') ? esc(aiLines().slice(-3).join(' ')) : 'thinking…')) + '</span>';
-  } else if (S.startTodo && S.active === 0) {
+    cls = 'wait'; h = '<span class="rb-msg">' + (P && P.type === 'chain' ? esc(theOppCap()) + ' is deciding whether to answer with a Reaction…' : '<b>' + esc(oppName()) + '’s turn</b> — ' + (aiLines().slice(-3).join(' ') ? esc(aiLines().slice(-3).join(' ')) : 'thinking…')) + '</span>';
+  } else if (S.startTodo && S.active === ME) {
     var T = S.startTodo;
     h = T.channel > 0 ? '<span class="rb-msg">' + recapHtml() + '<b>Start of your turn — Channel.</b> Click your <b>Rune Deck</b> (the glowing circle, left of your runes) to move <b>' + T.channel + '</b> rune' + (T.channel > 1 ? 's' : '') + ' onto your mat. <span class="rb-mini">Your cards already woke up (Awaken) and any Holds scored (Beginning). Next: Draw.</span></span>' : '<span class="rb-msg"><b>Now Draw.</b> Click your <b>Deck</b> (the glowing pile on the right) to draw 1 card. Then your Main phase begins.</span>';
-  } else if (S.phase === 'main' && S.active === 0) {
+  } else if (S.phase === 'main' && S.active === ME) {
     if (ui.selUnits.length) {
       h = '<span class="rb-msg"><b>' + ui.selUnits.length + ' unit' + (ui.selUnits.length > 1 ? 's' : '') + ' selected.</b> Click a highlighted battlefield to move there (this exhausts the unit), or click your base to bring them home. Click a unit again to deselect.</span><span class="rb-btns">' + barBtn('Clear', 'clearsel', 'ghost') + '</span>';
-    } else if (sel && (S.players[0].hand.indexOf(sel) >= 0 || S.players[0].trash.indexOf(sel) >= 0)) {
-      var pc = RB.playable(S, 0, sel);
-      h = '<span class="rb-msg"><b>' + esc(sel.def.name) + '</b> — costs ' + esc(RB.costText(pc.cost || RB.playCost(S, sel, 0))) + '. ' + (pc.ok ? payText(pc.cost) + DRAGTXT : '<span style="color:#ffb3b3">' + esc(pc.why) + '</span>') + placeHint(sel) + '</span><span class="rb-btns">' + barBtn('Cancel', 'clearsel', 'ghost') + '</span>';
+    } else if (sel && (S.players[ME].hand.indexOf(sel) >= 0 || S.players[ME].trash.indexOf(sel) >= 0)) {
+      var pc = RB.playable(S, ME, sel);
+      h = '<span class="rb-msg"><b>' + esc(sel.def.name) + '</b> — costs ' + esc(RB.costText(pc.cost || RB.playCost(S, sel, ME))) + '. ' + (pc.ok ? payText(pc.cost) + DRAGTXT : '<span style="color:#ffb3b3">' + esc(pc.why) + '</span>') + placeHint(sel) + '</span><span class="rb-btns">' + barBtn('Cancel', 'clearsel', 'ghost') + '</span>';
     } else {
       h = '<span class="rb-msg">' + recapHtml() + '<b>Your turn.</b> <b>1)</b> Click your <b>rune cards</b> to exhaust them (they turn sideways) — each gives 1 Energy to pay a card\'s number. <b>2)</b> Drag a card from your hand onto your <b>Base</b> to play it (if you haven\'t exhausted runes yourself, the game taps them for you). <b>3)</b> Click a ready unit, then a battlefield, to move. <b>4)</b> <b>End turn</b> when done. </span><span class="rb-btns" data-hl="endturn">' + barBtn('End turn', 'endturn', '') + '</span>';
     }
@@ -2909,35 +3189,35 @@ function renderBar() {
   bar.className = 'rb-bar ' + cls; bar.innerHTML = h;
   // modals for non-target pending
   closeModal();
-  if (P && P.for === 0 && (P.type === 'option' || P.type === 'multi' || P.type === 'yesno')) openChoiceModal(P);
+  if (P && P.for === ME && (P.type === 'option' || P.type === 'multi' || P.type === 'yesno')) openChoiceModal(P);
   else if (ui.placeAsk) placeModal();
 }
 function placeModal() { // play a Hidden card now, or hide it face down
   var q = ui.placeAsk, c = RB.byUid(S, q.uid); if (!c || me().hand.indexOf(c) < 0) { ui.placeAsk = null; return; }
-  root.insertAdjacentHTML('beforeend', '<div class="rb-modal"><div class="rb-mbox"><h3>' + esc(c.def.name) + '</h3><p>Play it now, or hide it face down at ' + esc(S.bf[q.bf].card.def.name) + ' for 1 Power of any Domain? A hidden card can be played for free from next turn — even on the Computer’s turn.</p><div class="rb-opts">' +
+  root.insertAdjacentHTML('beforeend', '<div class="rb-modal"><div class="rb-mbox"><h3>' + esc(c.def.name) + '</h3><p>Play it now, or hide it face down at ' + esc(S.bf[q.bf].card.def.name) + ' for 1 Power of any Domain? A hidden card can be played for free from next turn — even on ' + esc(theOppPoss()) + ' turn.</p><div class="rb-opts">' +
     barBtn('Play it' + (RB.isUnit(c) || RB.isGear(c) ? ' here' : ''), 'place', 'good', 'data-how="play"') + barBtn('Hide it face down', 'place', '', 'data-how="hide"') + barBtn('Cancel', 'placex', 'ghost') + '</div></div></div>');
 }
 var DRAGTXT = ' <b>Drag the card onto your Base</b> (or click your Base) to play it.';
 function placeHint(c) { // extra ways to place a card: hide it, or play it to a battlefield you control
   var t = [];
-  if (/\[Hidden\]/.test(c.def.text || '') && S.phase === 'main' && S.active === 0 && !S.pending && !S.showdown) t.push('<b>Hidden:</b> or click a battlefield you control to <b>hide it face down</b> for 1 Power of any Domain. From next turn you can play it there for free, even on the Computer’s turn.');
-  if ((RB.isUnit(c) || RB.isGear(c)) && RB.playDests(S, 0, c).some(function (d) { return d !== 'base'; })) t.push(/\[Deploy\]/.test(c.def.text || '') ? '<b>Deploy:</b> it is played to a battlefield you control.' : 'You can also click a battlefield you control to play it there.');
+  if (/\[Hidden\]/.test(c.def.text || '') && S.phase === 'main' && S.active === ME && !S.pending && !S.showdown) t.push('<b>Hidden:</b> or click a battlefield you control to <b>hide it face down</b> for 1 Power of any Domain. From next turn you can play it there for free, even on ' + esc(theOppPoss()) + ' turn.');
+  if ((RB.isUnit(c) || RB.isGear(c)) && RB.playDests(S, ME, c).some(function (d) { return d !== 'base'; })) t.push(/\[Deploy\]/.test(c.def.text || '') ? '<b>Deploy:</b> it is played to a battlefield you control.' : 'You can also click a battlefield you control to play it there.');
   return t.length ? ' <span class="rb-mini">' + t.join(' ') + '</span>' : '';
 }
 function placeOnBf(uid, bf, el) { // a hand card dropped or clicked onto a battlefield
   var c = RB.byUid(S, uid); if (!c) return;
-  var hk = RB.hideCheck(S, 0, uid, bf), pk = RB.playable(S, 0, c, (RB.isUnit(c) || RB.isGear(c)) ? bf : undefined);
+  var hk = RB.hideCheck(S, ME, uid, bf), pk = RB.playable(S, ME, c, (RB.isUnit(c) || RB.isGear(c)) ? bf : undefined);
   var hidden = /\[Hidden\]/.test(c.def.text || '');
   if (hk.ok && pk.ok) {
     ui.sel = null; ui.placeAsk = { uid: uid, bf: bf }; render();
     return;
   }
-  if (pk.ok) { ui.sel = null; act(RB.playCard(S, 0, uid, (RB.isUnit(c) || RB.isGear(c)) ? bf : undefined)); return; }
-  if (hk.ok) { ui.sel = null; act(RB.hideCard(S, 0, uid, bf)); return; }
-  deny(el, hidden && S.phase === 'main' && S.active === 0 && !S.pending ? hk.why : pk.why);
+  if (pk.ok) { ui.sel = null; act(DO('playCard', ME, uid, (RB.isUnit(c) || RB.isGear(c)) ? bf : undefined)); return; }
+  if (hk.ok) { ui.sel = null; act(DO('hideCard', ME, uid, bf)); return; }
+  deny(el, hidden && S.phase === 'main' && S.active === ME && !S.pending ? hk.why : pk.why);
 }
 function payText(cost) {
-  var s = RB.paymentSummary(S, 0, cost); if (!s) return '';
+  var s = RB.paymentSummary(S, ME, cost); if (!s) return '';
   var parts = []; if (s.exhaust) parts.push('exhaust ' + s.exhaust + ' rune' + (s.exhaust > 1 ? 's' : '') + ' for Energy');
   var rc = []; Object.keys(s.recycle).forEach(function (d) { rc.push(s.recycle[d] + ' ' + d + ' rune' + (s.recycle[d] > 1 ? 's' : '')); });
   if (rc.length) parts.push('recycle ' + rc.join(' + ') + ' for Power');
@@ -2947,7 +3227,7 @@ function payText(cost) {
 function legendHtml() {
   return '<details class="rb-panel rb-legendp"' + (ui.legendOpen ? ' open' : '') + '><summary><span class="rb-chev">▾</span><span class="rb-sumt">Colour guide — what the glows mean</span><span class="rb-sumh"><span class="rb-hs">Tap to open</span><span class="rb-hc">Tap to close</span></span><i class="rb-sp s1">✦</i><i class="rb-sp s2">✧</i><i class="rb-sp s3">✦</i></summary><div class="rb-lgs">' +
     [['gold', 'Gold glow', 'Look here — the guide is talking about this.'], ['blue', 'Blue glow', 'You picked this, or you can send your units here.'], ['green', 'Green edge', 'A card you can play right now.'], ['orange', 'Pulsing orange', 'Choose one of these (a target).'], ['red', 'Red shake + message', 'Not allowed. Read the red message to see why.'], ['dim', 'Sideways / dim', 'Exhausted (used up). It readies at the start of your next turn.']].map(function (r) { return '<div class="rb-lg"><i class="sw ' + r[0] + '"></i><span><b>' + r[1] + '</b> — ' + r[2] + '</span></div>'; }).join('') +
-    '<div class="rb-lg"><i class="sw bluered"></i><span><b>Blue / red label</b> — who controls a battlefield (blue = you, red = Computer).</span></div></div></details>';
+    '<div class="rb-lg"><i class="sw bluered"></i><span><b>Blue / red label</b> — who controls a battlefield (blue = you, red = ' + esc(oppName()) + ').</span></div></div></details>';
 }
 function renderSide() {
   var h = '', side = $('.rb-side');
@@ -2974,16 +3254,16 @@ function renderSide() {
     if (stat.length) h += '<div class="rb-dty">' + stat.join(' · ') + '</div>';
     h += '<div class="rb-dtx">' + esc(cleanText(d.def.text)) + '</div>';
     // abilities
-    if (d.controller === 0 && d.def.type !== 'Battlefield' && ((S.phase === 'main' && S.active === 0 && !S.pending) || (S.pending && S.pending.for === 0 && (S.pending.type === 'showdown' || S.pending.type === 'chain')))) {
-      var abs = RB.abilitiesFor(S, 0, d);
+    if (d.controller === ME && d.def.type !== 'Battlefield' && ((S.phase === 'main' && S.active === ME && !S.pending) || (S.pending && S.pending.for === ME && (S.pending.type === 'showdown' || S.pending.type === 'chain')))) {
+      var abs = RB.abilitiesFor(S, ME, d);
       abs.forEach(function (a, i) { h += '<div style="margin-top:8px">' + barBtn(esc(a.label), 'ability:' + d.uid + ':' + i, 'small' + (a.ok ? ' good' : ''), a.ok ? '' : 'disabled title="' + esc(a.why || '') + '"') + (a.ok ? '' : '<div class="rb-mini">' + esc(a.why || '') + '</div>') + '</div>'; });
-    } else if (d.controller === 0 && d.def.type !== 'Battlefield' && !S.pending) {
-      var abs2 = RB.abilitiesFor(S, 0, d); abs2.forEach(function (a) { if (/Reaction/.test(a.label) && a.ok && S.showdown) { } });
+    } else if (d.controller === ME && d.def.type !== 'Battlefield' && !S.pending) {
+      var abs2 = RB.abilitiesFor(S, ME, d); abs2.forEach(function (a) { if (/Reaction/.test(a.label) && a.ok && S.showdown) { } });
     }
   } else h += '<div class="rb-mini">Click any card to read it here.</div>';
   h += '</div>';
   // log
-  h += '<div class="rb-panel"><h3>Game log</h3><div class="rb-log" id="rbLog">' + S.log.slice(-60).map(function (l) { return '<div class="' + (/^You\b|^Your\b/.test(l) ? 'me' : (/^Computer/.test(l) ? 'opp' : '')) + '">' + esc(l) + '</div>'; }).join('') + '</div></div>';
+  h += '<div class="rb-panel"><h3>Game log</h3><div class="rb-log" id="rbLog">' + S.log.slice(-60).map(function (l) { return '<div class="' + (logMine(l) ? 'me' : (logTheirs(l) ? 'opp' : '')) + '">' + esc(l) + '</div>'; }).join('') + '</div></div>';
   h += '<div class="rb-side-x">' + barBtn('Close guide', 'guide', 'ghost small') + '</div>';
   side.innerHTML = h;
   var hint = $('.rb-hint'), gb = $('.rb-gbtn');
@@ -3000,7 +3280,7 @@ function placePop() {
   if (!S || ui.runePop == null) return;
   var r = RB.byUid(S, ui.runePop), el = $('.rb-rune[data-uid="' + ui.runePop + '"]');
   if (!r || r.loc !== 'runes' || !el) { ui.runePop = null; return; }
-  var chk = RB.runeCheck(S, 0, r.uid);
+  var chk = RB.runeCheck(S, ME, r.uid);
   var exOff = !chk.ok || r.exhausted, why = !chk.ok ? chk.why : (r.exhausted ? 'This rune is already exhausted (turned sideways). It readies again at the start of your turn.' : '');
   var h = '<div class="rb-pop"><h4>' + r.domain + ' rune' + (r.exhausted ? ' (exhausted)' : '') + '</h4><div class="rb-popb">' +
     barBtn('Exhaust → +1 Energy', 'runeexh', 'small good', exOff ? 'disabled' : '') +
@@ -3057,10 +3337,20 @@ function openChoiceModal(P) {
   root.insertAdjacentHTML('beforeend', h);
 }
 function showEnd() {
-  closeModal();
-  var won = S.winner === 0;
-  root.insertAdjacentHTML('beforeend', '<div class="rb-modal rb-end"><div class="rb-mbox"><h2>' + (won ? 'Victory!' : 'Defeat') + '</h2><p>' + (won ? 'You reached ' + RB.VICTORY + ' points first.' : 'The Computer reached ' + RB.VICTORY + ' points first.') + ' Final score: You ' + me().points + ' — Computer ' + opp().points + '.</p><div class="rb-opts">' +
-    barBtn('Play again', 'restart', 'good') + barBtn('Back to menu', 'menu', 'ghost') + '</div></div></div>');
+  closeModal(); cover = false;
+  if (MATCH && !S.counted) { S.counted = true; MATCH.wins[S.winner]++; MATCH.lastLoser = 1 - S.winner; }
+  var won = S.winner === ME, wn = S.players[S.winner].name;
+  var head = MODE === 'local' ? esc(wn) + ' wins!' : (won ? 'Victory!' : 'Defeat');
+  var p = MODE === 'local' ? esc(wn) + ' reached ' + RB.VICTORY + ' points first. Final score: ' + esc(S.players[0].name) + ' ' + S.players[0].points + ' — ' + esc(S.players[1].name) + ' ' + S.players[1].points + '.'
+    : (won ? 'You reached ' + RB.VICTORY + ' points first.' : esc(theOppCap()) + ' reached ' + RB.VICTORY + ' points first.') + ' Final score: You ' + me().points + ' — ' + esc(oppName()) + ' ' + opp().points + '.';
+  var more = '', btns = '';
+  if (MATCH && MATCH.bo3) {
+    var done = matchOver(), mw = MATCH.wins[0] >= 2 ? 0 : 1;
+    more = '<p><b>Best of 3:</b> ' + esc(MATCH.names[0]) + ' ' + MATCH.wins[0] + ' – ' + MATCH.wins[1] + ' ' + esc(MATCH.names[1]) + '. ' + (done ? '<b>' + esc(MODE === 'ai' ? (mw === 0 ? 'You win' : 'The Computer wins') : MATCH.names[mw] + ' wins') + ' the match.</b>' : 'Next: game ' + (MATCH.game + 1) + '. Each player may sideboard first, then ' + esc(MATCH.names[MATCH.lastLoser]) + ' (who lost this game) chooses to play first or last.') + '</p>';
+    if (!done) btns = barBtn('Next game', 'nextgame', 'good');
+  }
+  if (!btns) btns = MODE === 'online' ? '' : barBtn('Play again', 'restart', 'good');
+  root.insertAdjacentHTML('beforeend', '<div class="rb-modal rb-end"><div class="rb-mbox"><h2>' + head + '</h2><p>' + p + '</p>' + more + '<div class="rb-opts">' + btns + barBtn('Back to menu', 'menu', 'ghost') + '</div></div></div>');
 }
 
 root.addEventListener('toggle', function (e) { if (e.target.classList && e.target.classList.contains('rb-legendp')) ui.legendOpen = e.target.open; }, true);
@@ -3076,7 +3366,7 @@ root.addEventListener('dragstart', function (e) {
   var el = e.target.closest && e.target.closest('[data-act="hand"][draggable="true"]'); if (!el || !S) { return; }
   dragUid = +el.getAttribute('data-uid'); ui.detail = dragUid; try { e.dataTransfer.setData('text/plain', String(dragUid)); e.dataTransfer.effectAllowed = 'move'; } catch (x) {}
   var cc = RB.byUid(S, dragUid), b = dragBase();
-  if (b && cc && canPlayNow() && RB.playable(S, 0, cc).ok) b.classList.add('dropwait');
+  if (b && cc && canPlayNow() && RB.playable(S, ME, cc).ok) b.classList.add('dropwait');
   el.classList.add('dragging');
 });
 root.addEventListener('dragover', function (e) { if (dragUid != null && e.target.closest && (e.target.closest('.rb-zbase[data-act="base"]') || e.target.closest('.rb-bf[data-bf]'))) { e.preventDefault(); } });
@@ -3087,8 +3377,8 @@ root.addEventListener('drop', function (e) {
   if (dragUid == null || !(e.target.closest && e.target.closest('.rb-zbase[data-act="base"]'))) return;
   e.preventDefault(); var uid = dragUid; dragUid = null;
   root.querySelectorAll('.dropwait,.dragging').forEach(function (x) { x.classList.remove('dropwait'); x.classList.remove('dragging'); });
-  if (!S || !canPlayNow()) { deny($('[data-act="hand"][data-uid="' + uid + '"]'), S && S.active !== 0 ? 'it is the Computer\'s turn.' : 'you can\'t play a card right now.'); return; }
-  ui.sel = null; act(RB.playCard(S, 0, uid));
+  if (!S || !canPlayNow()) { deny($('[data-act="hand"][data-uid="' + uid + '"]'), S && S.active !== ME ? 'it is ' + theOppPoss() + ' turn.' : 'you can\'t play a card right now.'); return; }
+  ui.sel = null; act(DO('playCard', ME, uid));
 });
 root.addEventListener('click', function (e) {
   
@@ -3096,19 +3386,38 @@ root.addEventListener('click', function (e) {
   var a = el.getAttribute('data-act'); curEl = el;
   if (a === 'tipok') { ui.tip = null; ui.idle = 0; render(); return; }
   if (a === 'tipsoff' || a === 'tipstoggle') { tipsOff = a === 'tipstoggle' ? !tipsOff : true; try { localStorage.setItem('rbTipsOff', tipsOff ? '1' : '0'); } catch (x) {} ui.tip = null; ui.idle = 0; render(); if (a === 'tipstoggle') toast(tipsOff ? 'Tips are off. Use the Tips button to turn them back on.' : 'Tips are on: you will get a nudge if you seem stuck.'); return; }
-  if (S && !tipsOff && S.winner == null && ['hand', 'card', 'unit', 'runeexh', 'oprune', 'bf', 'info', 'base'].indexOf(a) >= 0 && (S.active === 0 || (S.pending && S.pending.for === 0))) {
+  if (S && !tipsOff && S.winner == null && ['hand', 'card', 'unit', 'runeexh', 'oprune', 'bf', 'info', 'base'].indexOf(a) >= 0 && (S.active === ME || (S.pending && S.pending.for === ME))) {
     ui.idle = (ui.idle || 0) + 1;
     if (ui.idle >= 6) { ui.tip = nextStepText(); ui.idle = -6; setTimeout(function () { if (S) render(); }, 0); }
   }
+  if (a === 'uncover') { cover = false; render(); return; }
   if (a === 'bannerx') { var bn = $('.rb-banner'); if (bn) bn.remove(); return; }
   if (a === 'none') return;
-  if (a === 'oprune') { deny(el, 'that is the Computer\'s rune. You can only click your own runes (the row at the bottom).'); return; }
+  if (a === 'oprune') { deny(el, 'that is ' + theOppPoss() + ' rune. You can only click your own runes (the row at the bottom).'); return; }
   if (a === 'setbf') { var iv = el.getAttribute('data-i'); setup.bf = iv === 'rnd' ? 'rnd' : +iv; setup.step = 2; renderSetup(); return; }
   if (a === 'setai') { setup.ai = el.getAttribute('data-v'); renderSetup(); return; }
   if (a === 'setdiff') { setup.diff = el.getAttribute('data-v') === 'easy' ? 'easy' : 'normal'; renderSetup(); return; }
   if (a === 'setdeck') { setup.deck = el.getAttribute('data-deck'); setup.step = 1; renderSetup(); return; }
   if (a === 'setfirst') { var fv = el.getAttribute('data-i'); setup.first = fv === 'rnd' ? 'rnd' : +fv; finishSetup(); return; }
   if (a === 'setback') { setup.step = Math.max(0, setup.step - 1); renderSetup(); return; }
+  // play a friend, best of 3 and sideboarding
+  if (a === 'friendlocal') { startGame(null, 'local'); return; }
+  if (a === 'friendonline') { startGame(null, 'online-host'); return; }
+  if (a === 'setbo') { keepNames(); setup.bo3 = el.getAttribute('data-v') === '3'; renderSetup(); return; }
+  if (a === 'fdeck0' || a === 'fdeck1') { keepNames(); setup[a === 'fdeck0' ? 'd0' : 'd1'] = el.getAttribute('data-deck'); renderSetup(); return; }
+  if (a === 'flocalgo') { keepNames(); if (setup.d0 && setup.d1) { setup.fs = 'first'; renderSetup(); } return; }
+  if (a === 'fback') { setup.fs = 'deck'; renderSetup(); return; }
+  if (a === 'flfirst') { var lf = el.getAttribute('data-i'); MODE = 'local'; newMatch([DECKS[setup.d0], DECKS[setup.d1]], [setup.n0 || 'Player 1', setup.n1 || 'Player 2'], setup.bo3); beginGame(lf === 'rnd' ? rndInt(2) : +lf); return; }
+  if (a === 'fhostgo') { keepNames(); if (!setup.d0) return; MODE = 'online'; ME = 0; setup.code = newCode(); try { sessionStorage.setItem('rbhost:' + setup.code, '1'); } catch (x) {} NET = makeNet(setup.code, 0); setup.fs = 'wait'; renderSetup(); return; }
+  if (a === 'fcopy') { var lk = inviteLink(setup.code); (navigator.clipboard ? navigator.clipboard.writeText(lk) : Promise.reject()).then(function () { toast('Invite link copied. Send it to your friend.'); }, function () { prompt('Copy this link and send it to your friend', lk); }); return; }
+  if (a === 'fjoingo') { keepNames(); if (!setup.d1) return; MODE = 'online'; ME = 1; var gname = setup.n1 || 'Player 2'; NET = makeNet(setup.code, 1); try { sessionStorage.setItem('rbguest:' + setup.code, JSON.stringify({ d: setup.d1, n: gname })); } catch (x) {} NET.join(cloneSpec(DECKS[setup.d1]), gname); setup.fs = 'wait'; renderSetup(); return; }
+  if (a === 'sbpick') { sbClick(el.getAttribute('data-zone'), el.getAttribute('data-n')); redrawSb(); return; }
+  if (a === 'sbchamp') { sbChamp(el.getAttribute('data-n')); redrawSb(); return; }
+  if (a === 'sbreset') { MATCH.cur[SB.p] = cloneSpec(MATCH.reg[SB.p]); SB.pick = null; redrawSb(); return; }
+  if (a === 'sbdone') { var sdn = SB.done; SB = null; closeModal(); sdn(); return; }
+  if (a === 'mfirst') { var fd = SB.firstDone; SB = null; closeModal(); fd(+el.getAttribute('data-i')); return; }
+  if (a === 'coverok') { var cd = SB.coverDone; SB = null; closeModal(); cd(); return; }
+  if (a === 'nextgame') { nextGame(); return; }
   if (a === 'guide') { var sd = $('.rb-side'); sd.classList.toggle('open'); var g = $('.rb-gbtn'); if (g) g.classList.remove('dot'); return; }
   if (!S && a !== 'start' && a !== 'startlesson') return;
   if (false && ui.runePop != null) { ui.runePop = null; placePop(); var rr = $$('.rb-rune.sel'); rr.forEach(function (x) { x.classList.remove('sel'); }); }
@@ -3116,64 +3425,63 @@ root.addEventListener('click', function (e) {
   if (a === 'start') { startGame(null); return; }
   if (a === 'menu') { toMenu(); return; }
   if (a === 'info') { ui.detail = +el.getAttribute('data-uid'); renderSide(); if (window.matchMedia('(max-width:900px)').matches) $('.rb-side').classList.add('open'); return; }
-  if (a === 'runeexh' || a === 'runerec') { var ru2 = +el.getAttribute('data-uid'); var rs = a === 'runeexh' ? RB.exhaustRune(S, 0, ru2) : RB.recycleRune(S, 0, ru2); if (rs && rs.ok === false) { deny(el, rs.why); return; } render(); coachUpdate(); return; }
-  if (a === 'restart') { closeModal(); startGame(lesson); return; }
-  if (a === 'restartbtn') { closeModal(); startGame(lesson); return; }
+  if (a === 'runeexh' || a === 'runerec') { var ru2 = +el.getAttribute('data-uid'); var rs = a === 'runeexh' ? DO('exhaustRune', ME, ru2) : DO('recycleRune', ME, ru2); if (rs && rs.ok === false) { deny(el, rs.why); return; } render(); coachUpdate(); return; }
+  if (a === 'restart' || a === 'restartbtn') { closeModal(); if (MODE === 'online') { toast('To play again online, go back to the menu and make a new game.'); return; } if (MODE === 'local') { var keep = MATCH; startGame(null, 'local'); if (keep) { setup.d0 = keep.reg[0].id; setup.d1 = keep.reg[1].id; setup.n0 = keep.names[0]; setup.n1 = keep.names[1]; setup.bo3 = keep.bo3; renderSetup(); } return; } startGame(lesson); return; }
   if (a === 'coachnext') { coach.i++; coach.start = S.events.length; var ns = coach.steps[coach.i]; if (ns && ns.onStart) ns.onStart(S); coachUpdate(); return; }
   if (a === 'coachclose') { coach = null; renderSide(); applyHl(); return; }
   if (S.winner != null) return;
   var P = S.pending;
-  if (a === 'mull') { act(RB.mulligan(S, 0, ui.mull.map(Number)) || { ok: true }); ui.mull = []; return; }
-  if (a === 'chanpile' || a === 'drawpile') { if (!S.startTodo) { deny(el, a === 'chanpile' ? 'you Channel from your Rune Deck only at the start of your turn.' : 'you draw for the turn only at the start of your turn.'); return; } act(a === 'chanpile' ? RB.channelRune(S, 0) : RB.drawStart(S, 0)); return; }
-  if (a === 'endturn') { var okE = RB.endTurn(S); act(okE ? { ok: true } : { ok: false, why: 'you can only end your turn during your own Main phase, when no choice or showdown is waiting on screen.' }); return; }
-  if (a === 'pass') { act(RB.pass(S, 0)); return; }
-  if (a === 'cancel') { act(RB.resolvePending(S, 0, '__cancel')); return; }
+  if (a === 'mull') { act(DO('mulligan', ME, ui.mull.map(Number)) || { ok: true }); ui.mull = []; return; }
+  if (a === 'chanpile' || a === 'drawpile') { if (!S.startTodo) { deny(el, a === 'chanpile' ? 'you Channel from your Rune Deck only at the start of your turn.' : 'you draw for the turn only at the start of your turn.'); return; } act(a === 'chanpile' ? DO('channelRune', ME) : DO('drawStart', ME)); return; }
+  if (a === 'endturn') { var okE = DO('endTurn'); act(okE ? { ok: true } : { ok: false, why: 'you can only end your turn during your own Main phase, when no choice or showdown is waiting on screen.' }); return; }
+  if (a === 'pass') { act(DO('pass', ME)); return; }
+  if (a === 'cancel') { act(DO('resolvePending', ME, '__cancel')); return; }
   if (a === 'clearsel') { ui.sel = null; ui.selUnits = []; render(); return; }
-  if (a === 'play') { if (ui.sel != null) { var uid = ui.sel; ui.sel = null; act(RB.playCard(S, 0, uid)); } return; }
+  if (a === 'play') { if (ui.sel != null) { var uid = ui.sel; ui.sel = null; act(DO('playCard', ME, uid)); } return; }
   if (a === 'placex') { ui.placeAsk = null; closeModal(); render(); return; }
-  if (a === 'place') { closeModal(); var pq = ui.placeAsk || {}; ui.placeAsk = null; var pu = pq.uid, pb = pq.bf, pcd = RB.byUid(S, pu); act(el.getAttribute('data-how') === 'hide' ? RB.hideCard(S, 0, pu, pb) : RB.playCard(S, 0, pu, pcd && (RB.isUnit(pcd) || RB.isGear(pcd)) ? pb : undefined)); return; }
-  if (a.indexOf('ability:') === 0) { var p = a.split(':'); act(RB.useAbility(S, 0, +p[1], +p[2])); return; }
-  if (a.indexOf('opt:') === 0) { act(RB.resolvePending(S, 0, a.slice(4))); return; }
-  if (a === 'yes') { act(RB.resolvePending(S, 0, true)); return; }
-  if (a === 'no') { act(RB.resolvePending(S, 0, false)); return; }
+  if (a === 'place') { closeModal(); var pq = ui.placeAsk || {}; ui.placeAsk = null; var pu = pq.uid, pb = pq.bf, pcd = RB.byUid(S, pu); act(el.getAttribute('data-how') === 'hide' ? DO('hideCard', ME, pu, pb) : DO('playCard', ME, pu, pcd && (RB.isUnit(pcd) || RB.isGear(pcd)) ? pb : undefined)); return; }
+  if (a.indexOf('ability:') === 0) { var p = a.split(':'); act(DO('useAbility', ME, +p[1], +p[2])); return; }
+  if (a.indexOf('opt:') === 0) { act(DO('resolvePending', ME, a.slice(4))); return; }
+  if (a === 'yes') { act(DO('resolvePending', ME, true)); return; }
+  if (a === 'no') { act(DO('resolvePending', ME, false)); return; }
   if (a === 'mchoice') { var id = +el.getAttribute('data-uid'), i = ui.multi.indexOf(id); if (i >= 0) ui.multi.splice(i, 1); else if (ui.multi.length < S.pending.max) ui.multi.push(id); closeModal(); openChoiceModal(S.pending); return; }
-  if (a === 'mconfirm') { var ch = ui.multi || []; ui.multi = []; act(RB.resolvePending(S, 0, ch)); return; }
+  if (a === 'mconfirm') { var ch = ui.multi || []; ui.multi = []; act(DO('resolvePending', ME, ch)); return; }
   var uidc = +el.getAttribute('data-uid');
   // targeting
-  if (P && P.for === 0 && P.type === 'target') {
-    if (a === 'bf' && P.options.indexOf('bf' + el.getAttribute('data-bf')) >= 0) { act(RB.resolvePending(S, 0, 'bf' + el.getAttribute('data-bf'))); return; }
-    if ((a === 'unit' || a === 'card') && P.options.indexOf(uidc) >= 0) { act(RB.resolvePending(S, 0, uidc)); return; }
+  if (P && P.for === ME && P.type === 'target') {
+    if (a === 'bf' && P.options.indexOf('bf' + el.getAttribute('data-bf')) >= 0) { act(DO('resolvePending', ME, 'bf' + el.getAttribute('data-bf'))); return; }
+    if ((a === 'unit' || a === 'card') && P.options.indexOf(uidc) >= 0) { act(DO('resolvePending', ME, uidc)); return; }
     if (a === 'card' || a === 'unit' || a === 'hand') { ui.detail = uidc; renderSide(); return; }
     return;
   }
   if (S.phase === 'mulligan' && a === 'hand') { var k = ui.mull.indexOf(uidc), tooMany = false; if (k >= 0) ui.mull.splice(k, 1); else if (ui.mull.length < 2) ui.mull.push(uidc); else tooMany = true; ui.detail = uidc; render(); if (tooMany) deny($('[data-act="hand"][data-uid="' + uidc + '"]'), 'you can swap at most 2 cards. Click one of the highlighted cards to un-pick it first.'); return; }
   if (a === 'hand') {
-    if (S.active !== 0 && !(P && P.for === 0)) { ui.detail = uidc; renderSide(); deny(el, 'it is the Computer\'s turn. You can read your cards now, but you can only play them on your own turn.'); return; }
+    if (S.active !== ME && !(P && P.for === ME)) { ui.detail = uidc; renderSide(); deny(el, 'it is ' + theOppPoss() + ' turn. You can read your cards now, but you can only play them on your own turn.'); return; }
     ui.detail = uidc; ui.selUnits = []; ui.sel = (ui.sel === uidc ? null : uidc); render();
     var cc = RB.byUid(S, uidc);
-    if (ui.sel === uidc && canPlayNow() && cc) { var pc2 = RB.playable(S, 0, cc); if (!pc2.ok) deny($('[data-act="hand"][data-uid="' + uidc + '"]'), pc2.why); }
+    if (ui.sel === uidc && canPlayNow() && cc) { var pc2 = RB.playable(S, ME, cc); if (!pc2.ok) deny($('[data-act="hand"][data-uid="' + uidc + '"]'), pc2.why); }
     return;
   }
   if (a === 'hidden') {
     var hc = RB.byUid(S, uidc); ui.detail = uidc;
-    if (hc && canPlayNow()) { var hp = RB.playable(S, 0, hc); if (hp.ok) { act(RB.playCard(S, 0, uidc)); return; } render(); deny(el, hp.why); return; }
-    render(); if (S.active !== 0) deny(el, 'you can play a face-down card when you could play a Reaction: when you have Focus in a showdown, or in answer to a spell.'); return;
+    if (hc && canPlayNow()) { var hp = RB.playable(S, ME, hc); if (hp.ok) { act(DO('playCard', ME, uidc)); return; } render(); deny(el, hp.why); return; }
+    render(); if (S.active !== ME) deny(el, 'you can play a face-down card when you could play a Reaction: when you have Focus in a showdown, or in answer to a spell.'); return;
   }
   if (a === 'unit' || a === 'card') {
     var c = RB.byUid(S, uidc); ui.detail = uidc;
-    if (c && c.controller === 0 && RB.isUnit(c) && (c.loc === 'base' || c.loc === 'bf') && S.phase === 'main' && S.active === 0 && !S.pending && !S.showdown) {
+    if (c && c.controller === ME && RB.isUnit(c) && (c.loc === 'base' || c.loc === 'bf') && S.phase === 'main' && S.active === ME && !S.pending && !S.showdown) {
       if (c.exhausted) { render(); deny($('[data-act="unit"][data-uid="' + uidc + '"]') || el, c.def.name + ' is exhausted (turned sideways), so it can\'t move. Units enter exhausted and ready again at the start of your next turn.'); return; }
       var ix = ui.selUnits.indexOf(uidc); if (ix >= 0) ui.selUnits.splice(ix, 1); else ui.selUnits.push(uidc); ui.sel = null;
     }
-    else if (c && c.controller === 0 && RB.isUnit(c) && (c.loc === 'base' || c.loc === 'bf')) {
-      render(); deny($('[data-act="unit"][data-uid="' + uidc + '"]') || el, S.active !== 0 ? 'it is the Computer\'s turn. You can only move units on your own turn.' : 'you can only move units in your Main phase when no showdown or choice is waiting.'); return;
+    else if (c && c.controller === ME && RB.isUnit(c) && (c.loc === 'base' || c.loc === 'bf')) {
+      render(); deny($('[data-act="unit"][data-uid="' + uidc + '"]') || el, S.active !== ME ? 'it is ' + theOppPoss() + ' turn. You can only move units on your own turn.' : 'you can only move units in your Main phase when no showdown or choice is waiting.'); return;
     }
     render(); return;
   }
   if (a === 'bf' || a === 'base') {
     var dest = a === 'base' ? 'base' : +el.getAttribute('data-bf');
-    if (ui.selUnits.length) { var mv = ui.selUnits.slice(); ui.selUnits = []; act(RB.moveUnits(S, 0, mv, dest)); }
-    else if (a === 'base' && ui.sel != null) { var puid = ui.sel; ui.sel = null; act(RB.playCard(S, 0, puid)); }
+    if (ui.selUnits.length) { var mv = ui.selUnits.slice(); ui.selUnits = []; act(DO('moveUnits', ME, mv, dest)); }
+    else if (a === 'base' && ui.sel != null) { var puid = ui.sel; ui.sel = null; act(DO('playCard', ME, puid)); }
     else if (a === 'bf' && ui.sel != null && me().hand.indexOf(RB.byUid(S, ui.sel)) >= 0) { placeOnBf(ui.sel, dest, el); }
     else if (a === 'bf') { ui.detail = S.bf[dest].card.uid; renderSide(); if (window.matchMedia('(max-width:900px)').matches) $('.rb-side').classList.add('open'); }
     return;
@@ -3195,6 +3503,7 @@ function homeHtml() {
     h += '</div></div>';
   });
   h += '<div class="rb-tier free"><span class="rb-badge">Free Play</span><h3>Play the Computer</h3><p>A normal 1v1 game. Pick one of seven decks; the Computer picks a deck at random and plays a simple, legal strategy. You can answer its spells with Reactions, and it can answer yours.</p><p>You can also choose the Computer’s deck (or keep it random) and play on Easy or Normal.</p><ul><li>Random first player</li><li>Full rules as implemented here</li></ul><p><b>New:</b> two Radiance decks, <b>Evelynn</b> and <b>Seraphine</b> (Riot’s Radiance Showdown decks), so you can try Radiance’s new mechanics: hiding cards face down, Show Off, Deploy gear, Predict and Gold tokens.</p><div class="rb-lessons"><button type="button" class="rb-btn" data-act="start">Start a game</button></div></div>';
+  h += '<div class="rb-tier free"><span class="rb-badge">New · Play a friend</span><h3>Play a friend</h3><p>Two people, one game. Play on <b>one device</b>, passing it back and forth (the board hides between turns so nobody sees the other hand), or play <b>online</b>: make a game and send your friend the invite link.</p><ul><li>Single game or best of 3</li><li>Best of 3 uses sideboards between games, like a real tournament</li></ul><div class="rb-lessons"><button type="button" class="rb-btn" data-act="friendlocal">Same device</button><button type="button" class="rb-btn ghost" data-act="friendonline">Online (send a link)</button></div></div>';
   h += '</div><div class="rb-notice">' + (HANDBOOK ? '<a class="rb-btn rb-hb-btn" href="' + esc(HANDBOOK) + '">Read the Starter Handbook</a> for the full guide. ' : '') + 'Fan-made learning tool. Not affiliated with or endorsed by Riot Games. Card names and artwork belong to Riot Games.</div><details class="rb-about"><summary>About this simulator</summary><p>Rules follow the Riftbound Core Rules updated October 9, 2026, with these tutorial simplifications: the Chain is simplified (each player gets one chance to answer, then the newest card resolves), combat damage is assigned automatically, and Repeat is not in yet.</p><p>Only the cards in the Jayce, Zed, Shen, Viktor, Lillia, Evelynn and Seraphine decks are implemented. More decks are on the way.</p></details></div>';
   return h;
 }
@@ -3204,13 +3513,23 @@ function mount() {
   root.innerHTML = '<div class="rb-toast" hidden></div>' + homeHtml() +
     '<div class="rb-game" hidden><div class="rb-top"><span class="rb-title"></span><span class="rb-phases"></span><span class="rb-topbtns"><button type="button" class="rb-btn small rb-gbtn" data-act="guide">Guide</button><button type="button" class="rb-btn ghost small rb-tipbtn" data-act="tipstoggle" title="Turn the what-to-do-next tips on or off">Tips: on</button><button type="button" class="rb-btn ghost small" data-act="restartbtn">Restart</button><button type="button" class="rb-btn ghost small" data-act="menu">← Menu</button></span></div><div class="rb-hint" hidden></div><div class="rb-main"><div class="rb-trackwrap"></div><div class="rb-board"></div><aside class="rb-side"></aside></div></div>';
 }
-window.RBUI = { ui_setup: function () { return setup; }, finishSetup: finishSetup, startGame: startGame, getState: function () { return S; }, advance: advance, toMenu: toMenu, ui: function () { return ui; }, setDelay: function (n) { ui.delay = n; } };
+window.RBUI = { DO: DO, decider: decider, mode: function () { return MODE; }, me: function () { return ME; }, uncover: function () { cover = false; render(); }, match: function () { return MATCH; }, net: function () { return NET; }, ui_setup: function () { return setup; }, finishSetup: finishSetup, startGame: startGame, getState: function () { return S; }, advance: advance, toMenu: toMenu, ui: function () { return ui; }, setDelay: function (n) { ui.delay = n; } };
 mount();
 // Links from the Starter Handbook's Legend Finder: #deck=<id> opens Free Play with that deck
 // already chosen (the player still picks a battlefield, turn order and the Computer's deck).
 try {
   var dm = (location.hash || '').match(/(?:^|[#&])deck=([a-z]+)/);
   if (dm && DECKS[dm[1]]) { startGame(null); setup.deck = dm[1]; setup.step = 1; renderSetup(); }
+  // an invite link from a friend: #room=<code> opens the join screen (or rejoins after a reload)
+  var rm = (location.hash || '').match(/(?:^|[#&])room=([a-z0-9]{6})/);
+  if (rm) {
+    var hostHere = false; try { hostHere = sessionStorage.getItem('rbhost:' + rm[1]) === '1'; } catch (e) {}
+    if (!hostHere) {
+      startGame(null, 'online-guest', rm[1]);
+      var back = null; try { back = JSON.parse(sessionStorage.getItem('rbguest:' + rm[1]) || 'null'); } catch (e) {}
+      if (back && DECKS[back.d]) { setup.d1 = back.d; setup.n1 = back.n; MODE = 'online'; ME = 1; NET = makeNet(rm[1], 1); NET.join(cloneSpec(DECKS[back.d]), back.n); setup.fs = 'wait'; renderSetup(); }
+    }
+  }
 } catch (e) {}
 // Keep the menu clear of a fixed/overlay site header (Squarespace): measure it and pad the top.
 function fitHeader() {
