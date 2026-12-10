@@ -1,7 +1,13 @@
 {
   "_about": "Riot posts already reviewed for the Starter Handbook. The weekly update task only considers posts published after checked_through or not listed below, and adds every post it reviews here (including ones it decided not to use).",
-  "checked_through": "2026-12-01",
+  "checked_through": "2026-12-09",
   "posts": [
+    {
+      "url": "https://teamfighttactics.leagueoflegends.com/en-us/news/esports/convergence-fest-everything-you-need-to-know",
+      "published": "2026-12-03",
+      "result": "skipped",
+      "note": "TFT-site attendee guide for Convergence Fest (Las Vegas, Dec 11-13); the page could not be fetched this run. Riftbound Convergence Fest facts (store events, RC NA rules) are already covered from the playriftbound.com posts. No other new posts in en-us, zh-cn, zh-tw, fr-fr or ko-kr listings."
+    },
     {
       "url": "https://playriftbound.com/ko-kr/news/announcements/spiritforged-kr-launch-reveal",
       "published": "2026-11-27",
