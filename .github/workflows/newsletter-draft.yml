@@ -1,0 +1,93 @@
+# Writes this week's subscriber newsletter and opens it as a pull request, every Sunday morning.
+# Runs on GitHub, so it doesn't depend on Claude chat credits.
+#   - Opens "Newsletter: <subject>" with a new file in newsletter/, and emails a [TEST] copy
+#     plus the pull request link to REPORT_EMAIL. Merging sends it to subscribers (newsletter.yml).
+#   - If last week's newsletter pull request is still open, or nothing changed, it just emails one line.
+#   - If anything fails, it emails what went wrong.
+# Repository secrets: ANTHROPIC_API_KEY (from console.anthropic.com), RESEND_API_KEY, REPORT_EMAIL.
+# Optional repository variable: NEWSLETTER_MODEL (default claude-opus-5-5).
+name: Newsletter draft
+
+on:
+  schedule:
+    - cron: '36 16 * * 0'   # Sundays, about 8:36 AM Pacific
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: newsletter-draft
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Write the newsletter
+        id: draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          NEWSLETTER_MODEL: ${{ vars.NEWSLETTER_MODEL }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          REPORT_EMAIL: ${{ secrets.REPORT_EMAIL }}
+        run: python3 tools/newsletter_draft.py
+      - name: Open the pull request and send the test copy
+        if: steps.draft.outputs.result == 'draft'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FILE: ${{ steps.draft.outputs.file }}
+          SUBJECT: ${{ steps.draft.outputs.subject }}
+          LEFT_OUT: ${{ steps.draft.outputs.left_out }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          REPORT_EMAIL: ${{ secrets.REPORT_EMAIL }}
+        run: |
+          set -e
+          branch="newsletter-$(date -u +%Y-%m-%d)"
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git checkout -q -B "$branch"
+          git add "$FILE"
+          git commit -qm "Newsletter: $SUBJECT"
+          git push -q -f origin "$branch"
+          url=$(gh pr create -B main -H "$branch" -t "Newsletter: $SUBJECT" -F /tmp/newsletter-pr-body.md)
+          echo "Opened $url"
+          # Pull requests opened by this workflow don't start other workflows,
+          # so send the [TEST] copy here instead of in newsletter.yml.
+          python3 tools/newsletter.py test "$FILE"
+          URL="$url" python3 - <<'EOF'
+          import json, os, urllib.request
+          key, to = os.environ.get('RESEND_API_KEY', ''), os.environ.get('REPORT_EMAIL', '') or 'customerservice@unravelingtherift.com'
+          text = (f"This week's newsletter is ready for you: {os.environ['SUBJECT']}\n\n{os.environ['URL']}\n\n"
+                  "A [TEST] copy is in your inbox. Merging the pull request sends it to subscribers. Closing it cancels.\n\n"
+                  f"Left out: {os.environ.get('LEFT_OUT', '')}")
+          print(text)
+          if key:
+              urllib.request.urlopen(urllib.request.Request('https://api.resend.com/emails', method='POST',
+                  data=json.dumps({'from': 'Unraveling the Rift <updates@unravelingtherift.com>', 'to': [to],
+                                   'subject': 'Newsletter ready: ' + os.environ['SUBJECT'], 'text': text}).encode(),
+                  headers={'Authorization': f'Bearer {key}', 'Content-Type': 'application/json',
+                           'User-Agent': 'collection-bound-newsletter'}))
+          EOF
+      - name: Email if something broke
+        if: failure() && steps.draft.outputs.result == 'draft'
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          REPORT_EMAIL: ${{ secrets.REPORT_EMAIL }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          python3 - <<'EOF'
+          import json, os, urllib.request
+          key, to = os.environ.get('RESEND_API_KEY', ''), os.environ.get('REPORT_EMAIL', '') or 'customerservice@unravelingtherift.com'
+          if key:
+              urllib.request.urlopen(urllib.request.Request('https://api.resend.com/emails', method='POST',
+                  data=json.dumps({'from': 'Unraveling the Rift <updates@unravelingtherift.com>', 'to': [to],
+                                   'subject': 'Newsletter draft failed this week',
+                                   'text': 'The newsletter was written but the pull request or test email failed.\n\nDetails: ' + os.environ['RUN']}).encode(),
+                  headers={'Authorization': f'Bearer {key}', 'Content-Type': 'application/json',
+                           'User-Agent': 'collection-bound-newsletter'}))
+          EOF
