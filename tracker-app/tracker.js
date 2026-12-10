@@ -1974,7 +1974,7 @@ function cardHtml(item){
       </div>${qtyBubbleHtml(getQty(item.id))}${locked ? '' : gradeBubbleHtml(promoGradeLabels(item.id))}
     </div>
     <div class="card-body">
-      <div class="card-title">${escapeHtml(item.name)}${promoReturnBadge(item)}</div>
+      <div class="card-title cb-tap-own" onclick="event.stopPropagation(); toggleOwned('${item.id}')" title="Tap to mark as owned or not owned">${escapeHtml(item.name)}${promoReturnBadge(item)}</div>
       <div class="card-meta">${locked ? (item.set ? escapeHtml(item.set) : '') : (itemEvents(item).length > 2 ? `${escapeHtml(item.set || '')}${eventColumnsHtml(item, ' / ', true)}` : `${escapeHtml(itemEvents(item).join(' / '))}${item.set? ' &middot; '+escapeHtml(item.set):''}`)}</div>
       <div class="chip-row">
         ${item.category? `<span class="pip">${escapeHtml(item.category)}</span>`:''}
@@ -2786,6 +2786,8 @@ async function setCardQty(id, style, next){
 // Corner checkmark on Card Sets tiles. Not owned: marks the card's standard
 // printing (Normal, or Foil for foil-only cards). Owned: unmarks every
 // printing. Foil/Normal-specific choices still live in the Details window.
+// Pop-ups go inside the tracker box: its styles only apply there (on the website and in the app).
+function cbPopupHost(){ return document.getElementById('collectBoundApp') || document.body; }
 function askPrinting(id){
   const card = CARDS.find(c=>c.id===id); if(!card) return;
   const old = document.getElementById('askPrinting'); if(old) old.remove();
@@ -2800,7 +2802,7 @@ function askPrinting(id){
       <button type="button" class="pn-primary" onclick="setPrintingChoice('${id}','Both')">Both</button>
       <button type="button" class="pn-secondary" onclick="document.getElementById('askPrinting').remove()">Cancel</button>
     </div></div>`;
-  document.body.appendChild(box);
+  cbPopupHost().appendChild(box);
 }
 async function setPrintingChoice(id, which){
   const box = document.getElementById('askPrinting'); if(box) box.remove();
@@ -3085,7 +3087,7 @@ function cardTileHtml(card){
       </div>${qtyBubbleHtml(getCardQty(card.id,'Normal') + getCardQty(card.id,'Foil'))}${gradeBubbleHtml(cardGradeLabels(card.id))}
     </div>
     <div class="card-body">
-      <div class="card-title">${escapeHtml(cardDisplayName(card))}${overnumberBadgeHtml(card)}${cardReturnBadge(card)}</div>
+      <div class="card-title cb-tap-own" onclick="event.stopPropagation(); quickToggleCard('${card.id}')" title="${owned ? 'Tap to mark as not owned' : 'Tap to mark as owned'}">${escapeHtml(cardDisplayName(card))}${overnumberBadgeHtml(card)}${cardReturnBadge(card)}</div>
       <div class="card-meta">${escapeHtml(card.setCode||'')}</div>
       <div class="chip-row">
         ${card.type? `<span class="pip">${escapeHtml(card.type)}</span>`:''}
@@ -6403,7 +6405,7 @@ function productCardHtml(p){
       </div>${qtyBubbleHtml(getProductQty(p.id))}` : ''}
     </div>
     <div class="card-body">
-      <div class="card-title">${escapeHtml(p.name)}${productReturnBadge(p)}</div>
+      <div class="card-title${released ? ' cb-tap-own' : ''}"${released ? ` onclick="event.stopPropagation(); toggleProductOwned('${p.id}')" title="Tap to mark as owned or not owned"` : ''}>${escapeHtml(p.name)}${productReturnBadge(p)}</div>
       <div class="card-meta">${escapeHtml(p.set || '')}${PRODUCT_SET_NAMES[p.set] ? ' &middot; '+escapeHtml(PRODUCT_SET_NAMES[p.set]) : ''}</div>
       <div class="chip-row">
         ${p.type ? `<span class="pip">${escapeHtml(p.type)}</span>` : ''}
@@ -6962,8 +6964,21 @@ function deckClean(d){
   if(!d || typeof d !== 'object') return null;
   const cards = {};
   if(d.cards && typeof d.cards === 'object') Object.keys(d.cards).forEach(k => { const n = d.cards[k]|0; if(n > 0 && /^[A-Z0-9]+\|/.test(k)) cards[k] = Math.min(n, 99); });
-  return { id: String(d.id || ('d' + Date.now() + Math.random().toString(36).slice(2,6))).replace(/[^A-Za-z0-9_-]/g,'').slice(0,40) || ('d' + Date.now()), name: String(d.name || 'Untitled deck').slice(0,60), cards, updated: d.updated || new Date().toISOString() };
+  const out = { id: String(d.id || ('d' + Date.now() + Math.random().toString(36).slice(2,6))).replace(/[^A-Za-z0-9_-]/g,'').slice(0,40) || ('d' + Date.now()), name: String(d.name || 'Untitled deck').slice(0,60), cards, updated: d.updated || new Date().toISOString() };
+  if(DECK_LANGS.includes(d.lang)) out.lang = d.lang;
+  return out;
 }
+// The language a deck's cards are shown in (pictures and names). Ownership still counts every language.
+const DECK_LANGS = ['English', 'Chinese', 'Korean', 'French'];
+function deckCardFor(d, key){
+  if(d && d.lang){ const c = (deckIndex().owners.get(key) || []).find(x => x.language === d.lang); if(c) return c; }
+  return deckCard(key);
+}
+function deckLangsFor(keys){
+  const own = deckIndex().owners;
+  return DECK_LANGS.map(l => ({ l, n: keys.filter(k => (own.get(k) || []).some(c => c.language === l)).length })).filter(x => x.n).sort((a, b) => b.n - a.n);
+}
+function deckSetLang(v){ const d = deckCur(); if(!d) return; if(DECK_LANGS.includes(v)) d.lang = v; else delete d.lang; d.updated = new Date().toISOString(); deckPersist(); renderDecks(); }
 function deckData(){ deckLoad(); return DECK_STATE.decks; }
 function deckPersist(){
   try{ localStorage.setItem('cb:decks:v1', JSON.stringify(DECK_STATE.decks)); }catch(e){}
@@ -7229,7 +7244,7 @@ function deckImportOpen(){
       </div>
       <div id="dkImpReport" class="dk-dim"></div>
     </div>`;
-  deckPicSetup();
+  DECK_PIC_LANG = ''; deckPicSetup();
   document.getElementById('modalBackdrop').classList.add('open');
   const f = document.getElementById('dkImpFile');
   f.addEventListener('change', () => { const file = f.files[0]; if(!file) return; if(/^image\//.test(file.type) || /\.(png|jpe?g|webp|gif|heic)$/i.test(file.name)){ deckReadPicture(file); return; } const r = new FileReader(); r.onload = () => { document.getElementById('dkImpText').value = String(r.result||''); const n = document.getElementById('dkImpName'); if(!n.value) n.value = file.name.replace(/\.(txt|json)$/i,''); }; r.readAsText(file); });
@@ -7432,7 +7447,17 @@ function deckSideboardSplit(tiles){
   }
   port.forEach(t => { const col = lefts.reduce((a, c) => Math.abs(c.x - t.x) < Math.abs(a.x - t.x) ? c : a); t.side = col.g > 0; });
 }
-let DECK_PIC_SIDE = [];
+let DECK_PIC_SIDE = [], DECK_PIC_LANG = '';
+// Cards matched by artwork: their names couldn't be read, so ask which language the cards are in.
+function deckPicLangAsk(keys){
+  const ls = deckLangsFor(keys); if(!ls.length) return '';
+  if(ls.length === 1){ DECK_PIC_LANG = ls[0].l; return ''; }
+  return `<div class="dk-langask" id="dkLangAsk"><b>Choose your language for the deck cards</b><span class="dk-dim">The card names in this picture weren't readable, so we matched the cards by their artwork. Which language are your cards?</span><div class="dk-row">${ls.map(x => `<button type="button" class="dk-btn" data-l="${x.l}" onclick="deckPicPickLang(this)">${x.l}</button>`).join('')}</div></div>`;
+}
+function deckPicPickLang(b){
+  DECK_PIC_LANG = b.dataset.l;
+  document.querySelectorAll('#dkLangAsk .dk-btn').forEach(x => x.classList.toggle('dk-primary', x === b));
+}
 function deckAddSideboard(){
   const ta = document.getElementById('dkImpText'); if(!ta || !DECK_PIC_SIDE.length) return;
   ta.value = ta.value.split('\n').filter(l => !/^\/\/ Sideboard/.test(l)).concat(DECK_PIC_SIDE).join('\n');
@@ -7471,12 +7496,14 @@ async function deckReadPicture(file){
   try{ if(worker) await worker.terminate(); }catch(e){}
   deckSideboardSplit(found);
   const sum = list => { const m = new Map(); list.forEach(t => m.set(t.key, (m.get(t.key) || 0) + t.qty)); return [...m].map(([k, q]) => { const c = deckCard(k); const [se, nu] = k.split('|'); return q + ' ' + se + '-' + nu + ' ' + (c ? deckDisplayName(c) : ''); }); };
-  const main = sum(found.filter(t => !t.side)), side = sum(found.filter(t => t.side));
+  // The sideboard is always part of the deck (main deck and sideboard cards are added together).
+  const sideN = found.filter(t => t.side).reduce((a, t) => a + t.qty, 0);
+  const main = sum(found), side = [];
   done();
   deckPicFill(main, side);
-  const total = found.filter(t => !t.side).reduce((a, t) => a + t.qty, 0);
-  rep.innerHTML = 'Found <b>' + total + '</b> cards (' + main.length + ' different) from the picture.' +
-    (side.length ? ' The sideboard (' + side.length + ' different) was left out. <button type="button" class="dk-btn" id="dkAddSide" onclick="deckAddSideboard()">Add sideboard too</button>' : '') +
+  const total = found.reduce((a, t) => a + t.qty, 0);
+  rep.innerHTML = deckPicLangAsk([...new Set(found.map(t => t.key))]) + 'Found <b>' + total + '</b> cards (' + main.length + ' different) from the picture.' +
+    (sideN ? ' That includes the sideboard (' + sideN + ' card' + (sideN === 1 ? '' : 's') + ').' : '') +
     (unmatched ? ' <b>' + unmatched + '</b> card' + (unmatched === 1 ? '' : 's') + ' could not be matched.' : '') +
     '<br>Legends, champions and runes shown large or tilted aren\'t read yet, so add those with search after importing. Check the counts above, then press <b>Import</b>.';
 }
@@ -7502,6 +7529,7 @@ function deckImportGo(){
   const res = deckParse(text);
   if(!res.found){ rep.textContent = 'No cards were recognized. Check the card names and try again.'; return; }
   const d = deckNew((document.getElementById('dkImpName').value || '').trim() || 'Imported deck'); if(!d) return;
+  if(DECK_PIC_LANG) d.lang = DECK_PIC_LANG;
   d.cards = res.cards; d.updated = new Date().toISOString(); deckPersist(); renderDecks();
   if(res.missing.length){
     rep.innerHTML = 'Imported ' + res.found + ' cards. <b>' + res.missing.length + ' line(s) not matched:</b><br>' + res.missing.slice(0,30).map(escapeHtml).join('<br>');
@@ -7529,7 +7557,7 @@ function renderDecks(){
     main = '<div class="dk-empty"><h3>Plan your decks</h3><p>Build a deck, see which cards you own, and import or export deck lists anytime. Cards you own are counted once across all your decks.</p></div>';
   } else {
     const st = deckStatus(d);
-    const rows = Object.keys(d.cards).map(k => ({ k, c: deckCard(k) })).sort((a,b)=>String((a.c&&a.c.name)||a.k).localeCompare(String((b.c&&b.c.name)||b.k))).map(x => {
+    const rows = Object.keys(d.cards).map(k => ({ k, c: deckCardFor(d, k) })).sort((a,b)=>String((a.c&&a.c.name)||a.k).localeCompare(String((b.c&&b.c.name)||b.k))).map(x => {
       const want = d.cards[x.k], own = deckOwned(x.k), other = deckUsedElsewhere(x.k, d.id);
       let cls = 'ok', note = 'Owned';
       if(own < want){ cls = 'miss'; note = own ? 'Need ' + (want-own) + ' more' : 'Not owned'; }
@@ -7559,20 +7587,20 @@ function renderDecks(){
       }
     } else if(st.need){ shop = '<div class="dk-shop"><h4>Deck complete</h4><p class="dk-dim">You own every card in this deck.</p></div>'; }
     shop += deckValueHtml(d, st.club);
-    const stripCards = Object.keys(d.cards).map(k => ({ k, c: deckCard(k), n: d.cards[k] })).sort((a,b)=>String((a.c&&a.c.name)||a.k).localeCompare(String((b.c&&b.c.name)||b.k)));
+    const stripCards = Object.keys(d.cards).map(k => ({ k, c: deckCardFor(d, k), n: d.cards[k] })).sort((a,b)=>String((a.c&&a.c.name)||a.k).localeCompare(String((b.c&&b.c.name)||b.k)));
     const strip = stripCards.length ? `<div class="dk-strip" aria-label="Cards in this deck">${stripCards.map(x => `<div class="dk-pic" title="${escapeHtml(x.n + ' × ' + (x.c ? deckDisplayName(x.c) : x.k))}">${x.c && x.c.img ? `<img src="${escapeHtml(x.c.img)}" alt="${escapeHtml(x.c ? deckDisplayName(x.c) : x.k)}" loading="lazy">` : `<span class="dk-pic-none">Image coming soon</span>`}<b>${x.n}</b></div>`).join('')}</div>` : '';
     main = `<div class="dk-head"><h3>${escapeHtml(d.name)}</h3><span class="dk-dim">${st.need} cards &middot; you own ${st.have}</span></div>
       <div class="dk-bar"><i style="width:${st.need ? Math.round(100*st.have/st.need) : 0}%"></i></div>
       <div class="dk-row">
         ${ro ? `<button class="dk-btn dk-primary" onclick="deckSharedSave()">Save to my decks</button><button class="dk-btn" onclick="deckSharedClose()">Close</button><span class="dk-dim">Shared deck &middot; checked against your collection</span>` : `<button class="dk-btn" onclick="deckRename()">Rename</button><button class="dk-btn" onclick="deckCopyText()">Copy list</button>
         <button class="dk-btn" onclick="deckExportFile()">Download .txt</button><button class="dk-btn" onclick="deckShare()">Share link</button><button class="dk-btn dk-danger" onclick="deckDelete()">Delete</button>`}<span id="dkFlash" class="dk-dim"></span></div>
-      ${strip}
+      ${strip}${ro ? '' : (() => { const ls = deckLangsFor(Object.keys(d.cards)); return ls.length > 1 ? `<div class="dk-row dk-langrow"><label class="dk-dim" for="dkLang">Show cards in</label><select id="dkLang" class="dk-input dk-lang" onchange="deckSetLang(this.value)"><option value="">English first</option>${ls.map(x => `<option value="${x.l}"${d.lang === x.l ? ' selected' : ''}>${x.l}</option>`).join('')}</select></div>` : ''; })()}
       ${ro ? '' : `<input class="dk-input" id="dkSearch" placeholder="Search a card to add&hellip;" value="${escapeHtml(DECK_STATE.q)}" autocomplete="off">
       <div class="dk-hits" id="dkHits">${deckSearchHtml(d)}</div>`}
       <div class="dk-cards">${rows}</div>${shop}`;
   }
   panel.innerHTML = `<div class="dk-wrap"><div class="dk-side">
-      <div class="dk-row"><button class="dk-btn dk-primary" onclick="deckNew()">+ New deck</button><button class="dk-btn" onclick="deckImportOpen()">Import</button></div>
+      <div class="dk-row"><button class="dk-btn dk-primary" onclick="deckNew()">+ New deck</button><button class="dk-btn" onclick="deckImportOpen()">Import</button><button class="dk-btn" onclick="scanOpen('deck')">&#128247; Scan</button></div>
       <div class="dk-decks">${side}</div>
       <div class="dk-dim dk-lim">${decks.length}${lim < 999 ? ' / ' + lim : ''} decks</div>
       ${decks.length ? '<button class="dk-btn" onclick="deckExportAll()">Export all decks</button>' : ''}
@@ -7602,6 +7630,173 @@ function deckDebugNote(){
   window.addEventListener('load', go);
 })();
 
+/* ---------- Card scanner (camera) ----------
+   Hold cards up to the camera one at a time; each is matched by its artwork
+   (same fingerprints as the deck picture import), so any language works.
+   Scanned cards can be added to the collection or to a deck. Without a camera,
+   photos can be chosen instead (one card or several per photo). */
+const SCAN = { list: [], stream: null, timer: null, last: null, streak: 0, cool: 0, mode: 'collection', busy: false };
+function scanOpen(mode){
+  SCAN.mode = mode === 'deck' ? 'deck' : 'collection'; SCAN.list = []; SCAN.last = null; SCAN.streak = 0;
+  const old = document.getElementById('cbScan'); if(old) old.remove();
+  const box = document.createElement('div'); box.id = 'cbScan'; box.className = 'patch-notice-backdrop cb-scan-back';
+  const langs = DECK_LANGS.map(l => `<option${l === (scanPrefs().lang || 'English') ? ' selected' : ''}>${l}</option>`).join('');
+  box.innerHTML = `<div class="patch-notice cb-scan" role="dialog" aria-label="Scan cards">
+    <div class="cb-scan-head"><h3>Scan cards</h3><button type="button" class="modal-close" onclick="scanClose()" aria-label="Close">&times;</button></div>
+    <div class="dk-row cb-scan-opts">
+      <label>Language <select id="scanLang" class="dk-input dk-lang" onchange="scanSavePrefs()">${langs}</select></label>
+      <label>Printing <select id="scanPrint" class="dk-input dk-lang" onchange="scanSavePrefs()"><option${scanPrefs().print !== 'Foil' ? ' selected' : ''}>Normal</option><option${scanPrefs().print === 'Foil' ? ' selected' : ''}>Foil</option></select></label>
+      <label>Add to <select id="scanTo" class="dk-input dk-lang"><option value="collection"${SCAN.mode === 'collection' ? ' selected' : ''}>My collection</option><option value="deck"${SCAN.mode === 'deck' ? ' selected' : ''}>A deck</option></select></label>
+    </div>
+    <div class="cb-scan-cam" id="scanCam">
+      <video id="scanVideo" playsinline muted autoplay></video>
+      <div class="cb-scan-guide" id="scanGuide"></div>
+      <div class="cb-scan-msg" id="scanMsg">Starting the camera&hellip;</div>
+    </div>
+    <div class="dk-row cb-scan-ctl">
+      <button type="button" class="dk-btn" onclick="scanNow()">Scan now</button>
+      <label class="dk-btn">Use photos instead<input type="file" id="scanPhotos" accept="image/*" multiple hidden></label>
+    </div>
+    <p class="dk-dim cb-scan-tip">Hold one card at a time inside the frame, flat and well lit. It scans by itself. Photos can show one card or a whole spread.</p>
+    <div id="scanList" class="cb-scan-list"></div>
+    <div class="dk-row cb-scan-done"><button type="button" class="dk-btn dk-primary" id="scanApply" onclick="scanApply()" disabled>Add cards</button><span id="scanReport" class="dk-dim"></span></div>
+  </div>`;
+  cbPopupHost().appendChild(box);
+  document.getElementById('scanPhotos').addEventListener('change', e => scanPhotos([...e.target.files]));
+  document.getElementById('scanTo').addEventListener('change', e => { SCAN.mode = e.target.value; scanRenderList(); });
+  scanRenderList();
+  deckArtLoad().catch(() => scanMsg("Card matching couldn't load. Check your connection and try again."));
+  scanStartCamera();
+}
+function scanPrefs(){ try{ return JSON.parse(localStorage.getItem('cbScanPrefs') || '{}') || {}; }catch(e){ return {}; } }
+function scanSavePrefs(){ try{ localStorage.setItem('cbScanPrefs', JSON.stringify({ lang: document.getElementById('scanLang').value, print: document.getElementById('scanPrint').value })); }catch(e){} }
+function scanMsg(t){ const m = document.getElementById('scanMsg'); if(m){ m.textContent = t; m.style.display = t ? '' : 'none'; } }
+async function scanStartCamera(){
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ scanMsg('No camera here. Use photos instead.'); return; }
+  try{
+    SCAN.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+    const v = document.getElementById('scanVideo'); if(!v){ scanStop(); return; }
+    v.srcObject = SCAN.stream; await v.play().catch(() => {});
+    scanMsg('');
+    SCAN.timer = setInterval(scanTick, 650);
+  }catch(e){ scanMsg('Camera blocked. Allow camera access for this site, or use photos instead.'); }
+}
+function scanStop(){ clearInterval(SCAN.timer); SCAN.timer = null; if(SCAN.stream){ SCAN.stream.getTracks().forEach(t => t.stop()); SCAN.stream = null; } }
+function scanClose(){ scanStop(); const b = document.getElementById('cbScan'); if(b) b.remove(); }
+// The part of the camera picture inside the card-shaped guide.
+function scanGuideFrame(){
+  const v = document.getElementById('scanVideo'), g = document.getElementById('scanGuide'), cam = document.getElementById('scanCam');
+  if(!v || !g || !v.videoWidth) return null;
+  const cr = cam.getBoundingClientRect(), gr = g.getBoundingClientRect();
+  const sc = Math.max(cr.width / v.videoWidth, cr.height / v.videoHeight);
+  const ox = (cr.width - v.videoWidth * sc) / 2, oy = (cr.height - v.videoHeight * sc) / 2;
+  const box = { x: (gr.left - cr.left - ox) / sc, y: (gr.top - cr.top - oy) / sc, w: gr.width / sc, h: gr.height / sc };
+  const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0);
+  return { c, box };
+}
+// Try the frame and a few slightly smaller / shifted boxes; keep the closest match.
+function scanMatchBox(art, src, b){
+  let best = null;
+  for(const [s, dx, dy] of [[1,0,0],[0.92,0,0],[0.86,0,0],[0.92,-0.03,0],[0.92,0.03,0],[0.92,0,-0.03],[0.92,0,0.03]]){
+    const w = b.w * s, h = b.h * s, bx = { x: b.x + (b.w - w) / 2 + dx * b.w, y: b.y + (b.h - h) / 2 + dy * b.h, w, h };
+    const r = scanScore(art, deckArtFeature(src, bx));
+    if(r && (!best || r.d < best.d)) best = r;
+  }
+  return best;
+}
+function scanScore(art, ft){
+  const n = art.n, sc = art.scale; let bk = -1, bd = 1e9, sd = 1e9;
+  for(let k = 0; k < art.keys.length; k++){
+    if((art.land[k] === '1') !== ft.land) continue;
+    let d = 0; const o = k * n;
+    for(let i = 0; i < n; i++){ const e = ft.v[i] * sc - art.f[o + i]; d += e * e; if(d > sd * sc * sc) break; }
+    d /= sc * sc;
+    if(d < bd){ sd = bd; bd = d; bk = k; } else if(d < sd) sd = d;
+  }
+  if(bk < 0 || !(bd < 30 && sd / bd > 1.8)) return null;
+  return { key: art.keys[bk], d: bd };
+}
+async function scanTick(force){
+  if(SCAN.busy) return; SCAN.busy = true;
+  try{
+    const art = await deckArtLoad(); const f = scanGuideFrame(); if(!f) return;
+    const r = scanMatchBox(art, f.c, f.box);
+    if(!r || !deckIndex().byKey.has(r.key)){ SCAN.last = null; SCAN.streak = 0; if(force) scanFlash("No card found. Fill the frame with the card and try again."); return; }
+    if(r.key === SCAN.last) SCAN.streak++; else { SCAN.last = r.key; SCAN.streak = 1; }
+    // Two matching looks in a row (or Scan now) adds it; the same card isn't added again until it leaves the frame.
+    if(force || (SCAN.streak === 2 && SCAN.cool !== r.key)){ SCAN.cool = r.key; scanAdd(r.key, 1); }
+  }catch(e){} finally { SCAN.busy = false; }
+  if(SCAN.last === null) SCAN.cool = 0;
+}
+function scanNow(){ SCAN.cool = 0; scanTick(true); }
+function scanFlash(t){ const m = document.getElementById('scanMsg'); if(!m) return; m.textContent = t; m.style.display = ''; clearTimeout(SCAN.ft); SCAN.ft = setTimeout(() => { if(m.textContent === t) m.style.display = 'none'; }, 1800); }
+function scanAdd(key, n){
+  const row = SCAN.list.find(x => x.key === key); if(row) row.qty += n; else SCAN.list.unshift({ key, qty: n });
+  const c = deckCardFor({ lang: (document.getElementById('scanLang') || {}).value }, key);
+  scanFlash('Added ' + (c ? deckDisplayName(c) : key));
+  try{ navigator.vibrate && navigator.vibrate(40); }catch(e){}
+  scanRenderList();
+}
+function scanQty(key, d){ const r = SCAN.list.find(x => x.key === key); if(!r) return; r.qty += d; if(r.qty <= 0) SCAN.list = SCAN.list.filter(x => x !== r); scanRenderList(); }
+function scanRenderList(){
+  const el = document.getElementById('scanList'); if(!el) return;
+  const lang = (document.getElementById('scanLang') || {}).value;
+  el.innerHTML = SCAN.list.length ? SCAN.list.map(x => { const c = deckCardFor({ lang }, x.key);
+    return `<div class="dk-card ok">${c && c.img ? `<img src="${escapeHtml(c.img)}" alt="" loading="lazy">` : '<span class="dk-noimg"></span>'}<div class="dk-cn">${escapeHtml(c ? deckDisplayName(c) : x.key)}<small>${escapeHtml(x.key.split('|').join(' '))}</small></div>
+      <div class="dk-qty"><button type="button" data-k="${escapeHtml(x.key)}" onclick="scanQty(this.dataset.k,-1)">&minus;</button><b>${x.qty}</b><button type="button" data-k="${escapeHtml(x.key)}" onclick="scanQty(this.dataset.k,1)">+</button></div></div>`; }).join('')
+    : '<div class="dk-dim">Scanned cards show up here.</div>';
+  const n = SCAN.list.reduce((a, x) => a + x.qty, 0), b = document.getElementById('scanApply');
+  if(b){ b.disabled = !n; b.textContent = n ? 'Add ' + n + ' card' + (n === 1 ? '' : 's') + (SCAN.mode === 'deck' ? ' to ' + ((deckCur() && deckCur().name) || 'a new deck') : ' to my collection') : 'Add cards'; }
+}
+async function scanPhotos(files){
+  const art = await deckArtLoad().catch(() => null); if(!art){ scanFlash("Card matching couldn't load."); return; }
+  let added = 0;
+  for(const f of files){
+    let src; try{ src = await deckFileCanvas(f); }catch(e){ continue; }
+    const tiles = deckFindTiles(src);
+    if(tiles.length){ tiles.forEach(t => { const r = scanMatchBox(art, src, t); if(r && deckIndex().byKey.has(r.key)){ scanAdd(r.key, 1); added++; } }); }
+    else { const r = scanMatchBox(art, src, { x: 0, y: 0, w: src.width, h: src.height }); if(r && deckIndex().byKey.has(r.key)){ scanAdd(r.key, 1); added++; } }
+  }
+  scanFlash(added ? 'Found ' + added + ' card' + (added === 1 ? '' : 's') + ' in your photos.' : 'No cards found in those photos.');
+}
+async function scanApply(){
+  const lang = document.getElementById('scanLang').value, print = document.getElementById('scanPrint').value, rep = document.getElementById('scanReport');
+  if(!SCAN.list.length) return;
+  if(SCAN.mode === 'deck'){
+    let d = deckCur(); if(!d){ d = deckNew('Scanned deck'); if(!d) return; }
+    SCAN.list.forEach(x => { d.cards[x.key] = Math.min(99, (d.cards[x.key] || 0) + x.qty); });
+    if(!d.lang && lang !== 'English') d.lang = lang;
+    d.updated = new Date().toISOString(); deckPersist(); renderDecks();
+    rep.textContent = 'Added to ' + d.name + '.'; SCAN.list = []; scanRenderList(); return;
+  }
+  const missing = []; let done = 0;
+  for(const x of SCAN.list){
+    const c = (deckIndex().owners.get(x.key) || []).find(y => y.language === lang);
+    if(!c){ missing.push(x.key.split('|').join(' ')); continue; }
+    const p = (c.printings || ['Normal']).includes(print) ? print : (c.printings || ['Normal'])[0];
+    if(!cardEffectiveOwned(c) && !canAddMoreItems(true)) break;
+    await setCardQty(c.id, p, getCardQty(c.id, p) + x.qty); done += x.qty;
+  }
+  try{ renderSetAll(); refreshBinderIfVisible(); }catch(e){}
+  SCAN.list = SCAN.list.filter(x => missing.includes(x.key.split('|').join(' ')));
+  scanRenderList();
+  rep.textContent = (done ? 'Added ' + done + ' to your collection.' : '') + (missing.length ? ' Not on the tracker in ' + lang + ': ' + missing.join(', ') + '.' : '');
+}
+// "Scan cards" buttons: Card Sets side panel and the Decks tab.
+(function(){
+  let n = 0;
+  const put = () => {
+    const s = document.getElementById('setSearchInput'); const wrap = s && s.closest('.search-wrap');
+    if(wrap && !document.getElementById('scanSetsBtn')){
+      const b = document.createElement('button'); b.type = 'button'; b.id = 'scanSetsBtn'; b.className = 'dk-btn cb-scan-open';
+      b.innerHTML = '&#128247; Scan cards into my collection'; b.onclick = () => scanOpen('collection');
+      wrap.parentNode.insertBefore(b, wrap.nextSibling);
+    }
+    return !!document.getElementById('scanSetsBtn');
+  };
+  const t = setInterval(() => { if(put() || ++n > 60) clearInterval(t); }, 500);
+})();
+
 /* ---------- "Get the app" (install from the browser) ---------- */
 function cbShowAppSteps(){
   const old = document.getElementById('cbAppSteps'); if(old) old.remove();
@@ -7620,20 +7815,28 @@ function cbShowAppSteps(){
       <a class="pn-primary" href="https://app.unravelingtherift.com" target="_blank" rel="noopener" style="text-decoration:none;text-align:center;">Open app.unravelingtherift.com</a>
       <button type="button" class="pn-secondary" onclick="document.getElementById('cbAppSteps').remove()">Close</button>
     </div></div>`;
-  document.body.appendChild(box);
+  cbPopupHost().appendChild(box);
 }
 
 // Credit note under the Riot disclaimer. Added from here so the Squarespace page
 // doesn't need its pasted markup updated.
-(function cbResearchNote(){
+(function cbFooter(){
+  // Short footer: Riot notice and credit up front, privacy details folded away.
+  // Done here so the website's pasted page updates without re-pasting.
+  const html = `<p class="cbf-line">Made under Riot Games&rsquo; &ldquo;Legal Jibber Jabber&rdquo; policy using assets owned by Riot Games. Not endorsed or sponsored by Riot Games.</p>
+    <p class="cbf-line">&copy; Unraveling the Rift. Card art and game content belong to Riot Games. Our research and compiled data are our own work, so please credit and link us when sharing, and don&rsquo;t copy or scrape them.</p>
+    <details class="cbf-privacy"><summary>Your privacy</summary><ul>
+      <li>Your checklist is saved in this browser.</li>
+      <li>With an account, we keep your email, binder and membership level so your collection syncs.</li>
+      <li>Payments go through Stripe. Card details never reach this site.</li>
+      <li>We count anonymous clicks on tabs and buttons to see what gets used. No ad trackers, and nothing is sold or shared.</li>
+      <li>We only email you if you sign up for updates.</li>
+      <li>Logging out clears this browser&rsquo;s copy. To delete your account, email <a href="mailto:customerservice@unravelingtherift.com">customerservice@unravelingtherift.com</a>.</li>
+    </ul></details>`;
   function put(){
     const f = document.querySelector('.app-footer');
-    if(!f || document.getElementById('cbResearchNote')) return !!f;
-    const p = document.createElement('div');
-    p.id = 'cbResearchNote';
-    p.style.marginTop = '8px';
-    p.textContent = 'Card art and game content belong to Riot Games. Our research, event details and compiled data are our own work. Please don\u2019t copy, scrape or republish them without credit to Unraveling the Rift.';
-    f.appendChild(p);
+    if(!f) return false;
+    if(!f.dataset.cbf){ f.dataset.cbf = '1'; f.innerHTML = html; }
     return true;
   }
   if(!put()){ let n = 0; const t = setInterval(()=>{ if(put() || ++n > 20) clearInterval(t); }, 500); }
