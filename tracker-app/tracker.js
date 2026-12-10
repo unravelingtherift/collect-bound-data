@@ -4254,8 +4254,8 @@ function getTierLimit(){
 // Card Sets cards that are the same physical card as a Promos & Collectibles entry.
 // Marking the card also marks the promo, with the same number of copies (one-way: Card Sets decides).
 const CARD_PROMO_LINKS = {
-  'card-kr-81336': 'item-10649',   // Korean OGN 303  = Nine-Tailed Fox [Korea Launch Exclusive] (unsigned)
-  'card-kr-81337': 'item-10737'    // Korean OGN 303* = Ahri - Nine-Tailed Fox (Korean Exclusive, Signed)
+  'card-kr-81360': 'item-10649',   // Korean OGN 303a  (hanbok Ahri) = Nine-Tailed Fox [Korea Launch Exclusive] (unsigned)
+  'card-kr-81361': 'item-10737'    // Korean OGN 303a* (hanbok Ahri, signed) = Ahri - Nine-Tailed Fox (Korean Exclusive, Signed)
 };
 const PROMO_LINKED_CARD = Object.fromEntries(Object.entries(CARD_PROMO_LINKS).map(([c, p]) => [p, c]));
 async function syncLinkedPromo(cardId){
