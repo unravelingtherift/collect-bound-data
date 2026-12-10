@@ -7039,6 +7039,7 @@ function deckParse(text){
     line = line.replace(/\s*\(([A-Za-z0-9]{2,4})\)\s*(\d+[a-z]?)?\s*$/, '').trim();
     let key = null;
     if((m = line.match(/^([A-Za-z]{2,4})[- ](\d{1,3}[a-z]?)$/)) && idx.byKey.has(m[1].toUpperCase() + '|' + m[2].toLowerCase().replace(/^0+(?=\d)/,''))) key = m[1].toUpperCase() + '|' + m[2].toLowerCase().replace(/^0+(?=\d)/,'');
+    if(!key && (m = line.match(/^([A-Za-z]{2,4})-([a-z]?\d{1,3}[a-z]?\*?)(?:\s+.*)?$/i))){ const k2 = m[1].toUpperCase() + '|' + m[2].toLowerCase().replace(/^0+(?=\d)/,''); if(idx.byKey.has(k2)) key = k2; }
     if(!key){
       const list = idx.byName.get(deckNorm(line));
       if(list && list.length){
@@ -7220,7 +7221,7 @@ function deckImportOpen(){
       <p class="dk-dim">Paste a deck list (one card per line, like <b>3 Jinx, Loose Cannon</b>) or choose a .txt / .json file. Decks you exported from here also work.</p>
       <input id="dkImpName" class="dk-input" placeholder="Deck name (optional)" maxlength="60">
       <textarea id="dkImpText" class="dk-text" rows="10" placeholder="3 Card Name&#10;2 Another Card"></textarea>
-      <div class="dk-row"><input type="file" id="dkImpFile" accept=".txt,.json,text/plain,application/json"><button class="mg-btn" onclick="deckImportGo()">Import</button></div>
+      <div class="dk-row"><input type="file" id="dkImpFile" accept=".txt,.json,text/plain,application/json,image/*"><button class="mg-btn" onclick="deckImportGo()">Import</button></div>
       <div id="dkImpDrop" class="dk-drop" tabindex="0">
         <b>Or drop a picture of a deck here</b>
         <span class="dk-dim">A screenshot of a deck list or a photo of the cards works best when the card names are easy to read. We'll fill in the list above so you can check it before importing.</span>
@@ -7231,7 +7232,7 @@ function deckImportOpen(){
   deckPicSetup();
   document.getElementById('modalBackdrop').classList.add('open');
   const f = document.getElementById('dkImpFile');
-  f.addEventListener('change', () => { const file = f.files[0]; if(!file) return; const r = new FileReader(); r.onload = () => { document.getElementById('dkImpText').value = String(r.result||''); const n = document.getElementById('dkImpName'); if(!n.value) n.value = file.name.replace(/\.(txt|json)$/i,''); }; r.readAsText(file); });
+  f.addEventListener('change', () => { const file = f.files[0]; if(!file) return; if(/^image\//.test(file.type) || /\.(png|jpe?g|webp|gif|heic)$/i.test(file.name)){ deckReadPicture(file); return; } const r = new FileReader(); r.onload = () => { document.getElementById('dkImpText').value = String(r.result||''); const n = document.getElementById('dkImpName'); if(!n.value) n.value = file.name.replace(/\.(txt|json)$/i,''); }; r.readAsText(file); });
 }
 /* Read card names from a deck picture (runs in the browser; nothing is uploaded). */
 let DECK_OCR_LOADING = null;
@@ -7284,19 +7285,205 @@ function deckMatchOcr(text){
   });
   return order.map(l => out.get(l) + ' ' + l);
 }
-function deckReadPicture(file){
+/* Deck picture import: find each card in the picture, match its artwork to the
+   tracker's cards (tracker-data/card-art.json, built by tools/card_art_index.py),
+   and read "x2"/"x3" count badges. Works for any language because the art is the same.
+   If no cards are found (e.g. a typed list), fall back to reading card names. */
+let DECK_ART = null;
+function deckArtLoad(){
+  if(DECK_ART) return DECK_ART;
+  const urls = [`https://cdn.jsdelivr.net/gh/${GITHUB_USER}/${GITHUB_REPO}@card-art-index/card-art.json`, ghUrl('tracker-data/card-art.json')];
+  DECK_ART = (async () => {
+    for(const u of urls){
+      try{ const r = await fetch(u); if(r.ok){ const d = await r.json(); if(d && d.keys && d.f) return deckArtUnpack(d); } }catch(e){}
+    }
+    DECK_ART = null; throw new Error('card pictures index missing');
+  })();
+  return DECK_ART;
+}
+function deckArtUnpack(d){
+  const bin = atob(d.f); const f = new Int8Array(bin.length);
+  for(let i = 0; i < bin.length; i++) f[i] = (bin.charCodeAt(i) << 24) >> 24;
+  return { n: d.cols * d.rows * 3, cols: d.cols, rows: d.rows, scale: d.scale || 24, keys: d.keys, land: d.land, f };
+}
+function deckFileCanvas(file){
+  return new Promise((ok, bad) => {
+    const url = URL.createObjectURL(file); const im = new Image();
+    im.onload = () => {
+      const k = Math.min(1, 2400 / Math.max(im.naturalWidth, im.naturalHeight));
+      const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(c);
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); bad(new Error('not a picture')); };
+    im.src = url;
+  });
+}
+function deckMorph(m, W, H, n, grow){
+  for(let k = 0; k < n; k++){
+    const o = new Uint8Array(m.length);
+    for(let y = 0; y < H; y++) for(let x = 0; x < W; x++){
+      const i = y * W + x, v = m[i], l = x > 0 ? m[i-1] : 0, r = x < W-1 ? m[i+1] : 0, u = y > 0 ? m[i-W] : 0, d = y < H-1 ? m[i+W] : 0;
+      o[i] = grow ? (v | l | r | u | d) : (v & l & r & u & d);
+    }
+    m = o;
+  }
+  return m;
+}
+// Card-shaped areas that stand out from the page background (portrait cards and wide battlefields).
+function deckFindTiles(src){
+  const W = 600, s = W / src.width, H = Math.max(1, Math.round(src.height * s));
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.drawImage(src, 0, 0, W, H);
+  const px = x.getImageData(0, 0, W, H).data, N = W * H;
+  const med = [0,1,2].map(ch => { const h = new Uint32Array(256); for(let i = ch; i < px.length; i += 4) h[px[i]]++; let a = 0; for(let v = 0; v < 256; v++){ a += h[v]; if(a >= N / 2) return v; } return 0; });
+  let m = new Uint8Array(N);
+  for(let i = 0, p = 0; i < N; i++, p += 4) m[i] = (Math.abs(px[p]-med[0]) + Math.abs(px[p+1]-med[1]) + Math.abs(px[p+2]-med[2])) > 60 ? 1 : 0;
+  m = deckMorph(deckMorph(m, W, H, 2, true), W, H, 2, false);
+  // fill holes: anything the outside can't reach becomes part of the card
+  const seen = new Uint8Array(N), st = [];
+  for(let xx = 0; xx < W; xx++){ st.push(xx, (H-1)*W + xx); } for(let yy = 0; yy < H; yy++){ st.push(yy*W, yy*W + W - 1); }
+  while(st.length){ const i = st.pop(); if(seen[i] || m[i]) continue; seen[i] = 1; const xx = i % W; if(xx > 0) st.push(i-1); if(xx < W-1) st.push(i+1); if(i >= W) st.push(i-W); if(i < N-W) st.push(i+W); }
+  for(let i = 0; i < N; i++) if(!seen[i]) m[i] = 1;
+  m = deckMorph(deckMorph(m, W, H, 2, false), W, H, 2, true);
+  const lab = new Int32Array(N), out = []; let id = 0;
+  for(let i0 = 0; i0 < N; i0++){
+    if(!m[i0] || lab[i0]) continue;
+    id++; let x0 = W, x1 = 0, y0 = H, y1 = 0, cnt = 0; const q = [i0]; lab[i0] = id;
+    while(q.length){ const i = q.pop(); cnt++; const xx = i % W, yy = (i / W) | 0;
+      if(xx < x0) x0 = xx; if(xx > x1) x1 = xx; if(yy < y0) y0 = yy; if(yy > y1) y1 = yy;
+      for(const j of [xx > 0 ? i-1 : -1, xx < W-1 ? i+1 : -1, i-W, i+W]) if(j >= 0 && j < N && m[j] && !lab[j]){ lab[j] = id; q.push(j); } }
+    const w = x1 - x0 + 1, h = y1 - y0 + 1, r = w / h;
+    if(w < W * 0.06 || cnt / (w * h) < 0.8) continue;
+    if((r > 0.6 && r < 0.85) || (r > 1.2 && r < 1.7)) out.push({ x: x0 / s, y: y0 / s, w: w / s, h: h / s, land: r > 1 });
+  }
+  const tiles = out.slice(0, 120); deckGridFill(tiles, m, W, H, s); return tiles;
+}
+// A card partly covered by something (a petal, a sticker) can be missed above. If the cards sit
+// in a grid, look again at empty grid spots that aren't plain background; the art matcher decides.
+function deckGridFill(tiles, m, W, H, s){
+  const port = tiles.filter(t => !t.land); if(port.length < 4) return;
+  const mw = port.map(t => t.w).sort((a, b) => a - b)[port.length >> 1], mh = port.map(t => t.h).sort((a, b) => a - b)[port.length >> 1];
+  const groups = (vals, tol) => { const g = []; vals.slice().sort((a, b) => a - b).forEach(v => { const l = g[g.length-1]; if(l && v - l.v[l.v.length-1] < tol) l.v.push(v); else g.push({ v: [v] }); }); return g.map(x => x.v[x.v.length >> 1]); };
+  const xs = groups(port.map(t => t.x), mw * 0.3), ys = groups(port.map(t => t.y), mh * 0.3);
+  for(const y of ys) for(const x of xs){
+    if(port.some(t => Math.abs(t.x - x) < mw * 0.3 && Math.abs(t.y - y) < mh * 0.3)) continue;
+    const x0 = Math.max(0, Math.round(x * s)), y0 = Math.max(0, Math.round(y * s)), x1 = Math.min(W, Math.round((x + mw) * s)), y1 = Math.min(H, Math.round((y + mh) * s));
+    let on = 0, all = 0; for(let yy = y0; yy < y1; yy++) for(let xx = x0; xx < x1; xx++){ all++; on += m[yy * W + xx]; }
+    if(all && on / all > 0.7) tiles.push({ x, y, w: mw, h: mh, land: false, guess: true });
+  }
+}
+function deckArtFeature(src, b){
+  const land = b.w > b.h, r = land ? [0.06,0.18,0.94,0.62] : [0.12,0.10,0.88,0.50], C = 6, R = 5, B = 8;
+  const c = document.createElement('canvas'); c.width = C * B; c.height = R * B; const x = c.getContext('2d');
+  x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+  x.drawImage(src, b.x + r[0]*b.w, b.y + r[1]*b.h, (r[2]-r[0])*b.w, (r[3]-r[1])*b.h, 0, 0, c.width, c.height);
+  const d = x.getImageData(0, 0, c.width, c.height).data, v = new Float32Array(R * C * 3);
+  for(let yy = 0; yy < R*B; yy++) for(let xx = 0; xx < C*B; xx++){ const p = (yy*C*B + xx) * 4, k = (((yy / B) | 0) * C + ((xx / B) | 0)) * 3; v[k] += d[p]; v[k+1] += d[p+1]; v[k+2] += d[p+2]; }
+  let mean = 0; for(const a of v) mean += a; mean /= v.length; let sd = 0; for(const a of v) sd += (a - mean) ** 2; sd = Math.sqrt(sd / v.length) + 1e-6;
+  for(let i = 0; i < v.length; i++) v[i] = (v[i] - mean) / sd;
+  return { v, land };
+}
+function deckArtMatch(art, ft){
+  const n = art.n, sc = art.scale; let best = -1, bd = 1e9, sd = 1e9;
+  for(let k = 0; k < art.keys.length; k++){
+    if((art.land[k] === '1') !== ft.land) continue;
+    let d = 0; const o = k * n;
+    for(let i = 0; i < n; i++){ const e = ft.v[i] * sc - art.f[o + i]; d += e * e; }
+    d /= sc * sc;
+    if(d < bd){ sd = bd; bd = d; best = k; } else if(d < sd) sd = d;
+  }
+  if(best < 0 || !(bd < 22 && (bd < 8 || sd / bd > 2.5))) return null;
+  return art.keys[best];
+}
+// Read an "x2" / "x3" badge in the card's bottom-right corner (orange badge style). Default 1.
+async function deckBadgeCount(src, b, worker){
+  if(!worker) return 1;
+  const bx = b.x + b.w * 0.55, by = b.y + b.h * 0.78, bw = b.w * 0.45, bh = b.h * 0.22;
+  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(bw)); c.height = Math.max(1, Math.round(bh));
+  const x = c.getContext('2d'); x.drawImage(src, bx, by, bw, bh, 0, 0, c.width, c.height);
+  const d = x.getImageData(0, 0, c.width, c.height).data; let x0 = c.width, x1 = -1, y0 = c.height, y1 = -1, n = 0;
+  for(let i = 0, p = 0; p < d.length; i++, p += 4){ const R = d[p], G = d[p+1], Bv = d[p+2];
+    if(R > 170 && G > 110 && G < 210 && Bv < 110 && R - Bv > 90){ n++; const xx = i % c.width, yy = (i / c.width) | 0; if(xx < x0) x0 = xx; if(xx > x1) x1 = xx; if(yy < y0) y0 = yy; if(yy > y1) y1 = yy; } }
+  if(n < 0.04 * c.width * c.height || x1 < x0) return 1;
+  const votes = {};
+  for(const th of [90, 110, 130]){
+    const w = x1 - x0 + 1, h = y1 - y0 + 1, k = 8, o = document.createElement('canvas'); o.width = w * k + 40; o.height = h * k + 40;
+    const ox = o.getContext('2d'); ox.fillStyle = '#fff'; ox.fillRect(0, 0, o.width, o.height); ox.imageSmoothingEnabled = true;
+    ox.drawImage(c, x0, y0, w, h, 20, 20, w * k, h * k);
+    const od = ox.getImageData(0, 0, o.width, o.height); const q = od.data;
+    for(let p = 0; p < q.length; p += 4){ const g = 0.299*q[p] + 0.587*q[p+1] + 0.114*q[p+2]; const v = g > th ? 255 : 0; q[p] = q[p+1] = q[p+2] = v; }
+    ox.putImageData(od, 0, 0);
+    try{ const r = await worker.recognize(o); const mm = String(r.data.text || '').match(/[x×]\s*([1-9])/i); if(mm) votes[mm[1]] = (votes[mm[1]] || 0) + 1; }catch(e){}
+  }
+  const top = Object.keys(votes).sort((a, b) => votes[b] - votes[a])[0];
+  return top ? +top : 1;
+}
+// Cards to the right of a break in the column spacing are a sideboard.
+function deckSideboardSplit(tiles){
+  const port = tiles.filter(t => !t.land); if(port.length < 4) return;
+  const tw = port.reduce((a, t) => a + t.w, 0) / port.length;
+  const lefts = [];
+  port.map(t => t.x).sort((a, b) => a - b).forEach(x => { if(!lefts.length || x - lefts[lefts.length-1].x > tw * 0.3) lefts.push({ x, g: 0 }); });
+  if(lefts.length < 3) return;
+  let g = 0, gap0 = lefts[1].x - lefts[0].x;
+  for(let i = 1; i < lefts.length; i++){
+    const gap = lefts[i].x - lefts[i-1].x;
+    if(Math.abs(gap - gap0) > gap0 * 0.08){ g++; gap0 = i + 1 < lefts.length ? lefts[i+1].x - lefts[i].x : gap; }
+    lefts[i].g = g;
+  }
+  port.forEach(t => { const col = lefts.reduce((a, c) => Math.abs(c.x - t.x) < Math.abs(a.x - t.x) ? c : a); t.side = col.g > 0; });
+}
+let DECK_PIC_SIDE = [];
+function deckAddSideboard(){
+  const ta = document.getElementById('dkImpText'); if(!ta || !DECK_PIC_SIDE.length) return;
+  ta.value = ta.value.split('\n').filter(l => !/^\/\/ Sideboard/.test(l)).concat(DECK_PIC_SIDE).join('\n');
+  DECK_PIC_SIDE = []; const b = document.getElementById('dkAddSide'); if(b) b.remove();
+}
+async function deckReadPicture(file){
   const rep = document.getElementById('dkImpReport'); const z = document.getElementById('dkImpDrop');
+  const done = () => { if(z) z.classList.remove('busy'); };
   rep.textContent = 'Reading the picture… this can take up to a minute the first time.';
   if(z) z.classList.add('busy');
-  deckOcrLib().then(T => T.recognize(file, 'eng')).then(r => {
-    if(z) z.classList.remove('busy');
-    const lines = deckMatchOcr(r && r.data ? r.data.text : '');
-    if(!lines.length){ rep.textContent = "We couldn't read any card names from that picture. Try a sharper screenshot where the names are easy to read, or paste the list instead."; return; }
-    const ta = document.getElementById('dkImpText'); ta.value = (ta.value.trim() ? ta.value.trim() + '\n' : '') + lines.join('\n');
-    const nm = document.getElementById('dkImpName'); if(nm && !nm.value) nm.value = 'Deck from picture';
-    const total = lines.reduce((a, l) => a + (+l.split(' ')[0] || 0), 0);
-    rep.innerHTML = 'Found <b>' + lines.length + '</b> different cards (' + total + ' total). Check the list above, fix any counts, then press <b>Import</b>.';
-  }).catch(() => { if(z) z.classList.remove('busy'); rep.textContent = "The picture reader couldn't start. Check your connection and try again, or paste the list instead."; });
+  let src;
+  try{ src = await deckFileCanvas(file); }catch(e){ done(); rep.textContent = "That file isn't a picture we can open. Try a PNG or JPG screenshot."; return; }
+  let art = null; try{ art = await deckArtLoad(); }catch(e){}
+  const tiles = art ? deckFindTiles(src) : [];
+  const idx = deckIndex();
+  const found = []; let unmatched = 0;
+  for(const t of tiles){
+    const ins = { x: t.x + t.w * 0.03, y: t.y + t.h * 0.03, w: t.w * 0.94, h: t.h * 0.94, land: t.land };
+    const key = deckArtMatch(art, deckArtFeature(src, ins));
+    if(key && idx.byKey.has(key)) found.push(Object.assign(t, { key, box: ins })); else if(!t.guess) unmatched++;
+  }
+  if(found.length < 3){
+    // Not a picture of cards (or too few): read card names instead.
+    try{
+      const T = await deckOcrLib(); const r = await T.recognize(src, 'eng'); done();
+      const lines = deckMatchOcr(r && r.data ? r.data.text : '');
+      if(!lines.length){ rep.textContent = "We couldn't find any cards in that picture. Try a sharper screenshot where each card is fully visible, or paste the list instead."; return; }
+      deckPicFill(lines, []); rep.innerHTML = 'Found <b>' + lines.length + '</b> different cards by name. Check the list above, then press <b>Import</b>.';
+    }catch(e){ done(); rep.textContent = "The picture reader couldn't start. Check your connection and try again, or paste the list instead."; }
+    return;
+  }
+  rep.textContent = 'Found ' + found.length + ' cards. Reading how many of each…';
+  let worker = null;
+  try{ const T = await deckOcrLib(); worker = await T.createWorker('eng'); await worker.setParameters({ tessedit_char_whitelist: 'x0123456789', tessedit_pageseg_mode: '7' }); }catch(e){ worker = null; }
+  for(const t of found) t.qty = t.land ? 1 : await deckBadgeCount(src, t.box, worker);
+  try{ if(worker) await worker.terminate(); }catch(e){}
+  deckSideboardSplit(found);
+  const sum = list => { const m = new Map(); list.forEach(t => m.set(t.key, (m.get(t.key) || 0) + t.qty)); return [...m].map(([k, q]) => { const c = deckCard(k); const [se, nu] = k.split('|'); return q + ' ' + se + '-' + nu + ' ' + (c ? deckDisplayName(c) : ''); }); };
+  const main = sum(found.filter(t => !t.side)), side = sum(found.filter(t => t.side));
+  done();
+  deckPicFill(main, side);
+  const total = found.filter(t => !t.side).reduce((a, t) => a + t.qty, 0);
+  rep.innerHTML = 'Found <b>' + total + '</b> cards (' + main.length + ' different) from the picture.' +
+    (side.length ? ' The sideboard (' + side.length + ' different) was left out. <button type="button" class="dk-btn" id="dkAddSide" onclick="deckAddSideboard()">Add sideboard too</button>' : '') +
+    (unmatched ? ' <b>' + unmatched + '</b> card' + (unmatched === 1 ? '' : 's') + ' could not be matched.' : '') +
+    '<br>Legends, champions and runes shown large or tilted aren\'t read yet, so add those with search after importing. Check the counts above, then press <b>Import</b>.';
+}
+function deckPicFill(main, side){
+  const ta = document.getElementById('dkImpText'); ta.value = (ta.value.trim() && !/^\uFFFD?PNG|IHDR|JFIF/.test(ta.value) ? ta.value.trim() + '\n' : '') + main.join('\n');
+  DECK_PIC_SIDE = side.map(l => l);
+  const nm = document.getElementById('dkImpName'); if(nm && (!nm.value || /\.(png|jpe?g|webp|gif|heic)$/i.test(nm.value))) nm.value = 'Deck from picture';
 }
 function deckImportGo(){
   const text = document.getElementById('dkImpText').value; const rep = document.getElementById('dkImpReport');

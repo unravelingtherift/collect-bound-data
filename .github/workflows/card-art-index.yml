@@ -1,0 +1,41 @@
+# Rebuilds the card-art fingerprints the Decks tab uses to read a deck picture,
+# so newly added cards (and new sets) are recognized. Runs weekly and on demand.
+# The file goes to the "card-art-index" branch, which the tracker reads first
+# (tracker-data/card-art.json on main is the fallback).
+name: Card art index
+
+on:
+  schedule:
+    - cron: '41 12 * * 2'   # Tuesdays, about 4:41 am Pacific
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/card_art_index.py'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install numpy pillow
+      - name: Build fingerprints
+        run: python3 tools/card_art_index.py /tmp/card-art.json
+      - name: Publish to the card-art-index branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan card-art-index
+          git rm -rf --quiet .
+          cp /tmp/card-art.json card-art.json
+          git add card-art.json
+          git commit -qm "Card art index $(date -u +%F)"
+          git push -f origin card-art-index
+          curl -fsS "https://purge.jsdelivr.net/gh/${{ github.repository }}@card-art-index/card-art.json" || true
+          echo "Fingerprints: $(python3 -c "import json;print(len(json.load(open('card-art.json'))['keys']))")" >> "$GITHUB_STEP_SUMMARY"
