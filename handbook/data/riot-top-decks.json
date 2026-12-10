@@ -37967,6 +37967,3569 @@
     }
    ],
    "source": "riot"
+  },
+  {
+   "id": "hartford",
+   "title": "Hartford's Top Decks",
+   "url": "https://playriftbound.com/en-us/news/hartfords-top-decks",
+   "published": "2026-06-24",
+   "event": "RQ Hartford",
+   "winner_legend": "Master Yi, Wuju Bladesman",
+   "top8_note": null,
+   "top8_known": null,
+   "source": "riot",
+   "decks": [
+    {
+     "player": "Factor",
+     "legend": "Master Yi, Wuju Bladesman",
+     "champion": "Master Yi, Tempered",
+     "top8": true,
+     "winner": true,
+     "overall_rank": 1,
+     "legend_players": 24,
+     "main": [
+      [
+       1,
+       "Challenge"
+      ],
+      [
+       3,
+       "Charm"
+      ],
+      [
+       3,
+       "Defy"
+      ],
+      [
+       3,
+       "Discipline"
+      ],
+      [
+       2,
+       "En Garde"
+      ],
+      [
+       2,
+       "Fiora, Peerless"
+      ],
+      [
+       2,
+       "First Mate"
+      ],
+      [
+       3,
+       "Lonely Poro"
+      ],
+      [
+       3,
+       "Pit Rookie"
+      ],
+      [
+       1,
+       "Primal Strength"
+      ],
+      [
+       3,
+       "Punch First"
+      ],
+      [
+       3,
+       "Rengar, Trophy Hunter"
+      ],
+      [
+       2,
+       "Ruin Runner"
+      ],
+      [
+       3,
+       "Sabotage"
+      ],
+      [
+       3,
+       "Scuttle Crab"
+      ],
+      [
+       2,
+       "Zhonya's Hourglass"
+      ]
+     ],
+     "battlefields": [
+      "Emperor's Dais",
+      "Seat of Power",
+      "The Arena's Greatest"
+     ],
+     "incomplete": false
+    },
+    {
+     "player": "bsweitz",
+     "legend": "Diana, Scorn of the Moon",
+     "champion": "Diana, Lunari",
+     "top8": true,
+     "winner": false,
+     "overall_rank": 2,
+     "legend_players": 134,
+     "main": [
+      [
+       1,
+       "Acceptable Losses"
+      ],
+      [
+       1,
+       "Eclipse"
+      ],
+      [
+       2,
+       "Fizz, Trickster"
+      ],
+      [
+       2,
+       "Gust"
+      ],
+      [
+       2,
+       "Hard Bargain"
+      ],
+      [
+       2,
+       "Hwei, Brooding Painter"
+      ],
+      [
+       1,
+       "Kha'Zix, Mutating Horror"
+      ],
+      [
+       2,
+       "Moonfall"
+      ],
+      [
+       3,
+       "Ravenbloom Student"
+      ],
+      [
+       1,
+       "Rebuke"
+      ],
+      [
+       2,
+       "Ride the Wind"
+      ],
+      [
+       3,
+       "Sprite Fountain"
+      ],
+      [
+       3,
+       "Stacked Deck"
+      ],
+      [
+       2,
+       "Star-Crossed"
+      ],
+      [
+       3,
+       "Stupefy"
+      ],
+      [
+       3,
+       "Tideturner"
+      ],
+      [
+       3,
+       "Traveling Merchant"
+      ],
+      [
+       3,
+       "Vex, Apathetic"
+      ]
+     ],
+     "battlefields": [
+      "Abandoned Hall",
+      "Seat of Power",
+      "The Arena's Greatest"
+     ],
+     "incomplete": false
+    },
+    {
+     "player": "linsanity",
+     "legend": "Diana, Scorn of the Moon",
+     "champion": "Diana, Lunari",
+     "top8": true,
+     "winner": false,
+     "overall_rank": 4,
+     "legend_players": 134,
+     "main": [
+      [
+       2,
+       "Acceptable Losses"
+      ],
+      [
+       1,
+       "Eager Apprentice"
+      ],
+      [
+       1,
+       "Eclipse"
+      ],
+      [
+       2,
+       "Fizz, Trickster"
+      ],
+      [
+       1,
+       "Flash"
+      ],
+      [
+       2,
+       "Gust"
+      ],
+      [
+       2,
+       "Hard Bargain"
+      ],
+      [
+       3,
+       "Hwei, Brooding Painter"
+      ],
+      [
+       1,
+       "Kha'Zix, Mutating Horror"
+      ],
+      [
+       3,
+       "Moonfall"
+      ],
+      [
+       3,
+       "Ravenbloom Student"
+      ],
+      [
+       2,
+       "Ride the Wind"
+      ],
+      [
+       3,
+       "Stacked Deck"
+      ],
+      [
+       2,
+       "Star-Crossed"
+      ],
+      [
+       3,
+       "Stupefy"
+      ],
+      [
+       3,
+       "Tideturner"
+      ],
+      [
+       2,
+       "Traveling Merchant"
+      ],
+      [
+       3,
+       "Vex, Apathetic"
+      ]
+     ],
+     "battlefields": [
+      "Abandoned Hall",
+      "Rockfall Path",
+      "Targon's Peak"
+     ],
+     "incomplete": false
+    },
+    {
+     "player": "ASC Evansrhim",
+     "legend": "Diana, Scorn of the Moon",
+     "champion": "Diana, Lunari",
+     "top8": true,
+     "winner": false,
+     "overall_rank": 5,
+     "legend_players": 134,
+     "main": [
+      [
+       1,
+       "Acceptable Losses"
+      ],
+      [
+       1,
+       "Eclipse"
+      ],
+      [
+       2,
+       "Fizz, Trickster"
+      ],
+      [
+       2,
+       "Flash"
+      ],
+      [
+       2,
+       "Gust"
+      ],
+      [
+       2,
+       "Hard Bargain"
+      ],
+      [
+       3,
+       "Hwei, Brooding Painter"
+      ],
+      [
+       3,
+       "Moonfall"
+      ],
+      [
+       3,
+       "Ravenbloom Student"
+      ],
+      [
+       2,
+       "Ride the Wind"
+      ],
+      [
+       1,
+       "Smoke Screen"
+      ],
+      [
+       1,
+       "Sprite Fountain"
+      ],
+      [
+       3,
+       "Stacked Deck"
+      ],
+      [
+       2,
+       "Star-Crossed"
+      ],
+      [
+       3,
+       "Stupefy"
+      ],
+      [
+       3,
+       "Tideturner"
+      ],
+      [
+       2,
+       "Traveling Merchant"
+      ],
+      [
+       3,
+       "Vex, Apathetic"
+      ]
+     ],
+     "battlefields": [
+      "Abandoned Hall",
+      "Seat of Power",
+      "Targon's Peak"
+     ],
+     "incomplete": false
+    },
+    {
+     "player": "CTCG Relivia",
+     "legend": "Lux, Lady of Luminosity",
+     "champion": "Lux, Crownguard",
+     "top8": true,
+     "winner": false,
+     "overall_rank": 6,
+     "legend_players": 23,
+     "main": [
+      [
+       3,
+       "Downstage Dramatics"
+      ],
+      [
+       3,
+       "Ekko, Recurrent"
+      ],
+      [
+       3,
+       "Forge of the Future"
+      ],
+      [
+       3,
+       "Progress Day"
+      ],
+      [
+       1,
+       "Promising Future"
+      ],
+      [
+       2,
+       "Rally the Troops"
+      ],
+      [
+       1,
+       "Retreat"
+      ],
+      [
+       3,
+       "Sacrifice"
+      ],
+      [
+       3,
+       "Seal of Insight"
+      ],
+      [
+       3,
+       "Shadow's Call"
+      ],
+      [
+       3,
+       "Soaring Scout"
+      ],
+      [
+       1,
+       "Sprite Burst"
+      ],
+      [
+       3,
+       "Stupefy"
+      ],
+      [
+       3,
+       "Sumpworks Map"
+      ],
+      [
+       1,
+       "The Ruination"
+      ],
+      [
+       3,
+       "Time Warp"
+      ]
+     ],
+     "battlefields": [
+      "Aspirant's Climb",
+      "Forgotten Monument",
+      "The Papertree"
+     ],
+     "incomplete": false
+    },
+    {
+     "player": "Prismaticismism",
+     "legend": "Annie, Dark Child",
+     "champion": "Annie, Stubborn",
+     "top8": true,
+     "winner": false,
+     "overall_rank": 7,
+     "legend_players": 38,
+     "main": [
+      [
+       1,
+       "Abandon"
+      ],
+      [
+       2,
+       "Cleave"
+      ],
+      [
+       3,
+       "Ferrous Forerunner"
+      ],
+      [
+       3,
+       "Flash"
+      ],
+      [
+       2,
+       "Grim Apothecary"
+      ],
+      [
+       1,
+       "Hard Bargain"
+      ],
+      [
+       3,
+       "Inferna"
+      ],
+      [
+       3,
+       "Kai'Sa, Survivor"
+      ],
+      [
+       3,
+       "Long Sword"
+      ],
+      [
+       3,
+       "Noxus Hopeful"
+      ],
+      [
+       2,
+       "Overzealous Fan"
+      ],
+      [
+       3,
+       "Rengar, Pouncing"
+      ],
+      [
+       3,
+       "Stacked Deck"
+      ],
+      [
+       2,
+       "Star-Crossed"
+      ],
+      [
+       3,
+       "Traveling Merchant"
+      ],
+      [
+       2,
+       "Vex, Apathetic"
+      ]
+     ],
+     "battlefields": [
+      "Seat of Power",
+      "The Arena's Greatest",
+      "Zaun Warrens"
+     ],
+     "incomplete": false
+    },
+    {
+     "player": "Mirru",
+     "legend": "Pyke, Bloodharbor Ripper",
+     "champion": "Pyke, Dockside Butcher",
+     "top8": true,
+     "winner": false,
+     "overall_rank": 8,
+     "legend_players": 46,
+     "main": [
+      [
+       3,
+       "Bewitching Spirit"
+      ],
+      [
+       2,
+       "Blighted Battleaxe"
+      ],
+      [
+       2,
+       "Cleave"
+      ],
+      [
+       1,
+       "Ezreal, Prodigy"
+      ],
+      [
+       3,
+       "Falling Star"
+      ],
+      [
+       2,
+       "Ferrous Forerunner"
+      ],
+      [
+       2,
+       "Fizz, Trickster"
+      ],
+      [
+       2,
+       "Kai'Sa, Survivor"
+      ],
+      [
+       2,
+       "Mindsplitter"
+      ],
+      [
+       2,
+       "Rengar, Pouncing"
+      ],
+      [
+       2,
+       "Stacked Deck"
+      ],
+      [
+       2,
+       "Star-Crossed"
+      ],
+      [
+       2,
+       "Switcheroo"
+      ],
+      [
+       3,
+       "Tideturner"
+      ],
+      [
+       3,
+       "Traveling Merchant"
+      ],
+      [
+       3,
+       "Treasure Hunter"
+      ],
+      [
+       3,
+       "Void Seeker"
+      ]
+     ],
+     "battlefields": [
+      "Aspirant's Climb",
+      "Forbidding Waste",
+      "Ripper's Bay"
+     ],
+     "incomplete": false
+    },
+    {
+     "player": "Bradykin",
+     "legend": "Ezreal, Prodigal Explorer",
+     "champion": "Ezreal, Prodigy",
+     "top8": true,
+     "winner": false,
+     "overall_rank": null,
+     "legend_players": 42,
+     "main": [
+      [
+       3,
+       "Bellows Breath"
+      ],
+      [
+       3,
+       "Bewitching Spirit"
+      ],
+      [
+       3,
+       "Deadly Flourish"
+      ],
+      [
+       1,
+       "Eclipse"
+      ],
+      [
+       3,
+       "Fizz, Trickster"
+      ],
+      [
+       2,
+       "Gust"
+      ],
+      [
+       3,
+       "Pack of Wonders"
+      ],
+      [
+       1,
+       "Sprite Fountain"
+      ],
+      [
+       3,
+       "Stacked Deck"
+      ],
+      [
+       3,
+       "Star-Crossed"
+      ],
+      [
+       3,
+       "Stupefy"
+      ],
+      [
+       2,
+       "The List"
+      ],
+      [
+       2,
+       "Thousand-Tailed Watcher"
+      ],
+      [
+       2,
+       "Treasure Trove"
+      ],
+      [
+       1,
+       "Turn to Dust"
+      ],
+      [
+       2,
+       "Vex, Apathetic"
+      ],
+      [
+       2,
+       "Wages of Pain"
+      ]
+     ],
+     "battlefields": [
+      "Aspirant's Climb",
+      "Frozen Fortress",
+      "Sigil of the Storm"
+     ],
+     "incomplete": false
+    },
+    {
+     "player": "guubums",
+     "legend": "Irelia, Blade Dancer",
+     "champion": "Irelia, Fervent",
+     "top8": false,
+     "winner": false,
+     "overall_rank": 9,
+     "legend_players": 94,
+     "main": [
+      [
+       1,
+       "Abandon"
+      ],
+      [
+       3,
+       "Boots of Swiftness"
+      ],
+      [
+       3,
+       "Charm"
+      ],
+      [
+       3,
+       "Defiant Dance"
+      ],
+      [
+       3,
+       "Defy"
+      ],
+      [
+       3,
+       "Discipline"
+      ],
+      [
+       2,
+       "En Garde"
+      ],
+      [
+       2,
+       "Guardian Angel"
+      ],
+      [
+       1,
+       "Gust"
+      ],
+      [
+       2,
+       "Kha'Zix, Mutating Horror"
+      ],
+      [
+       1,
+       "Not So Fast"
+      ],
+      [
+       2,
+       "Pyke, Returned"
+      ],
+      [
+       2,
+       "Ride the Wind"
+      ],
+      [
+       3,
+       "Scuttle Crab"
+      ],
+      [
+       1,
+       "Star-Crossed"
+      ],
+      [
+       2,
+       "Stellacorn Herder"
+      ],
+      [
+       3,
+       "Tideturner"
+      ],
+      [
+       2,
+       "Vex, Apathetic"
+      ]
+     ],
+     "battlefields": [
+      "Abandoned Hall",
+      "Sunken Temple",
+      "Targon's Peak"
+     ],
+     "incomplete": false
+    },
+    {
+     "player": "HXN Strog",
+     "legend": "Azir, Emperor of the Sands",
+     "champion": "Azir, Sovereign",
+     "top8": false,
+     "winner": false,
+     "overall_rank": 11,
+     "legend_players": 70,
+     "main": [
+      [
+       3,
+       "Arise!"
+      ],
+      [
+       3,
+       "B.F. Sword"
+      ],
+      [
+       2,
+       "Back Off"
+      ],
+      [
+       3,
+       "Brutalizer"
+      ],
+      [
+       3,
+       "Deathgrip"
+      ],
+      [
+       3,
+       "Defy"
+      ],
+      [
+       3,
+       "Discipline"
+      ],
+      [
+       3,
+       "Doran's Shield"
+      ],
+      [
+       3,
+       "En Garde"
+      ],
+      [
+       3,
+       "Eye of the Herald"
+      ],
+      [
+       2,
+       "Guards!"
+      ],
+      [
+       3,
+       "Hidden Blade"
+      ],
+      [
+       1,
+       "Scuttle Crab"
+      ],
+      [
+       3,
+       "Soul Sword"
+      ],
+      [
+       1,
+       "Vi, Peacekeeper"
+      ]
+     ],
+     "battlefields": [
+      "Hall of Legends",
+      "Seat of Power",
+      "Trifarian War Camp"
+     ],
+     "incomplete": false
+    },
+    {
+     "player": "Zult",
+     "legend": "Rek'Sai, Void Burrower",
+     "champion": "Rek'Sai, Breacher",
+     "top8": false,
+     "winner": false,
+     "overall_rank": 12,
+     "legend_players": 34,
+     "main": [
+      [
+       3,
+       "Blood Rush"
+      ],
+      [
+       3,
+       "Carrion Dredger"
+      ],
+      [
+       3,
+       "Cleave"
+      ],
+      [
+       3,
+       "Cull the Weak"
+      ],
+      [
+       3,
+       "Daring Poro"
+      ],
+      [
+       3,
+       "Faithful Manufactor"
+      ],
+      [
+       3,
+       "Falling Star"
+      ],
+      [
+       3,
+       "Honest Broker"
+      ],
+      [
+       3,
+       "Inferna"
+      ],
+      [
+       3,
+       "Legion Rearguard"
+      ],
+      [
+       3,
+       "Noxus Hopeful"
+      ],
+      [
+       3,
+       "Undertitan"
+      ],
+      [
+       3,
+       "Void Rush"
+      ]
+     ],
+     "battlefields": [
+      "Hall of Legends",
+      "The Arena's Greatest",
+      "The Candlelit Sanctum"
+     ],
+     "incomplete": false
+    },
+    {
+     "player": "Doctor Snuffles",
+     "legend": "Miss Fortune, Bounty Hunter",
+     "champion": "Miss Fortune, Captain",
+     "top8": false,
+     "winner": false,
+     "overall_rank": 13,
+     "legend_players": 40,
+     "main": [
+      [
+       1,
+       "Baron Nashor"
+      ],
+      [
+       2,
+       "Bullet Time"
+      ],
+      [
+       3,
+       "Catalyst of Aeons"
+      ],
+      [
+       3,
+       "Dazzling Aurora"
+      ],
+      [
+       3,
+       "Elder Dragon"
+      ],
+      [
+       3,
+       "Flurry of Blades"
+      ],
+      [
+       3,
+       "Gust"
+      ],
+      [
+       2,
+       "Last Rites"
+      ],
+      [
+       3,
+       "Lunar Boon"
+      ],
+      [
+       1,
+       "Mindsplitter"
+      ],
+      [
+       3,
+       "Mobilize"
+      ],
+      [
+       3,
+       "Pack of Wonders"
+      ],
+      [
+       3,
+       "Scryer's Bloom"
+      ],
+      [
+       3,
+       "Stacked Deck"
+      ],
+      [
+       3,
+       "Treasure Trove"
+      ]
+     ],
+     "battlefields": [
+      "Aspirant's Climb",
+      "Forgotten Monument",
+      "Vilemaw's Lair"
+     ],
+     "incomplete": false
+    },
+    {
+     "player": "bloody",
+     "legend": "Sivir, Battle Mistress",
+     "champion": "Sivir, Mercenary",
+     "top8": false,
+     "winner": false,
+     "overall_rank": 16,
+     "legend_players": 50,
+     "main": [
+      [
+       3,
+       "Baron Nashor"
+      ],
+      [
+       1,
+       "Boots of Swiftness"
+      ],
+      [
+       3,
+       "Catalyst of Aeons"
+      ],
+      [
+       3,
+       "Challenge"
+      ],
+      [
+       3,
+       "Dazzling Aurora"
+      ],
+      [
+       1,
+       "Elder Dragon"
+      ],
+      [
+       1,
+       "Existential Dread"
+      ],
+      [
+       2,
+       "Gust"
+      ],
+      [
+       2,
+       "Last Rites"
+      ],
+      [
+       2,
+       "Lunar Boon"
+      ],
+      [
+       3,
+       "Mobilize"
+      ],
+      [
+       3,
+       "Punch First"
+      ],
+      [
+       3,
+       "Ride the Wind"
+      ],
+      [
+       2,
+       "Sabotage"
+      ],
+      [
+       3,
+       "Scryer's Bloom"
+      ],
+      [
+       3,
+       "Stacked Deck"
+      ],
+      [
+       1,
+       "Treasure Trove"
+      ]
+     ],
+     "battlefields": [
+      "Aspirant's Climb",
+      "Forgotten Monument",
+      "Sigil of the Storm"
+     ],
+     "incomplete": false
+    },
+    {
+     "player": "mom sky",
+     "legend": "Rengar, Pridestalker",
+     "champion": "Rengar, Trophy Hunter",
+     "top8": false,
+     "winner": false,
+     "overall_rank": 19,
+     "legend_players": 46,
+     "main": [
+      [
+       1,
+       "Brynhir Thundersong"
+      ],
+      [
+       2,
+       "Challenge"
+      ],
+      [
+       1,
+       "Darius, Trifarian"
+      ],
+      [
+       3,
+       "Determined Sentry"
+      ],
+      [
+       1,
+       "Ferrous Forerunner"
+      ],
+      [
+       2,
+       "Grim Apothecary"
+      ],
+      [
+       3,
+       "Inferna"
+      ],
+      [
+       3,
+       "Irresistible Faefolk"
+      ],
+      [
+       3,
+       "Kai'Sa, Survivor"
+      ],
+      [
+       2,
+       "Kinkou Initiate"
+      ],
+      [
+       3,
+       "Nidalee, Cat Form"
+      ],
+      [
+       3,
+       "Noxus Hopeful"
+      ],
+      [
+       3,
+       "Pit Rookie"
+      ],
+      [
+       3,
+       "Punch First"
+      ],
+      [
+       2,
+       "Pyke, Dockside Butcher"
+      ],
+      [
+       1,
+       "Sabotage"
+      ],
+      [
+       3,
+       "Thrill of the Hunt"
+      ]
+     ],
+     "battlefields": [
+      "Emperor's Dais",
+      "Seat of Power",
+      "The Arena's Greatest"
+     ],
+     "incomplete": false
+    },
+    {
+     "player": "asiptofu",
+     "legend": "Darius, Hand of Noxus",
+     "champion": "Darius, Trifarian",
+     "top8": false,
+     "winner": false,
+     "overall_rank": 26,
+     "legend_players": 20,
+     "main": [
+      [
+       2,
+       "Blighted Battleaxe"
+      ],
+      [
+       2,
+       "Call to Glory"
+      ],
+      [
+       2,
+       "Cleave"
+      ],
+      [
+       1,
+       "Falling Star"
+      ],
+      [
+       1,
+       "Ferrous Forerunner"
+      ],
+      [
+       3,
+       "Gem Jammer"
+      ],
+      [
+       3,
+       "Hidden Blade"
+      ],
+      [
+       2,
+       "Honest Broker"
+      ],
+      [
+       3,
+       "Inferna"
+      ],
+      [
+       3,
+       "Kai'Sa, Survivor"
+      ],
+      [
+       3,
+       "Noxus Hopeful"
+      ],
+      [
+       3,
+       "Rally the Troops"
+      ],
+      [
+       1,
+       "Rek'Sai, Breacher"
+      ],
+      [
+       1,
+       "Salvage"
+      ],
+      [
+       3,
+       "Trifarian Gloryseeker"
+      ],
+      [
+       3,
+       "Vanguard Captain"
+      ],
+      [
+       1,
+       "Vengeance"
+      ],
+      [
+       2,
+       "Vi, Peacekeeper"
+      ]
+     ],
+     "battlefields": [
+      "Seat of Power",
+      "The Arena's Greatest",
+      "Trifarian War Camp"
+     ],
+     "incomplete": false
+    },
+    {
+     "player": "Ksdden",
+     "legend": "Jhin, Virtuoso",
+     "champion": "Jhin, Meticulous Killer",
+     "top8": false,
+     "winner": false,
+     "overall_rank": 29,
+     "legend_players": 40,
+     "main": [
+      [
+       3,
+       "Brynhir Thundersong"
+      ],
+      [
+       3,
+       "Consult the Past"
+      ],
+      [
+       3,
+       "Curtain Call"
+      ],
+      [
+       3,
+       "Deadly Flourish"
+      ],
+      [
+       3,
+       "Downstage Dramatics"
+      ],
+      [
+       3,
+       "Ekko, Recurrent"
+      ],
+      [
+       2,
+       "Energy Conduit"
+      ],
+      [
+       1,
+       "Falling Comet"
+      ],
+      [
+       2,
+       "Gutter Palace"
+      ],
+      [
+       2,
+       "Hextech Anomaly"
+      ],
+      [
+       1,
+       "Keeper of Masks"
+      ],
+      [
+       3,
+       "Progress Day"
+      ],
+      [
+       3,
+       "Promising Future"
+      ],
+      [
+       3,
+       "Seal of Insight"
+      ],
+      [
+       1,
+       "Sprite Burst"
+      ],
+      [
+       3,
+       "Time Warp"
+      ]
+     ],
+     "battlefields": [
+      "Aspirant's Climb",
+      "Forgotten Monument",
+      "Sigil of the Storm"
+     ],
+     "incomplete": false
+    },
+    {
+     "player": "HTO Juicy",
+     "legend": "Viktor, Herald of the Arcane",
+     "champion": "Viktor, Leader",
+     "top8": false,
+     "winner": false,
+     "overall_rank": 30,
+     "legend_players": 65,
+     "main": [
+      [
+       3,
+       "Bellows Breath"
+      ],
+      [
+       3,
+       "Carrion Dredger"
+      ],
+      [
+       1,
+       "Chakram Dancer"
+      ],
+      [
+       3,
+       "Cull the Weak"
+      ],
+      [
+       1,
+       "Eclipse"
+      ],
+      [
+       3,
+       "Hidden Blade"
+      ],
+      [
+       3,
+       "Honest Broker"
+      ],
+      [
+       3,
+       "Imperial Decree"
+      ],
+      [
+       1,
+       "Salvage"
+      ],
+      [
+       2,
+       "Shadow's Call"
+      ],
+      [
+       1,
+       "Singularity"
+      ],
+      [
+       3,
+       "Sprite Fountain"
+      ],
+      [
+       3,
+       "Stupefy"
+      ],
+      [
+       3,
+       "Vi, Peacekeeper"
+      ],
+      [
+       3,
+       "Wages of Pain"
+      ],
+      [
+       3,
+       "Xin Zhao, Vigilant"
+      ]
+     ],
+     "battlefields": [
+      "Forbidding Waste",
+      "Rockfall Path",
+      "The Arena's Greatest"
+     ],
+     "incomplete": false
+    },
+    {
+     "player": "Alex",
+     "legend": "LeBlanc, Deceiver",
+     "champion": "LeBlanc, Fragmented",
+     "top8": false,
+     "winner": false,
+     "overall_rank": 39,
+     "legend_players": 78,
+     "main": [
+      [
+       3,
+       "Baited Hook"
+      ],
+      [
+       3,
+       "Black Rose Dignitary"
+      ],
+      [
+       3,
+       "Glasc Mixologist"
+      ],
+      [
+       3,
+       "Harnessed Dragon"
+      ],
+      [
+       2,
+       "Hidden Blade"
+      ],
+      [
+       3,
+       "Karthus, Eternal"
+      ],
+      [
+       3,
+       "Mirror Image"
+      ],
+      [
+       2,
+       "Rift Herald"
+      ],
+      [
+       3,
+       "Ruined Rex"
+      ],
+      [
+       3,
+       "Sacrifice"
+      ],
+      [
+       3,
+       "Soaring Scout"
+      ],
+      [
+       2,
+       "Thousand-Tailed Watcher"
+      ],
+      [
+       3,
+       "Vi, Peacekeeper"
+      ],
+      [
+       3,
+       "Watchful Sentry"
+      ]
+     ],
+     "battlefields": [
+      "Aspirant's Climb",
+      "Star Spring",
+      "Windswept Hillock"
+     ],
+     "incomplete": false
+    },
+    {
+     "player": "AV Dantelush",
+     "legend": "Kha'Zix, Voidreaver",
+     "champion": "Kha'Zix, Mutating Horror",
+     "top8": false,
+     "winner": false,
+     "overall_rank": 60,
+     "legend_players": 34,
+     "main": [
+      [
+       2,
+       "Akshan, Mischievous"
+      ],
+      [
+       3,
+       "Evelynn, Entrancing"
+      ],
+      [
+       3,
+       "Irresistible Faefolk"
+      ],
+      [
+       3,
+       "Kinkou Initiate"
+      ],
+      [
+       2,
+       "Mister Root"
+      ],
+      [
+       2,
+       "Nidalee, Cat Form"
+      ],
+      [
+       3,
+       "Punch First"
+      ],
+      [
+       2,
+       "Pyke, Returned"
+      ],
+      [
+       1,
+       "Rebuke"
+      ],
+      [
+       3,
+       "Rengar, Trophy Hunter"
+      ],
+      [
+       2,
+       "Sabotage"
+      ],
+      [
+       2,
+       "Star-Crossed"
+      ],
+      [
+       3,
+       "Switcheroo"
+      ],
+      [
+       1,
+       "Treasure Hunter"
+      ],
+      [
+       1,
+       "Vex, Apathetic"
+      ],
+      [
+       3,
+       "Void Assault"
+      ],
+      [
+       3,
+       "Yordle Explorer"
+      ]
+     ],
+     "battlefields": [
+      "Forbidding Waste",
+      "Star Spring",
+      "Zaun Warrens"
+     ],
+     "incomplete": false
+    },
+    {
+     "player": "Flamekilla",
+     "legend": "Kai'Sa, Daughter of the Void",
+     "champion": "Kai'Sa, Survivor",
+     "top8": false,
+     "winner": false,
+     "overall_rank": 71,
+     "legend_players": 44,
+     "main": [
+      [
+       1,
+       "Bellows Breath"
+      ],
+      [
+       3,
+       "Falling Star"
+      ],
+      [
+       3,
+       "Ferrous Forerunner"
+      ],
+      [
+       3,
+       "Hextech Ray"
+      ],
+      [
+       3,
+       "Lecturing Yordle"
+      ],
+      [
+       2,
+       "Noxus Hopeful"
+      ],
+      [
+       1,
+       "Piercing Light"
+      ],
+      [
+       2,
+       "Plundering Poro"
+      ],
+      [
+       2,
+       "Ravenbloom Student"
+      ],
+      [
+       1,
+       "Retreat"
+      ],
+      [
+       1,
+       "Rocket Barrage"
+      ],
+      [
+       2,
+       "Singularity"
+      ],
+      [
+       1,
+       "Smite"
+      ],
+      [
+       1,
+       "Smoke Screen"
+      ],
+      [
+       3,
+       "Stupefy"
+      ],
+      [
+       3,
+       "Thousand-Tailed Watcher"
+      ],
+      [
+       2,
+       "Time Warp"
+      ],
+      [
+       1,
+       "Turn to Dust"
+      ],
+      [
+       1,
+       "Void Seeker"
+      ],
+      [
+       3,
+       "Watchful Sentry"
+      ]
+     ],
+     "battlefields": [
+      "Rockfall Path",
+      "The Arena's Greatest",
+      "Void Gate"
+     ],
+     "incomplete": false
+    },
+    {
+     "player": "TinyGuy",
+     "legend": "Vex, Gloomist",
+     "champion": "Vex, Apathetic",
+     "top8": false,
+     "winner": false,
+     "overall_rank": 75,
+     "legend_players": 39,
+     "main": [
+      [
+       2,
+       "Ahri, Alluring"
+      ],
+      [
+       1,
+       "Allay, Eager Admirer"
+      ],
+      [
+       3,
+       "Back Off"
+      ],
+      [
+       2,
+       "Boots of Swiftness"
+      ],
+      [
+       1,
+       "Charm"
+      ],
+      [
+       3,
+       "Defy"
+      ],
+      [
+       3,
+       "Discipline"
+      ],
+      [
+       3,
+       "Evelynn, Entrancing"
+      ],
+      [
+       2,
+       "Existential Dread"
+      ],
+      [
+       2,
+       "Gust"
+      ],
+      [
+       1,
+       "Hard Bargain"
+      ],
+      [
+       3,
+       "Mutated Mouser"
+      ],
+      [
+       3,
+       "Overzealous Fan"
+      ],
+      [
+       1,
+       "Ride the Wind"
+      ],
+      [
+       2,
+       "Shadow"
+      ],
+      [
+       3,
+       "Sona, Harmonious"
+      ],
+      [
+       2,
+       "Star-Crossed"
+      ],
+      [
+       1,
+       "Switcheroo"
+      ],
+      [
+       1,
+       "Vilemaw"
+      ]
+     ],
+     "battlefields": [
+      "Ravenbloom Conservatory",
+      "Startipped Peak",
+      "The Papertree"
+     ],
+     "incomplete": false
+    },
+    {
+     "player": "Batsmak",
+     "legend": "Teemo, Swift Scout",
+     "champion": "Teemo, Strategist",
+     "top8": false,
+     "winner": false,
+     "overall_rank": 84,
+     "legend_players": 21,
+     "main": [
+      [
+       1,
+       "Abandon"
+      ],
+      [
+       3,
+       "Consult the Past"
+      ],
+      [
+       1,
+       "Evelynn, Entrancing"
+      ],
+      [
+       1,
+       "Existential Dread"
+      ],
+      [
+       2,
+       "Guerilla Warfare"
+      ],
+      [
+       3,
+       "Nocturne, Horrifying"
+      ],
+      [
+       1,
+       "Singularity"
+      ],
+      [
+       2,
+       "Sneaky Deckhand"
+      ],
+      [
+       3,
+       "Sprite Call"
+      ],
+      [
+       3,
+       "Sprite Fountain"
+      ],
+      [
+       3,
+       "Stacked Deck"
+      ],
+      [
+       2,
+       "Star-Crossed"
+      ],
+      [
+       3,
+       "Switcheroo"
+      ],
+      [
+       2,
+       "Teemo, Scout"
+      ],
+      [
+       2,
+       "Teemo, Strategist"
+      ],
+      [
+       3,
+       "Tideturner"
+      ],
+      [
+       1,
+       "Vex, Apathetic"
+      ],
+      [
+       3,
+       "Windsinger"
+      ]
+     ],
+     "battlefields": [
+      "Grove of the God-Willow",
+      "Startipped Peak",
+      "The Arena's Greatest"
+     ],
+     "incomplete": false
+    },
+    {
+     "player": "TCG SogeKing",
+     "legend": "Draven, Glorious Executioner",
+     "champion": "Draven, Showboat",
+     "top8": false,
+     "winner": false,
+     "overall_rank": 94,
+     "legend_players": 40,
+     "main": [
+      [
+       1,
+       "Blighted Battleaxe"
+      ],
+      [
+       3,
+       "Cleave"
+      ],
+      [
+       2,
+       "Darius, Trifarian"
+      ],
+      [
+       2,
+       "Evelynn, Entrancing"
+      ],
+      [
+       2,
+       "Falling Star"
+      ],
+      [
+       1,
+       "Fizz, Trickster"
+      ],
+      [
+       2,
+       "Flash"
+      ],
+      [
+       1,
+       "Hard Bargain"
+      ],
+      [
+       3,
+       "Jhin, Murderous Artist"
+      ],
+      [
+       2,
+       "Kai'Sa, Survivor"
+      ],
+      [
+       3,
+       "Pouty Poro"
+      ],
+      [
+       1,
+       "Rebuke"
+      ],
+      [
+       2,
+       "Rek'Sai, Breacher"
+      ],
+      [
+       2,
+       "Ride the Wind"
+      ],
+      [
+       3,
+       "Spinning Axe"
+      ],
+      [
+       3,
+       "Stacked Deck"
+      ],
+      [
+       2,
+       "Star-Crossed"
+      ],
+      [
+       3,
+       "Tideturner"
+      ],
+      [
+       1,
+       "Vex, Apathetic"
+      ]
+     ],
+     "battlefields": [
+      "Targon's Peak",
+      "Vilemaw's Lair",
+      "Zaun Warrens"
+     ],
+     "incomplete": false
+    },
+    {
+     "player": "CTCG Collin K",
+     "legend": "Sett, The Boss",
+     "champion": "Sett, Kingpin",
+     "top8": false,
+     "winner": false,
+     "overall_rank": 106,
+     "legend_players": 20,
+     "main": [
+      [
+       3,
+       "Arena Bar"
+      ],
+      [
+       3,
+       "Call to Glory"
+      ],
+      [
+       2,
+       "Challenge"
+      ],
+      [
+       2,
+       "Cithria of Cloudfield"
+      ],
+      [
+       3,
+       "Fiora, Victorious"
+      ],
+      [
+       3,
+       "First Mate"
+      ],
+      [
+       1,
+       "Hidden Blade"
+      ],
+      [
+       3,
+       "Irresistible Faefolk"
+      ],
+      [
+       2,
+       "Kinkou Monk"
+      ],
+      [
+       3,
+       "Pit Rookie"
+      ],
+      [
+       3,
+       "Punch First"
+      ],
+      [
+       3,
+       "Rengar, Trophy Hunter"
+      ],
+      [
+       1,
+       "Repulse"
+      ],
+      [
+       3,
+       "Sabotage"
+      ],
+      [
+       3,
+       "Showstopper"
+      ],
+      [
+       1,
+       "Vi, Peacekeeper"
+      ]
+     ],
+     "battlefields": [
+      "Grove of the God-Willow",
+      "Monastery of Hirana",
+      "Valley of Idols"
+     ],
+     "incomplete": false
+    },
+    {
+     "player": "TSS NoVeggies",
+     "legend": "Poppy, Keeper of the Hammer",
+     "champion": "Poppy, Paragon",
+     "top8": false,
+     "winner": false,
+     "overall_rank": 109,
+     "legend_players": 16,
+     "main": [
+      [
+       3,
+       "Blood Money"
+      ],
+      [
+       3,
+       "Catalyst of Aeons"
+      ],
+      [
+       3,
+       "Confront"
+      ],
+      [
+       2,
+       "Cull the Weak"
+      ],
+      [
+       3,
+       "Dazzling Aurora"
+      ],
+      [
+       3,
+       "Elder Dragon"
+      ],
+      [
+       3,
+       "Flurry of Blades"
+      ],
+      [
+       2,
+       "Forge of the Future"
+      ],
+      [
+       1,
+       "Grand Strategem"
+      ],
+      [
+       2,
+       "Harnessed Dragon"
+      ],
+      [
+       3,
+       "Mobilize"
+      ],
+      [
+       1,
+       "Rift Herald"
+      ],
+      [
+       3,
+       "Sabotage"
+      ],
+      [
+       3,
+       "Sacrifice"
+      ],
+      [
+       2,
+       "The Ruination"
+      ],
+      [
+       2,
+       "Vanguard Armory"
+      ]
+     ],
+     "battlefields": [
+      "Aspirant's Climb",
+      "Forgotten Monument",
+      "Sigil of the Storm"
+     ],
+     "incomplete": false
+    },
+    {
+     "player": "NerfNick",
+     "legend": "Lillia, Bashful Bloom",
+     "champion": "Lillia, Fae Fawn",
+     "top8": false,
+     "winner": false,
+     "overall_rank": 114,
+     "legend_players": 36,
+     "main": [
+      [
+       2,
+       "Charm"
+      ],
+      [
+       3,
+       "Defy"
+      ],
+      [
+       3,
+       "Discipline"
+      ],
+      [
+       2,
+       "En Garde"
+      ],
+      [
+       2,
+       "Heart of Dark Ice"
+      ],
+      [
+       1,
+       "Janna, Savior"
+      ],
+      [
+       1,
+       "Lillia, Fae Fawn"
+      ],
+      [
+       3,
+       "Mask of Foresight"
+      ],
+      [
+       3,
+       "Ravenbloom Student"
+      ],
+      [
+       1,
+       "Retreat"
+      ],
+      [
+       2,
+       "Riptide Rex"
+      ],
+      [
+       2,
+       "Smoke and Mirrors"
+      ],
+      [
+       1,
+       "Smoke Screen"
+      ],
+      [
+       3,
+       "Sprite Burst"
+      ],
+      [
+       3,
+       "Sprite Fountain"
+      ],
+      [
+       2,
+       "Stalwart Poro"
+      ],
+      [
+       3,
+       "Stupefy"
+      ],
+      [
+       2,
+       "Thousand-Tailed Watcher"
+      ]
+     ],
+     "battlefields": [
+      "Dusk Rose Lab",
+      "Seat of Power",
+      "The Arena's Greatest"
+     ],
+     "incomplete": false
+    },
+    {
+     "player": "Kaillou",
+     "legend": "Lucian, Purifier",
+     "champion": "Lucian, Merciless",
+     "top8": false,
+     "winner": false,
+     "overall_rank": 154,
+     "legend_players": 29,
+     "main": [
+      [
+       3,
+       "Blighted Battleaxe"
+      ],
+      [
+       2,
+       "Challenge"
+      ],
+      [
+       3,
+       "Doran's Blade"
+      ],
+      [
+       2,
+       "First Mate"
+      ],
+      [
+       3,
+       "Gem Jammer"
+      ],
+      [
+       3,
+       "Irresistible Faefolk"
+      ],
+      [
+       3,
+       "Kai'Sa, Survivor"
+      ],
+      [
+       2,
+       "Kinkou Initiate"
+      ],
+      [
+       1,
+       "Legion Rearguard"
+      ],
+      [
+       3,
+       "Long Sword"
+      ],
+      [
+       2,
+       "Noxus Hopeful"
+      ],
+      [
+       1,
+       "Poppy, Paragon"
+      ],
+      [
+       3,
+       "Punch First"
+      ],
+      [
+       3,
+       "Relentless Pursuit"
+      ],
+      [
+       2,
+       "Ruin Runner"
+      ],
+      [
+       2,
+       "Sabotage"
+      ],
+      [
+       1,
+       "Trinity Force"
+      ]
+     ],
+     "battlefields": [
+      "Forge of the Fluft",
+      "Sunken Temple",
+      "Zaun Warrens"
+     ],
+     "incomplete": false
+    },
+    {
+     "player": "24Goldfish",
+     "legend": "Ornn, Fire Below the Mountain",
+     "champion": "Ornn, Blacksmith",
+     "top8": false,
+     "winner": false,
+     "overall_rank": 155,
+     "legend_players": 25,
+     "main": [
+      [
+       2,
+       "Brutalizer"
+      ],
+      [
+       3,
+       "Charm"
+      ],
+      [
+       3,
+       "Defy"
+      ],
+      [
+       3,
+       "Discipline"
+      ],
+      [
+       2,
+       "Dropboarder"
+      ],
+      [
+       2,
+       "Heart of Dark Ice"
+      ],
+      [
+       2,
+       "Janna, Savior"
+      ],
+      [
+       3,
+       "Lonely Poro"
+      ],
+      [
+       3,
+       "Pit Crew"
+      ],
+      [
+       3,
+       "Plundering Poro"
+      ],
+      [
+       2,
+       "Poro Snax"
+      ],
+      [
+       2,
+       "Seal of Focus"
+      ],
+      [
+       1,
+       "Shurelya's Requiem"
+      ],
+      [
+       3,
+       "Sprite Fountain"
+      ],
+      [
+       3,
+       "Sterak's Gage"
+      ],
+      [
+       2,
+       "Thousand-Tailed Watcher"
+      ]
+     ],
+     "battlefields": [
+      "Ornn's Forge",
+      "Rockfall Path",
+      "The Arena's Greatest"
+     ],
+     "incomplete": false
+    },
+    {
+     "player": "ZanBerserker",
+     "legend": "Volibear, Relentless Storm",
+     "champion": "Volibear, Furious",
+     "top8": false,
+     "winner": false,
+     "overall_rank": 173,
+     "legend_players": 27,
+     "main": [
+      [
+       3,
+       "Catalyst of Aeons"
+      ],
+      [
+       2,
+       "Challenge"
+      ],
+      [
+       3,
+       "Dazzling Aurora"
+      ],
+      [
+       1,
+       "Deadbloom Predator"
+      ],
+      [
+       3,
+       "Elder Dragon"
+      ],
+      [
+       2,
+       "Falling Star"
+      ],
+      [
+       3,
+       "Ferrous Forerunner"
+      ],
+      [
+       3,
+       "Gentle Gemdragon"
+      ],
+      [
+       1,
+       "Get Excited!"
+      ],
+      [
+       3,
+       "Kadregrin the Infernal"
+      ],
+      [
+       3,
+       "Mobilize"
+      ],
+      [
+       1,
+       "Punch First"
+      ],
+      [
+       3,
+       "Rengar, Trophy Hunter"
+      ],
+      [
+       3,
+       "Sabotage"
+      ],
+      [
+       3,
+       "Sky Splitter"
+      ],
+      [
+       2,
+       "Stormbringer"
+      ]
+     ],
+     "battlefields": [
+      "Aspirant's Climb",
+      "Sigil of the Storm",
+      "The Papertree"
+     ],
+     "incomplete": false
+    },
+    {
+     "player": "Sorentity",
+     "legend": "Ahri, Nine-Tailed Fox",
+     "champion": "Ahri, Inquisitive",
+     "top8": false,
+     "winner": false,
+     "overall_rank": 177,
+     "legend_players": 53,
+     "main": [
+      [
+       1,
+       "Back Off"
+      ],
+      [
+       3,
+       "Charm"
+      ],
+      [
+       1,
+       "Deadly Flourish"
+      ],
+      [
+       3,
+       "Defy"
+      ],
+      [
+       2,
+       "Desert's Call"
+      ],
+      [
+       3,
+       "Diana, Lunari"
+      ],
+      [
+       3,
+       "Discipline"
+      ],
+      [
+       1,
+       "Emperor's Divide"
+      ],
+      [
+       2,
+       "En Garde"
+      ],
+      [
+       1,
+       "Falling Comet"
+      ],
+      [
+       1,
+       "Flurry of Feathers"
+      ],
+      [
+       2,
+       "Hwei, Brooding Painter"
+      ],
+      [
+       1,
+       "Not So Fast"
+      ],
+      [
+       3,
+       "Plundering Poro"
+      ],
+      [
+       3,
+       "Ravenbloom Student"
+      ],
+      [
+       1,
+       "Rocket Barrage"
+      ],
+      [
+       1,
+       "Sprite Burst"
+      ],
+      [
+       3,
+       "Stupefy"
+      ],
+      [
+       1,
+       "Thousand-Tailed Watcher"
+      ],
+      [
+       1,
+       "Time Warp"
+      ],
+      [
+       2,
+       "Zhonya's Hourglass"
+      ]
+     ],
+     "battlefields": [
+      "Abandoned Hall",
+      "Amateur Recital",
+      "Zaun Warrens"
+     ],
+     "incomplete": false
+    },
+    {
+     "player": "Edward Marie",
+     "legend": "Jax, Grandmaster at Arms",
+     "champion": "Jax, Unmatched",
+     "top8": false,
+     "winner": false,
+     "overall_rank": 180,
+     "legend_players": 24,
+     "main": [
+      [
+       3,
+       "Brutalizer"
+      ],
+      [
+       3,
+       "Challenge"
+      ],
+      [
+       3,
+       "Counter Strike"
+      ],
+      [
+       3,
+       "Defy"
+      ],
+      [
+       3,
+       "Discipline"
+      ],
+      [
+       2,
+       "Doran's Blade"
+      ],
+      [
+       2,
+       "En Garde"
+      ],
+      [
+       3,
+       "First Mate"
+      ],
+      [
+       3,
+       "Guardian Angel"
+      ],
+      [
+       3,
+       "Lonely Poro"
+      ],
+      [
+       2,
+       "Lucian, Merciless"
+      ],
+      [
+       1,
+       "Punch First"
+      ],
+      [
+       2,
+       "Rengar, Trophy Hunter"
+      ],
+      [
+       1,
+       "Ruin Runner"
+      ],
+      [
+       2,
+       "Scuttle Crab"
+      ],
+      [
+       3,
+       "Stellacorn Herder"
+      ]
+     ],
+     "battlefields": [
+      "Ornn's Forge",
+      "Sunken Temple",
+      "Targon's Peak"
+     ],
+     "incomplete": false
+    },
+    {
+     "player": "Chairman",
+     "legend": "Master Yi, Wuju Master",
+     "champion": "Master Yi, Tempered",
+     "top8": false,
+     "winner": false,
+     "overall_rank": 189,
+     "legend_players": 24,
+     "main": [
+      [
+       2,
+       "Back Off"
+      ],
+      [
+       3,
+       "Concentrate"
+      ],
+      [
+       3,
+       "Defy"
+      ],
+      [
+       3,
+       "Discipline"
+      ],
+      [
+       2,
+       "Emperor's Divide"
+      ],
+      [
+       3,
+       "Gemhand Hunter"
+      ],
+      [
+       2,
+       "Herald of Spring"
+      ],
+      [
+       2,
+       "Hunter's Machete"
+      ],
+      [
+       3,
+       "Master Yi, Unstoppable"
+      ],
+      [
+       3,
+       "Punch First"
+      ],
+      [
+       2,
+       "Scuttle Crab"
+      ],
+      [
+       2,
+       "Skyward Strike"
+      ],
+      [
+       3,
+       "Voracious Gromp"
+      ],
+      [
+       3,
+       "Wuju Apprentice"
+      ],
+      [
+       3,
+       "Zhonya's Hourglass"
+      ]
+     ],
+     "battlefields": [
+      "Amateur Recital",
+      "Gardens of Becoming",
+      "Reckoner's Arena"
+     ],
+     "incomplete": false
+    },
+    {
+     "player": "Troy",
+     "legend": "Lee Sin, Blind Monk",
+     "champion": "Lee Sin, Centered",
+     "top8": false,
+     "winner": false,
+     "overall_rank": 194,
+     "legend_players": 24,
+     "main": [
+      [
+       2,
+       "Challenge"
+      ],
+      [
+       3,
+       "Charm"
+      ],
+      [
+       3,
+       "Defy"
+      ],
+      [
+       3,
+       "Discipline"
+      ],
+      [
+       3,
+       "En Garde"
+      ],
+      [
+       3,
+       "First Mate"
+      ],
+      [
+       2,
+       "Irelia, Fervent"
+      ],
+      [
+       3,
+       "Irresistible Faefolk"
+      ],
+      [
+       2,
+       "Lonely Poro"
+      ],
+      [
+       3,
+       "Nidalee, Cat Form"
+      ],
+      [
+       3,
+       "Punch First"
+      ],
+      [
+       3,
+       "Rengar, Trophy Hunter"
+      ],
+      [
+       1,
+       "Sabotage"
+      ],
+      [
+       3,
+       "Scuttle Crab"
+      ],
+      [
+       2,
+       "Zhonya's Hourglass"
+      ]
+     ],
+     "battlefields": [
+      "Emperor's Dais",
+      "Monastery of Hirana",
+      "Star Spring"
+     ],
+     "incomplete": false
+    },
+    {
+     "player": "Clouds King",
+     "legend": "Leona, Radiant Dawn",
+     "champion": "Leona, Zealot",
+     "top8": false,
+     "winner": false,
+     "overall_rank": 195,
+     "legend_players": 36,
+     "main": [
+      [
+       3,
+       "Back Off"
+      ],
+      [
+       3,
+       "Call to Glory"
+      ],
+      [
+       2,
+       "Charm"
+      ],
+      [
+       3,
+       "Defy"
+      ],
+      [
+       3,
+       "Discipline"
+      ],
+      [
+       3,
+       "Fiora, Victorious"
+      ],
+      [
+       1,
+       "Heart of Dark Ice"
+      ],
+      [
+       1,
+       "Hidden Blade"
+      ],
+      [
+       2,
+       "Irelia, Fervent"
+      ],
+      [
+       3,
+       "Lonely Poro"
+      ],
+      [
+       3,
+       "Nami, Headstrong"
+      ],
+      [
+       2,
+       "Scuttle Crab"
+      ],
+      [
+       3,
+       "Stalwart Poro"
+      ],
+      [
+       3,
+       "Vi, Peacekeeper"
+      ],
+      [
+       2,
+       "Zenith Blade"
+      ],
+      [
+       2,
+       "Zhonya's Hourglass"
+      ]
+     ],
+     "battlefields": [
+      "Monastery of Hirana",
+      "Sunken Temple",
+      "The Arena's Greatest"
+     ],
+     "incomplete": false
+    },
+    {
+     "player": "Designedly Pref",
+     "legend": "Fiora, Grand Duelist",
+     "champion": "Fiora, Worthy",
+     "top8": false,
+     "winner": false,
+     "overall_rank": 233,
+     "legend_players": 24,
+     "main": [
+      [
+       3,
+       "Akshan, Mischievous"
+      ],
+      [
+       3,
+       "Challenge"
+      ],
+      [
+       3,
+       "Dazzling Aurora"
+      ],
+      [
+       3,
+       "Divining Shells"
+      ],
+      [
+       2,
+       "Doran's Blade"
+      ],
+      [
+       3,
+       "Elder Dragon"
+      ],
+      [
+       3,
+       "Fiora, Victorious"
+      ],
+      [
+       2,
+       "Grim Resolve"
+      ],
+      [
+       1,
+       "Harnessed Dragon"
+      ],
+      [
+       1,
+       "Punch First"
+      ],
+      [
+       3,
+       "Rift Herald"
+      ],
+      [
+       3,
+       "Riposte"
+      ],
+      [
+       3,
+       "Sacrifice"
+      ],
+      [
+       3,
+       "Sett, Brawler"
+      ],
+      [
+       3,
+       "Shepherd's Heirloom"
+      ]
+     ],
+     "battlefields": [
+      "Amateur Recital",
+      "Aspirant's Climb",
+      "Sunken Temple"
+     ],
+     "incomplete": false
+    },
+    {
+     "player": "Mr Raze",
+     "legend": "Ivern, Green Father",
+     "champion": "Ivern, Nurturer",
+     "top8": false,
+     "winner": false,
+     "overall_rank": 240,
+     "legend_players": 16,
+     "main": [
+      [
+       2,
+       "Azir, Sovereign"
+      ],
+      [
+       1,
+       "Back Off"
+      ],
+      [
+       1,
+       "Blitzcrank, Impassive"
+      ],
+      [
+       2,
+       "Crimson Pigeons"
+      ],
+      [
+       1,
+       "Daisy!"
+      ],
+      [
+       2,
+       "Daring Poro"
+      ],
+      [
+       3,
+       "Defy"
+      ],
+      [
+       1,
+       "Disarming Rake"
+      ],
+      [
+       2,
+       "Discipline"
+      ],
+      [
+       2,
+       "Emperor's Divide"
+      ],
+      [
+       1,
+       "Flurry of Feathers"
+      ],
+      [
+       2,
+       "Friendship"
+      ],
+      [
+       3,
+       "Frisky Hunter"
+      ],
+      [
+       3,
+       "Hidden Blade"
+      ],
+      [
+       3,
+       "Mutated Mouser"
+      ],
+      [
+       3,
+       "Stalwart Poro"
+      ],
+      [
+       3,
+       "Trusty Ramhound"
+      ],
+      [
+       2,
+       "Ultrasoft Poro"
+      ],
+      [
+       2,
+       "Vi, Peacekeeper"
+      ]
+     ],
+     "battlefields": [
+      "Rockfall Path",
+      "Seat of Power",
+      "Vilemaw's Lair"
+     ],
+     "incomplete": false
+    },
+    {
+     "player": "absolute",
+     "legend": "Renata Glasc, Chem-Baroness",
+     "champion": "Renata Glasc, Mastermind",
+     "top8": false,
+     "winner": false,
+     "overall_rank": 245,
+     "legend_players": 22,
+     "main": [
+      [
+       3,
+       "Black Rose Dignitary"
+      ],
+      [
+       2,
+       "Consult the Past"
+      ],
+      [
+       3,
+       "Downstage Dramatics"
+      ],
+      [
+       3,
+       "Ekko, Recurrent"
+      ],
+      [
+       1,
+       "Fiora, Worthy"
+      ],
+      [
+       2,
+       "Forge of the Future"
+      ],
+      [
+       3,
+       "Progress Day"
+      ],
+      [
+       1,
+       "Rally the Troops"
+      ],
+      [
+       2,
+       "Retreat"
+      ],
+      [
+       3,
+       "Sacrifice"
+      ],
+      [
+       3,
+       "Shadow's Call"
+      ],
+      [
+       3,
+       "Soaring Scout"
+      ],
+      [
+       3,
+       "Stupefy"
+      ],
+      [
+       3,
+       "Sumpworks Map"
+      ],
+      [
+       2,
+       "Wages of Pain"
+      ],
+      [
+       2,
+       "Watchful Sentry"
+      ]
+     ],
+     "battlefields": [
+      "Aspirant's Climb",
+      "Forgotten Monument",
+      "The Papertree"
+     ],
+     "incomplete": false
+    },
+    {
+     "player": "Lusavor",
+     "legend": "Garen, Might of Demacia",
+     "champion": "Garen, Rugged",
+     "top8": false,
+     "winner": false,
+     "overall_rank": 300,
+     "legend_players": 20,
+     "main": [
+      [
+       3,
+       "Blood Money"
+      ],
+      [
+       3,
+       "Catalyst of Aeons"
+      ],
+      [
+       2,
+       "Confront"
+      ],
+      [
+       1,
+       "Corina Veraza"
+      ],
+      [
+       2,
+       "Cull the Weak"
+      ],
+      [
+       3,
+       "Dazzling Aurora"
+      ],
+      [
+       2,
+       "Disposal Order"
+      ],
+      [
+       3,
+       "Elder Dragon"
+      ],
+      [
+       3,
+       "Flurry of Blades"
+      ],
+      [
+       2,
+       "Forge of the Future"
+      ],
+      [
+       2,
+       "Harnessed Dragon"
+      ],
+      [
+       3,
+       "Mobilize"
+      ],
+      [
+       1,
+       "Rift Herald"
+      ],
+      [
+       2,
+       "Sabotage"
+      ],
+      [
+       2,
+       "Sacrifice"
+      ],
+      [
+       1,
+       "Salvage"
+      ],
+      [
+       2,
+       "The Ruination"
+      ],
+      [
+       2,
+       "Vanguard Armory"
+      ]
+     ],
+     "battlefields": [
+      "Aspirant's Climb",
+      "Forgotten Monument",
+      "Sigil of the Storm"
+     ],
+     "incomplete": false
+    },
+    {
+     "player": "Complex",
+     "legend": "Yasuo, Unforgiven",
+     "champion": "Yasuo, Remorseful",
+     "top8": false,
+     "winner": false,
+     "overall_rank": 301,
+     "legend_players": 28,
+     "main": [
+      [
+       1,
+       "Boots of Swiftness"
+      ],
+      [
+       2,
+       "Charm"
+      ],
+      [
+       3,
+       "Defy"
+      ],
+      [
+       3,
+       "Discipline"
+      ],
+      [
+       3,
+       "En Garde"
+      ],
+      [
+       1,
+       "Flash"
+      ],
+      [
+       2,
+       "Irelia, Fervent"
+      ],
+      [
+       2,
+       "Rebuke"
+      ],
+      [
+       2,
+       "Ride the Wind"
+      ],
+      [
+       3,
+       "Scuttle Crab"
+      ],
+      [
+       2,
+       "Star-Crossed"
+      ],
+      [
+       3,
+       "Stellacorn Herder"
+      ],
+      [
+       1,
+       "Switcheroo"
+      ],
+      [
+       3,
+       "Tideturner"
+      ],
+      [
+       2,
+       "Vex, Apathetic"
+      ],
+      [
+       3,
+       "Vex, Cheerless"
+      ],
+      [
+       3,
+       "Zhonya's Hourglass"
+      ]
+     ],
+     "battlefields": [
+      "Abandoned Hall",
+      "Rockfall Path",
+      "Targon's Peak"
+     ],
+     "incomplete": false
+    },
+    {
+     "player": "FreakNastyxphd",
+     "legend": "Jinx, Loose Cannon",
+     "champion": "Jinx, Demolitionist",
+     "top8": false,
+     "winner": false,
+     "overall_rank": 325,
+     "legend_players": 33,
+     "main": [
+      [
+       2,
+       "Blighted Battleaxe"
+      ],
+      [
+       3,
+       "Edge of Night"
+      ],
+      [
+       3,
+       "Evelynn, Entrancing"
+      ],
+      [
+       1,
+       "Falling Star"
+      ],
+      [
+       1,
+       "Katarina, Reckless"
+      ],
+      [
+       2,
+       "Last Rites"
+      ],
+      [
+       3,
+       "Long Sword"
+      ],
+      [
+       3,
+       "Noxus Hopeful"
+      ],
+      [
+       3,
+       "Pyke, Dockside Butcher"
+      ],
+      [
+       1,
+       "Pyke, Returned"
+      ],
+      [
+       1,
+       "Pyke, Returned"
+      ],
+      [
+       1,
+       "Rengar, Unseen"
+      ],
+      [
+       1,
+       "Rengar, Unseen"
+      ],
+      [
+       3,
+       "Seal of Rage"
+      ],
+      [
+       1,
+       "Switcheroo"
+      ],
+      [
+       1,
+       "Teemo, Scout"
+      ],
+      [
+       1,
+       "Teemo, Scout"
+      ],
+      [
+       3,
+       "Tideturner"
+      ],
+      [
+       3,
+       "Traveling Merchant"
+      ],
+      [
+       1,
+       "Vex, Apathetic"
+      ],
+      [
+       1,
+       "Vex, Apathetic"
+      ]
+     ],
+     "battlefields": [
+      "Amateur Recital",
+      "Forge of the Fluft",
+      "Star Spring"
+     ],
+     "incomplete": false
+    },
+    {
+     "player": "ghost of fyrat",
+     "legend": "Vi, Piltover Enforcer",
+     "champion": "Vi, Peacekeeper",
+     "top8": false,
+     "winner": false,
+     "overall_rank": null,
+     "legend_players": 19,
+     "main": [
+      [
+       3,
+       "Carrion Dredger"
+      ],
+      [
+       3,
+       "Cull the Weak"
+      ],
+      [
+       3,
+       "Deathgrip"
+      ],
+      [
+       2,
+       "Falling Star"
+      ],
+      [
+       2,
+       "Fiora, Victorious"
+      ],
+      [
+       1,
+       "Gem Jammer"
+      ],
+      [
+       1,
+       "Grim Apothecary"
+      ],
+      [
+       3,
+       "Hextech Gauntlets"
+      ],
+      [
+       1,
+       "Hidden Blade"
+      ],
+      [
+       1,
+       "Honest Broker"
+      ],
+      [
+       3,
+       "Inferna"
+      ],
+      [
+       2,
+       "Jhin, Murderous Artist"
+      ],
+      [
+       3,
+       "Kai'Sa, Survivor"
+      ],
+      [
+       2,
+       "Long Sword"
+      ],
+      [
+       2,
+       "Noxus Hopeful"
+      ],
+      [
+       2,
+       "Pyke, Dockside Butcher"
+      ],
+      [
+       3,
+       "Rek'Sai, Breacher"
+      ],
+      [
+       1,
+       "Rengar, Unseen"
+      ],
+      [
+       1,
+       "Salvage"
+      ]
+     ],
+     "battlefields": [
+      "Forge of the Fluft",
+      "Star Spring",
+      "The Arena's Greatest"
+     ],
+     "incomplete": false
+    },
+    {
+     "player": "Thelostankh",
+     "legend": "Rumble, Mechanized Menace",
+     "champion": "Rumble, Hotheaded",
+     "top8": false,
+     "winner": false,
+     "overall_rank": null,
+     "legend_players": 10,
+     "main": [
+      [
+       3,
+       "Bubble Bot"
+      ],
+      [
+       3,
+       "Dunebreaker"
+      ],
+      [
+       3,
+       "Ferrous Forerunner"
+      ],
+      [
+       3,
+       "Forecaster"
+      ],
+      [
+       3,
+       "Gem Jammer"
+      ],
+      [
+       3,
+       "Kai'Sa, Survivor"
+      ],
+      [
+       2,
+       "Plundering Poro"
+      ],
+      [
+       3,
+       "Portal Rescue"
+      ],
+      [
+       3,
+       "Production Surge"
+      ],
+      [
+       2,
+       "Rumble, Hotheaded"
+      ],
+      [
+       3,
+       "Rumble, Scrapper"
+      ],
+      [
+       2,
+       "Singularity"
+      ],
+      [
+       3,
+       "Skyfall of Areion"
+      ],
+      [
+       3,
+       "Stupefy"
+      ]
+     ],
+     "battlefields": [
+      "Sunken Temple",
+      "The Papertree",
+      "Vilemaw's Lair"
+     ],
+     "incomplete": false
+    }
+   ]
   }
  ]
 }
