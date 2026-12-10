@@ -3206,6 +3206,12 @@ function mount() {
 }
 window.RBUI = { ui_setup: function () { return setup; }, finishSetup: finishSetup, startGame: startGame, getState: function () { return S; }, advance: advance, toMenu: toMenu, ui: function () { return ui; }, setDelay: function (n) { ui.delay = n; } };
 mount();
+// Links from the Starter Handbook's Legend Finder: #deck=<id> opens Free Play with that deck
+// already chosen (the player still picks a battlefield, turn order and the Computer's deck).
+try {
+  var dm = (location.hash || '').match(/(?:^|[#&])deck=([a-z]+)/);
+  if (dm && DECKS[dm[1]]) { startGame(null); setup.deck = dm[1]; setup.step = 1; renderSetup(); }
+} catch (e) {}
 // Keep the menu clear of a fixed/overlay site header (Squarespace): measure it and pad the top.
 function fitHeader() {
   try {

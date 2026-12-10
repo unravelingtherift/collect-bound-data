@@ -7191,14 +7191,39 @@ function deckShare(){
 }
 function deckSharedSave(){ const s = DECK_STATE.shared; if(!s) return; const d = deckNew(s.name); if(!d) return; d.cards = Object.assign({}, s.cards); deckPersist(); deckSharedClose(true); }
 function deckSharedClose(keep){ DECK_STATE.shared = null; try{ history.replaceState(null, '', location.href.split('#')[0]); }catch(e){} if(!keep) DECK_STATE.current = null; renderDecks(); }
+// "Add deck" links from the Starter Handbook's Legend Finder: #adddeck=... saves the
+// recommended list straight into the visitor's decks (once) and opens it in the Decks tab.
 (function(){
-  if(!/deck=/.test(location.hash || '')) return;
+  if(!/adddeck=/.test(location.hash || '')) return;
   let tries = 0;
   const t = setInterval(() => {
     if(++tries > 80){ clearInterval(t); return; }
     if(typeof switchTab === 'function' && deckEnsureUI() && CARDS.length){
       clearInterval(t);
-      const m = (location.hash || '').match(/deck=([A-Za-z0-9_-]+)/); const d = m && deckDecode(m[1]);
+      const m = (location.hash || '').match(/adddeck=([A-Za-z0-9_-]+)/); const s = m && deckDecode(m[1]);
+      try{ history.replaceState(null, '', location.href.split('#')[0]); }catch(e){}
+      if(!s) return;
+      deckLoad();
+      const sig = x => Object.keys(x.cards).sort().map(k => k + ':' + x.cards[k]).join(',');
+      const have = DECK_STATE.decks.find(x => x.name === s.name && sig(x) === sig(s));
+      if(have){ DECK_STATE.current = have.id; switchTab('tabDecksBtn'); renderDecks(); if(typeof deckFlash === 'function') deckFlash('Already in your decks'); return; }
+      const d = deckNew(s.name);
+      if(!d){ switchTab('tabDecksBtn'); return; }   // deck spots full: deckNew already showed the upgrade message
+      d.cards = Object.assign({}, s.cards); d.updated = new Date().toISOString(); deckPersist();
+      switchTab('tabDecksBtn'); renderDecks();
+      if(typeof trackClick === 'function') trackClick('deck_added_from_handbook');
+      if(typeof deckFlash === 'function') deckFlash('Deck added to your decks');
+    }
+  }, 500);
+})();
+(function(){
+  if(!/(^|[#&])deck=/.test(location.hash || '')) return;
+  let tries = 0;
+  const t = setInterval(() => {
+    if(++tries > 80){ clearInterval(t); return; }
+    if(typeof switchTab === 'function' && deckEnsureUI() && CARDS.length){
+      clearInterval(t);
+      const m = (location.hash || '').match(/(?:^|[#&])deck=([A-Za-z0-9_-]+)/); const d = m && deckDecode(m[1]);
       if(d){ DECK_STATE.shared = d; switchTab('tabDecksBtn'); }
     }
   }, 500);

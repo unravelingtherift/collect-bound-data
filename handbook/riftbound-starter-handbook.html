@@ -958,6 +958,7 @@ footer .fbrand{font-family:var(--serif);color:var(--gold);font-size:1.1rem;margi
 .lf-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;}
 .lf-tab{font-family:var(--mono);font-size:.78rem;letter-spacing:.04em;padding:10px 16px;border-radius:999px;border:1px solid var(--panel-border);background:var(--panel);color:var(--text-dim);cursor:pointer;}
 .lf-tab.active{border-color:var(--gold);color:var(--gold-bright);background:rgba(227,193,126,.1);}
+.lf-deck-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;align-items:start;}
 .lf-q{margin-bottom:18px;}
 .lf-q > b{display:block;color:var(--gold-bright);font-family:var(--serif);font-size:1.02rem;margin-bottom:8px;}
 .lf-q > small{display:block;color:var(--text-dim);margin:-4px 0 8px;font-size:.82rem;}
@@ -3487,10 +3488,22 @@ document.getElementById('chinaProductsNote').textContent = RIFT.chinaProductsNot
   }
   function trackerDeckLink(l){
     if(!l.list) return '';
-    const o = { n: l.name + ' (Riot list, ' + (EV[l.list.e] ? EV[l.list.e].event : '') + ')', c: Object.keys(l.list.cards).map(k => k.replace(/\|/g, '-') + ':' + l.list.cards[k]).join(',') };
+    const full = l.name + ' (Riot list, ' + (EV[l.list.e] ? EV[l.list.e].event : '') + ')';
+    const o = { n: full.length <= 60 ? full : l.name + ' (Riot list)', c: Object.keys(l.list.cards).map(k => k.replace(/\|/g, '-') + ':' + l.list.cards[k]).join(',') };
     let enc = '';
     try{ enc = btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }catch(e){ return ''; }
-    return `<a class="btn btn-ghost" href="${TRACKER}#deck=${enc}" target="_blank" rel="noopener">Open Riot’s latest ${esc(l.champ)} list in Collection-Bound</a>`;
+    return `<a class="btn btn-gold" href="${TRACKER}#adddeck=${enc}" target="_blank" rel="noopener">+ Add deck</a>
+      <span class="lf-tip" style="display:block;margin-top:6px;">Saves Riot’s latest ${esc(l.champ)} list to your Decks tab in Collection-Bound, checked against your collection. <a class="src-link" href="${TRACKER}#deck=${enc}" target="_blank" rel="noopener">Just look at it first</a></span>`;
+  }
+  // Legends that have a ready-made deck in the Play Simulator (simulator/riftbound-play-simulator.html RB_DECKS)
+  const SIM = {"Jayce, Defender of Tomorrow":"jayce","Zed, Master of Shadows":"zed","Shen, Eye of Twilight":"shen","Viktor, Herald of the Arcane":"viktor","Lillia, Bashful Bloom":"lillia","Evelynn, Agony\u2019s Embrace":"evelynn","Evelynn, Agony's Embrace":"evelynn","Seraphine, Starry-Eyed Songstress":"seraphine"};
+  function simTry(l){
+    const own = SIM[l.name];
+    if(own) return `<div class="lf-sim-try"><a class="btn btn-ghost btn-sim" href="/riftbound-play-simulator#deck=${own}" target="_blank" rel="noopener">▶ Test ${esc(l.champ)} in the Play Simulator</a>
+      <span class="lf-tip" style="display:block;margin-top:6px;">Play a practice game against the computer with the simulator’s ${esc(l.champ)} deck to see if this Legend feels like a good fit before you buy cards. It’s the simulator’s own ${esc(l.champ)} deck, not Riot’s exact list.</span></div>`;
+    const near = (l.similar || []).map(k => BY[k]).filter(s => s && SIM[s.name])[0];
+    return `<div class="lf-sim-try"><a class="btn btn-ghost btn-sim" href="/riftbound-play-simulator${near ? '#deck=' + SIM[near.name] : ''}" target="_blank" rel="noopener">▶ Try the Play Simulator</a>
+      <span class="lf-tip" style="display:block;margin-top:6px;">${esc(l.champ)} isn’t in the simulator yet.${near ? ` ${esc(near.name)} plays a similar way, so try that deck to see if this style suits you before you buy cards.` : ' Try one of its ready-made decks to get a feel for the game before you buy cards.'}</span></div>`;
   }
   function legendCard(l, rank, banFirst){
     const t = TIER[l.tier] || TIER.none;
@@ -3528,7 +3541,7 @@ document.getElementById('chinaProductsNote').textContent = RIFT.chinaProductsNot
     return `<div class="lf-card"><div class="lf-head"><div><div class="lf-rank">${esc(rank)}</div><h4>${esc(l.name)}</h4>${l.img ? `<img class="lf-legend-img" src="${esc(l.img)}" alt="${esc(l.name)} Legend card" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<div class="lf-doms">${doms}</div></div></div>
       <div class="lf-tags">${tags.join('')}</div>
       <div class="lf-grid">${banFirst ? banHtml + comp : play + comp}${banFirst ? play : banHtml}${simHtml}</div>
-      <div class="lf-actions" style="margin-top:14px;">${trackerDeckLink(l)}</div></div>`;
+      <div class="lf-actions lf-deck-actions" style="margin-top:14px;"><div>${trackerDeckLink(l)}</div>${simTry(l)}</div></div>`;
   }
   results.addEventListener('click', ev => {
     const b = ev.target.closest('[data-lf-show]'); if(!b) return;
