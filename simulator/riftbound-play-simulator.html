@@ -2668,7 +2668,9 @@ function showSideboard(p, done) { SB = { p: p, pick: null, done: done }; closeMo
 function redrawSb() { closeModal(); root.insertAdjacentHTML('beforeend', sbHtml()); }
 function askFirst(p, done) { // Rule 407.4: the loser of the previous game chooses to play first or last
   closeModal();
-  root.insertAdjacentHTML('beforeend', '<div class="rb-modal rb-setup"><div class="rb-mbox"><div class="rb-step">Best of 3 · game ' + MATCH.game + '</div><h2>' + esc(MATCH.names[p]) + ', you lost the last game</h2><p class="rb-why">The loser of the previous game chooses whether to play first or last (Tournament Rules 407.4).</p><div class="rb-row">' + barBtn('Play first', 'mfirst', 'good', 'data-i="' + p + '"') + barBtn('Play last', 'mfirst', '', 'data-i="' + (1 - p) + '"') + '</div></div></div>');
+  var me = p === 1 ? 1 : 0, other = 1 - me, game = String(Math.max(1, Math.min(3, Math.floor(Number(MATCH.game)) || 1)));
+  var who = esc(cleanName(MATCH.names[me]) || ('Player ' + (me + 1)));
+  root.insertAdjacentHTML('beforeend', '<div class="rb-modal rb-setup"><div class="rb-mbox"><div class="rb-step">Best of 3 · game ' + game + '</div><h2>' + who + ', you lost the last game</h2><p class="rb-why">The loser of the previous game chooses whether to play first or last (Tournament Rules 407.4).</p><div class="rb-row">' + barBtn('Play first', 'mfirst', 'good', 'data-i="' + me + '"') + barBtn('Play last', 'mfirst', '', 'data-i="' + other + '"') + '</div></div></div>');
   SB = { firstDone: done };
 }
 function matchScore() { return MATCH && MATCH.bo3 ? ' · Game ' + MATCH.game + ' · ' + MATCH.names[0] + ' ' + MATCH.wins[0] + '–' + MATCH.wins[1] + ' ' + MATCH.names[1] : ''; }
@@ -2992,6 +2994,7 @@ function advance() {
     !S.players[who].isAI && ui.autoPass !== false && (MODE !== 'online' || who === ME) && RB.quickOptions(S, who) === 0;
   // one device: when the other player has to decide, show the "pass the device" screen first
   if (MODE === 'local' && !autoP && S.winner == null && who !== ME) { ME = who; clearSel(); cover = true; }
+  if (S.winner != null) cover = false;
   if (ui.tipTurn !== S.turn) { ui.tipTurn = S.turn; ui.acted = false; ui.tip = null; ui.idle = 0; if (S.active === ME) ui.flash = []; }
   render(); coachUpdate(); turnBanner();
   if (S.winner != null) { cover = false; showEnd(); return; }
