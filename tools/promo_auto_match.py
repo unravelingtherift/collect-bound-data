@@ -34,9 +34,8 @@ UA = {'User-Agent': 'Collection-Bound/1.0 (+https://unravelingtherift.com)'}
 ART_MAX = 0.03        # artwork distance for "same picture" (correct pairs are ~0.001)
 ART_MARGIN = 0.004    # a second product this close on art AND title = ambiguous
 MIN_PRECISION = 0.97
-# Regular set groups on TCGplayer. A promo usually has its own listing in a promo group with the same
-# art and number, so a promo may only match a regular set listing when one of its event words names
-# that set (e.g. a "Radiance Token" promo matching the Radiance group).
+# Regular set groups on TCGplayer: their listings are the plain set cards. A promo needs its own
+# promo listing; only tokens (e.g. "Bomb / Gold (Radiance Token ...)") may match a regular set listing.
 MAIN_SET_GROUPS = {'origins', 'origins: proving grounds', 'spiritforged', 'unleashed', 'vendetta', 'radiance'}
 STOP = set('''a an the of and promo promos promotional card cards foil foils alternate alt art overnumber
 signature signed edition version exclusive event events english en nexus night'''.split())
@@ -119,7 +118,9 @@ def best_match(promo, fp, products, P):
         if extra and not (extra & pw):
             continue
         group = str(p['group']).lower()
-        if group in MAIN_SET_GROUPS and not (extra & set(words(p['group']))):
+        # Regular set listings are the plain card: only tokens (sold in the set itself) may use them.
+        # "Radiance Nexus Night" or "Radiance Pre-Rift" promos are different cards from the plain set card.
+        if group in MAIN_SET_GROUPS and not ('token' in extra and extra & set(words(p['group']))):
             continue
         # A listing's own version words, e.g. "(Metal) (Best Of)", must be in the promo's name too.
         p_extra = set(words(' '.join(re.findall(r'\(([^)]*)\)', p['name']))))
