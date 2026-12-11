@@ -34,6 +34,10 @@ UA = {'User-Agent': 'Collection-Bound/1.0 (+https://unravelingtherift.com)'}
 ART_MAX = 0.03        # artwork distance for "same picture" (correct pairs are ~0.001)
 ART_MARGIN = 0.004    # a second product this close on art AND title = ambiguous
 MIN_PRECISION = 0.97
+# Regular set groups on TCGplayer. A promo usually has its own listing in a promo group with the same
+# art and number, so a promo may only match a regular set listing when one of its event words names
+# that set (e.g. a "Radiance Token" promo matching the Radiance group).
+MAIN_SET_GROUPS = {'origins', 'origins: proving grounds', 'spiritforged', 'unleashed', 'vendetta', 'radiance'}
 STOP = set('''a an the of and promo promos promotional card cards foil foils alternate alt art overnumber
 signature signed edition version exclusive event events english en nexus night'''.split())
 
@@ -114,7 +118,10 @@ def best_match(promo, fp, products, P):
         # from the plain set card: at least one of the promo's event words must be in the listing.
         if extra and not (extra & pw):
             continue
-        tie = len(extra & pw) + (2 if num and product_number(p) == num else 0)
+        group = str(p['group']).lower()
+        if group in MAIN_SET_GROUPS and not (extra & set(words(p['group']))):
+            continue
+        tie = len(extra & pw) + (2 if num and product_number(p) == num else 0) + (1 if 'promotional' in group else 0)
         cands.append((-tie, float(d[i]), p['pid'], p['name']))
     if not cands:
         return None, 'no product with the same art, title and event'
