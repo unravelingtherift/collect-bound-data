@@ -312,9 +312,18 @@
       ]
     },
     "https://playriftbound.com/en-us/news/organizedplay/north-american-regional-championship-info/": {
-      "checked": "2026-11-25",
-      "note": "RC North America, Las Vegas Dec 11-13 2026: prize cards/playmats not named yet; recheck after the event",
-      "handled": []
+      "checked": "2026-12-11",
+      "note": "RC North America, Las Vegas Dec 11-13 2026: rechecked 2026-12-11, prize cards/playmats still not named; recheck after the event",
+      "handled": [],
+      "research": [
+        "RC North America Day 2 promo card",
+        "RC North America Top 8 exclusive playmat and promo card",
+        "RC North America Champion exclusive playmat and promo",
+        "RC North America Foil Overnumber Plated Legends (Best-Of, top 58)"
+      ],
+      "skipped_basic": [
+        "Cash prizes"
+      ]
     },
     "https://uvsgames.swoogo.com/bologna/10598147": {
       "checked": "2026-11-26",
@@ -602,6 +611,44 @@
       "checked": "2026-12-09",
       "handled": 0,
       "note": "Same 2027 premier play post as fr/ko; no item list"
+    },
+    "https://uvsgames.com/rq-atlanta-schedule/": {
+      "checked": "2026-12-11",
+      "already_on_tracker": [
+        "RQ Champion Playmat (Blade of the Ruined King, already has RQ - Atlanta)",
+        "Best-Of Metal Legends"
+      ],
+      "research": [
+        "RQ Atlanta Champion Card (not named)"
+      ],
+      "skipped_basic": [
+        "Prize money, prize wall tickets, Nexus Night packs"
+      ]
+    },
+    "https://playriftbound.com/en-us/news/announcements/eyes-on-atlanta-what-to-know/": {
+      "checked": "2026-12-11",
+      "already_on_tracker": [
+        "Best-Of Metal Legends (holographic metal Legend cards)"
+      ],
+      "skipped_basic": [
+        "Prize money, RC invitations"
+      ]
+    },
+    "https://teamfighttactics.leagueoflegends.com/en-us/news/announcements/celebrate-tft-and-riftbound-at-convergence-fest": {
+      "checked": "2026-12-11",
+      "research": [
+        "Commemorative Convergence Fest Riftbound Card"
+      ]
+    },
+    "https://playriftbound.com/en-US/events/117670866933751199": {
+      "checked": "2026-12-11",
+      "handled": [],
+      "note": "RC North America event listing, no prizes listed"
+    },
+    "https://playriftbound.com/zh-cn/news/announcements": {
+      "checked": "2026-12-11",
+      "handled": [],
+      "note": "No event prize posts (newest 2026-11-13)"
     }
   },
   "not_read": {
@@ -614,6 +661,12 @@
     "https://playriftbound.com/en-us/news/announcements/all-eyes-on-hartford/": "fetch blocked 2026-12-09 (placement prizes; prize wall for that event already checked)",
     "https://playriftbound.com/en-us/news/announcements/all-eyes-on-utrecht/": "fetch blocked 2026-12-09 (placement prizes; prize wall for that event already checked)",
     "https://playriftbound.com/en-us/news/announcements/all-eyes-on-vancouver/": "fetch blocked 2026-12-09 (placement prizes; prize wall for that event already checked)",
-    "https://teamfighttactics.leagueoflegends.com/ko-kr/news/esports/convergence-fest-everything-you-need-to-know/": "fetch blocked 2026-12-09"
+    "https://teamfighttactics.leagueoflegends.com/ko-kr/news/esports/convergence-fest-everything-you-need-to-know/": "fetch blocked 2026-12-09",
+    "https://riftbound.zone/en/riftbound-regional-championship-las-vegas-complete-guide/": "Fan site, not official. Read 2026-12-11 only for leads; its RC Las Vegas prize wall playmat claim (K'Sante, Riven, Seraphine) sent to research",
+    "https://riftboundop.com/": "fetch not approved 2026-12-11",
+    "https://riftboundop.com/events/regional-championship-north-america/": "not fetchable 2026-12-11 (not in search results)"
+  },
+  "research_sheets": {
+    "2026-12-11": "https://docs.google.com/spreadsheets/d/1C0LTwRLpmR3dIF7tYYfRB2cYeoCKD6u5RRmp1Vd9sks/edit"
   }
 }
