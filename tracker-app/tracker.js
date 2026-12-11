@@ -4234,6 +4234,7 @@ let currentUser = null;
 // to browse the tracker at all — 'free' also covers anonymous visitors who
 // haven't signed up, which is why this needs to work correctly whether or
 // not currentUser is set.
+let currentUserFounding = false; // joined a paid tier during the 2026 holiday launch (set by the database, never by the page)
 let currentUserTier = 'free'; // 'free' | 'tier1' (Collector Club, $5) | 'tier2' (VIP Collector, $15)
 let cloudSaveTimer = null;
 var pendingJoin = false; // reopen the membership window once they've logged in
@@ -4496,6 +4497,8 @@ function updateAuthUI(){
     removeUserWatermark();
   }
 
+  showFoundingBadge();
+
   // Header button: "Join the Chase" for free/visitors, "My Membership" for members.
   const joinBtn = document.getElementById('joinChaseBtn');
   if(joinBtn) joinBtn.innerHTML = (currentUser && isPaidTier()) ? 'My Membership &rarr;' : 'Join the Chase! &rarr;';
@@ -4511,6 +4514,28 @@ function updateAuthUI(){
     if(!chooser.hidden) openMembershipChooser();
     else if(currentUser && typeof pendingJoin !== 'undefined' && pendingJoin){ pendingJoin = false; openMembershipChooser(); }
   }
+}
+
+// Founding Member badge: anyone who joined the Collector Club or VIP before the
+// holiday sale ended (Dec 26, 2026). The database sets founding_member itself when
+// the tier changes, so the page only reads it. If the column isn't there yet the
+// badge just stays hidden.
+async function loadFoundingFlag(){
+  if(!sb || !currentUser) return;
+  try{
+    const { data, error } = await sb.from('user_collections').select('founding_member').eq('user_id', currentUser.id).maybeSingle();
+    if(error || !data) return;
+    const next = data.founding_member === true;
+    if(next !== currentUserFounding){ currentUserFounding = next; showFoundingBadge(); }
+  }catch(e){}
+}
+
+function showFoundingBadge(){
+  const on = !!(MEMBERSHIP_ENABLED && currentUser && currentUserFounding);
+  ['authFoundingBadge','binderFoundingBadge'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.hidden = !on;
+  });
 }
 
 async function handleSignUp(){
@@ -4607,6 +4632,7 @@ async function loadFromCloud(){
     if(error){ console.error('cloud load failed', error); setSyncStatus('Sync failed'); return; }
     if(data){
       currentUserTier = data.tier || 'free';
+      loadFoundingFlag();
       if(data.data && Object.keys(data.data).length){
         await applyCollectionData(data.data);
         await migrateMergedPromos();
@@ -4670,6 +4696,7 @@ if(sb){
     } else {
       currentUser = null;
       currentUserTier = 'free';
+      currentUserFounding = false;
       if(event === 'SIGNED_OUT'){
         // Signed out: clear this browser's copy and reload so the page shows an empty tracker.
         wipeLocalCollection();
@@ -5090,6 +5117,7 @@ async function refreshTierFromCloud(){
     const next = data.tier || 'free';
     if(next !== currentUserTier){
       currentUserTier = next;
+      loadFoundingFlag();
       updateAuthUI();
       if(typeof renderAll === 'function') renderAll();
       if(typeof renderSetAll === 'function') renderSetAll();
