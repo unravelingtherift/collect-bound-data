@@ -1554,14 +1554,18 @@ function binderValueHtml(res, req, ownedCount){
     const c = CARDS.find(x=>x.id===id); if(c) return { id, name: cardDisplayName(c) + (pr === 'Foil' && c.printings.length > 1 ? ' (Foil)' : '') + ' · ' + c.language };
     const p = (typeof PRODUCTS !== 'undefined') ? PRODUCTS.find(x=>x.id===id) : null; return p ? { id, name: p.name } : { id, name: id };
   };
-  // Everything you own counts here: items with no market price (e.g. Project K, most Chinese promos)
-  // use what you paid, when you've entered it.
+  // Ranked by market price only. Promos and sealed products with no price source yet
+  // (e.g. Project K) are listed after, as "No sold data yet" (never valued by what someone paid).
   const pricedKeys = new Set(lines.map(l => l.k));
-  const paidOnly = paidEntries().filter(e => e.paid > 0 && !pricedKeys.has(e.bv)).map(e => ({ k: e.bv, v: e.paid, qty: 1, paid: true }));
-  const topList = [...lines, ...paidOnly].sort((a,b)=>b.v-a.v).slice(0, 10);
+  const topList = lines.slice().sort((a,b)=>b.v-a.v).slice(0, 10);
   const top = topList.map(l=>{ const n = nameOf(l.k);
-    return `<button type="button" onclick="openModal('${escapeHtml(n.id)}')"><span>${escapeHtml(n.name)}${l.qty>1?' &times;'+l.qty:''}${l.paid ? ' <small class="bv-paid-tag">what you paid</small>' : ''}</span><span>${escapeHtml(money(l.v))}</span></button>`; }).join('');
-  const topNote = `<div class="bv-meta" style="margin-top:6px;">Cards, promos, collectibles and sealed products. Items with no market price (like Project K and many Chinese promos) use what you paid for them, if you've entered it on the item.</div>`;
+    return `<button type="button" onclick="openModal('${escapeHtml(n.id)}')"><span>${escapeHtml(n.name)}${l.qty>1?' &times;'+l.qty:''}</span><span>${escapeHtml(money(l.v))}</span></button>`; }).join('');
+  const unpriced = [
+    ...getOwnedPromos().filter(i => !pricedKeys.has('promo:' + i.id)).map(i => ({ id: i.id, name: i.name + ' · ' + i.language })),
+    ...((typeof PRODUCTS !== 'undefined') ? PRODUCTS.filter(p => productOwned(p) && !pricedKeys.has(p.id)).map(p => ({ id: p.id, name: p.name + (p.language && p.language !== 'English' ? ' · ' + p.language : '') })) : [])
+  ];
+  const nodata = unpriced.slice(0, 8).map(u => `<button type="button" onclick="openModal('${escapeHtml(u.id)}')"><span>${escapeHtml(u.name)}</span><span class="bv-nodata">No sold data yet</span></button>`).join('');
+  const topNote = unpriced.length ? `<div class="bv-label" style="margin-top:12px;">No sold data yet</div><div class="bv-top bv-top-2col">${nodata}</div>${unpriced.length > 8 ? `<div class="bv-meta" style="margin-top:6px;">+ ${unpriced.length - 8} more promos and products without a price source yet.</div>` : ''}` : '';
   return `<div class="bv-box bv-wide">${left}<div class="bv-col">${tierHtml}</div>
     <div class="bv-full">${chart}${top ? `<div class="bv-label" style="margin-top:12px;">Most valuable</div><div class="bv-top bv-top-2col">${top}</div>${topNote}` : ''}</div></div>`;
 }
