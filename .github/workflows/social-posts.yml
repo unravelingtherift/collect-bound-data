@@ -56,7 +56,7 @@ jobs:
           git -c user.name="github-actions[bot]" -c user.email="41898283+github-actions[bot]@users.noreply.github.com" commit -qm "Social posting log $(date -u +%F)" || exit 0
           git push -q origin social-state
       - name: Email a reminder when the queue is running low
-        if: steps.post.outputs.remaining == '5' || steps.post.outputs.remaining == '2' || steps.post.outputs.remaining == '0'
+        if: always() && contains(fromJSON('["5","2","0"]'), steps.post.outputs.remaining)
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           REPORT_EMAIL: ${{ secrets.REPORT_EMAIL }}
