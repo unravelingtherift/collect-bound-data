@@ -1405,13 +1405,11 @@ function binderValueRequest(){
   });
   if(typeof PRODUCTS !== 'undefined') PRODUCTS.filter(productOwned).forEach(p=>{
     if(p.tp) products.push({ k: p.id, tp: p.tp, qty: Math.max(1, getProductQty(p.id)) });
-    else if(!p.language || p.language === 'English') ebay.push({ k: p.id, kind:'prod', id: p.id, qty: Math.max(1, getProductQty(p.id)) });
   });
   // Promos & collectibles that have a TCGplayer listing (tracker-data/promo-tcg.json).
   if(PROMO_TCG) getOwnedPromos().forEach(i=>{
     const tp = PROMO_TCG[i.id];
     if(tp && (club || i.language === 'English')) products.push({ k: 'promo:' + i.id, tp, qty: Math.max(1, getQty(i.id)) });
-    else if(!tp && isVipTier() && ebay.length < 80) ebay.push({ k: 'promo:' + i.id, kind:'promo', id: i.id, qty: Math.max(1, getQty(i.id)) });
   });
   return { cards, products, ebay };
 }
@@ -1529,7 +1527,7 @@ function binderValueHtml(res, req, ownedCount){
       <div><span>Products</span><span>${escapeHtml(money(prodVal))}</span></div>
       ${promoCount ? `<div><span>Promos &amp; Collectibles</span><span>${promoPriced ? escapeHtml(money(promoVal)) + ` <small>(${promoPriced} of ${promoCount} priced)</small>` : 'not priced yet'}</span></div>` : ''}
     </div>${perf}
-    <div class="bv-meta">${priced} of ${want} cards, products &amp; promos priced${day ? ' &middot; '+escapeHtml(day) : ''}. Near Mint. English uses TCGplayer market price; French &amp; Chinese use the lowest CardTrader listing.${lines.some(l=>l.source==='ebay') ? ' Items with no TCGplayer price use the lowest eBay asking price, which runs a bit above what they sell for.' : ''} Tiers use each item's single-copy price.${NOTE_HTML}</div>
+    <div class="bv-meta">${priced} of ${want} cards, products &amp; promos priced${day ? ' &middot; '+escapeHtml(day) : ''}. Near Mint. English uses TCGplayer market price; French &amp; Chinese use the lowest CardTrader listing. Tiers use each item's single-copy price.${NOTE_HTML}</div>
     ${!isVipTier() ? upgrade('tier2', 'See your value over time and your most valuable cards with VIP &rarr;') : ''}</div>`;
   if(!isVipTier()) return `<div class="bv-box bv-wide">${left}<div class="bv-col">${tierHtml}</div></div>`;
   // One chart per language, side by side. English = TCGplayer market price (cards, products, promos);
@@ -1673,8 +1671,8 @@ function affiliateLink(partner, url){
 // fields are added straight onto the eBay search link (eBay's own format), so
 // the link always opens the normal eBay results page. Each eBay site has its
 // own rotation id (US 711-..., France 709-...).
-const EBAY_CAMPAIGN_ID = '5339245405';
-const EBAY_ROTATION = { 'www.ebay.com':['711-53200-19255-0','0'], 'www.ebay.fr':['709-53476-19255-0','71'] };
+const EBAY_CAMPAIGN_ID = '';   // eBay removed Dec 2026: no eBay links, prices or affiliate tracking anywhere.
+const EBAY_ROTATION = {};
 // Apps (Google Play / App Store / installed app) are an eBay Partner Network
 // "Special Business Model" that needs ePN approval first, so eBay links inside
 // the app stay plain (no tracking) until ePN approves it. Set to true once approved.
@@ -1705,7 +1703,7 @@ function shopSearchName(name){
 function anyAffiliateActive(){
   return ebayTracking() || Object.values(AFFILIATE_LINKS).some(Boolean);
 }
-const AFFILIATE_DISCLOSURE = 'Some links are affiliate links, including eBay links through the eBay Partner Network. If you buy through them we may earn a small commission at no extra cost to you.';
+const AFFILIATE_DISCLOSURE = 'Some links are affiliate links. If you buy through them we may earn a small commission at no extra cost to you.';
 const EBAY_DISCLOSURE = 'Affiliate link: we may earn a small commission from eBay (eBay Partner Network) at no extra cost to you.';
 
 async function loadAffiliateSettings(){
@@ -1735,7 +1733,7 @@ function cardValueSectionHtml(){
     return `
       <div class="card-value-section">
         <div class="card-value-label">Card Value <span class="card-value-vip-tag">VIP</span></div>
-        <div class="card-value-body">No price list covers this promo yet — promos mostly trade on eBay, so check the eBay link above for current listings.</div>
+        <div class="card-value-body">No price list covers this promo yet. Check the shop links above for current listings.</div>
       </div>`;
   }
   return `
@@ -6120,30 +6118,26 @@ function priceLinksHtml(body, label){
     links = [
       ['TCGplayer', affiliateLink('tcgplayer', u)],
       ['Cardmarket', affiliateLink('cardmarket', `https://www.cardmarket.com/en/Riftbound/Products/Search?searchString=${q(name)}`)],
-      ['eBay', affiliateLink('ebay', `https://www.ebay.com/sch/i.html?_nkw=${q(sname + ' riftbound')}`)]
     ];
-    who = 'TCGplayer, Cardmarket, or eBay';
+    who = 'TCGplayer or Cardmarket';
   } else if(lang === 'Chinese'){
     links = [
-      ['eBay', affiliateLink('ebay', `https://www.ebay.com/sch/i.html?_nkw=${q(sname + ' chinese riftbound')}`)],
       ['Baidu (login)', `https://www.baidu.com/s?wd=${q(name + ' 符文战场 卡牌 价格')}`],
       ['Taobao (login)', affiliateLink('alimama', `https://s.taobao.com/search?q=${q(name + ' Riftbound 符文之地')}`)]
     ];
-    who = 'eBay, Baidu, or Taobao/Alimama';
+    who = 'Baidu or Taobao/Alimama';
     hint = true;
   } else if(lang === 'Korean'){
     links = [
-      ['eBay', affiliateLink('ebay', `https://www.ebay.com/sch/i.html?_nkw=${q(sname + ' riftbound korean')}`)],
       ['Bunjang', `https://m.bunjang.co.kr/search/products?q=${q(name + ' 리프트바운드')}`]
     ];
-    who = 'eBay or Bunjang';
+    who = 'Bunjang';
   } else if(lang === 'French'){
     links = [
       ['Cardmarket', affiliateLink('cardmarket', `https://www.cardmarket.com/fr/Riftbound/Products/Search?searchString=${q(name)}`)],
       ['Vinted', `https://www.vinted.fr/catalog?search_text=${q(name + ' riftbound')}`],
-      ['eBay France', affiliateLink('ebay', `https://www.ebay.fr/sch/i.html?_nkw=${q(sname + ' riftbound fr')}`)]
     ];
-    who = 'Cardmarket, Vinted, or eBay';
+    who = 'Cardmarket or Vinted';
   }
   if(!links.length) return '';
   return `<div class="market-links"><span class="market-links-label">${label || 'Find this card:'}</span>` +
@@ -6593,31 +6587,8 @@ function openProductModal(id){
   fillEbayPrice('prod', p);
 }
 
-/* ---------- eBay asking price (get-ebay-price) ----------
-   Every sealed product (everyone) and every promo (VIP) is looked up from its own name, so
-   new items get it automatically. Lowest current eBay asking price, English items only.
-   Nothing shows when eBay has fewer than 3 matching listings. */
-const ebayPriceCache = new Map();
-async function fillEbayPrice(kind, item){
-  const box = document.getElementById('cbEbay'); if(!box || !sb) return;
-  if(kind === 'promo' && !isVipTier()) return;
-  if(kind === 'prod' && item.language && item.language !== 'English') return;
-  const key = kind + ':' + item.id;
-  let res = ebayPriceCache.get(key);
-  if(!res){
-    try{
-      const r = await sb.functions.invoke('get-ebay-price', { body:{ kind, id:item.id } });
-      res = (!r.error && r.data) || { none:true };
-    }catch(e){ res = { none:true }; }
-    ebayPriceCache.set(key, res);
-  }
-  const el = document.getElementById('cbEbay');
-  if(!el || currentModalId !== item.id || !(res.low > 0)) return;
-  const url = ebayLink('https://www.ebay.com/sch/i.html?_nkw=' + encodeURIComponent(res.query || item.name) + '&_sop=15&LH_BIN=1');
-  el.innerHTML = `<div class="cbp-k">eBay asking price</div>
-    <div class="cbp-meta"><b>${escapeHtml(displayMoney(res.low))}</b> lowest of ${res.count} matching eBay listings${kind === 'prod' ? ' (new)' : ''}, before shipping. Asking prices, not sold prices.
-    <a href="${escapeHtml(url)}" target="_blank" rel="noopener sponsored">See them on eBay &#8599;</a>${ebayTracking() ? '<br><small>' + escapeHtml(EBAY_DISCLOSURE) + '</small>' : ''}</div>`;
-}
+/* eBay removed Dec 2026: no eBay prices, links or affiliate tracking. */
+async function fillEbayPrice(){ return; }
 
 /* ---------- Disclaimer ---------- */
 

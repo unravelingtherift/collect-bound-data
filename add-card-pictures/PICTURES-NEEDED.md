@@ -1,6 +1,6 @@
 # Pictures needed
 
-Items whose only picture is soft or missing. CardTrader, TCGplayer and eBay were checked and had nothing better yet.
+Items whose only picture is soft or missing. CardTrader and TCGplayer were checked and had nothing better yet.
 The daily Drive check adds to this list and removes items once a better picture is in.
 
 To fix one: drop the picture into this `add-card-pictures/` folder (name the file after the item), merge, then tick it off here.

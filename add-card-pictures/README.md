@@ -11,4 +11,3 @@ A few minutes later the pictures are on the tracker. White corners are trimmed a
 To replace a picture, upload a new one with the same name.
 To check it worked: **Actions** tab → **Add card pictures** → the newest run lists each picture.
 
-Every Monday, eBay is searched for missing or much better pictures. Each one arrives as its own pull request showing the picture next to the current one: **Merge** to use it, **Close** to reject it.
