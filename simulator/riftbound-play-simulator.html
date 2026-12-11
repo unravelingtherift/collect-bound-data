@@ -372,6 +372,44 @@
 
 #rbSim .rb-allplayers{margin:10px 0 14px;padding:12px 16px;border:1px solid var(--gold);border-radius:10px;background:rgba(232,200,120,.08);font-size:.95rem;line-height:1.5}
 #rbSim .rb-allplayers b{color:var(--gold2)}
+#rbSim .rb-tier.tdtier{border-color:var(--gold)}
+#rbSim .rb-mynote{margin:10px 0;font-size:.88rem;line-height:1.6}
+#rbSim .rb-mynote .rb-btn{margin:2px 2px}
+#rbSim .rb-test{padding:calc(var(--rb-hdr,28px)) 0 30px}
+#rbSim .rb-test h2{margin:6px 0 8px}
+#rbSim .rb-tdsrc,#rbSim .rb-tdtop{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:14px}
+#rbSim .rb-tdbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+#rbSim .rb-tdbox h3{margin:0 0 8px;font-size:1rem}
+#rbSim .rb-tdpaste{width:100%;box-sizing:border-box;background:#0c1030;color:inherit;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;font-size:.85rem}
+#rbSim .rb-tdchk{list-style:none;margin:0;padding:0}
+#rbSim .rb-tdchk li{padding:2px 0 2px 22px;position:relative}
+#rbSim .rb-tdchk li:before{position:absolute;left:0;font-weight:700}
+#rbSim .rb-tdchk li.ok:before{content:'¹3';color:#7fd68a}
+#rbSim .rb-tdchk li.no:before{content:'!';color:#ff9a8a;left:5px}
+#rbSim .rb-tdcurve{display:flex;align-items:flex-end;gap:6px;height:110px}
+#rbSim .rb-tdcurve div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;font-size:.75rem}
+#rbSim .rb-tdcurve i{display:block;width:100%;background:linear-gradient(180deg,var(--gold2),var(--gold));border-radius:4px 4px 0 0;min-height:1px}
+#rbSim .rb-tdtab{border-collapse:collapse;width:100%;max-width:560px;font-size:.9rem}
+#rbSim .rb-tdtab th,#rbSim .rb-tdtab td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:center}
+#rbSim .rb-tdtab td:first-child{text-align:left}
+#rbSim .rb-tdstat{display:flex;flex-wrap:wrap;gap:8px 16px;margin-bottom:8px;font-size:.9rem}
+#rbSim .rb-tdrunes{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+#rbSim .rb-tdrune{display:inline-flex;flex-direction:column;align-items:center;width:46px;font-size:.62rem;transition:transform .2s}
+#rbSim .rb-tdrune img{width:40px;height:40px;object-fit:contain}
+#rbSim .rb-tdrune.ex{opacity:.45;transform:rotate(90deg) scale(.85)}
+#rbSim .rb-tdhand{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+#rbSim .rb-tdc{position:relative;width:110px;aspect-ratio:744/1039;border-radius:8px;overflow:hidden;background:#232a5c;border:2px solid transparent;display:flex;align-items:flex-end;cursor:default}
+#rbSim .rb-tdc[data-act]{cursor:pointer}
+#rbSim .rb-tdc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#rbSim .rb-tdc .nm{position:relative;display:block;width:100%;background:rgba(10,12,30,.82);font-size:.68rem;line-height:1.2;padding:3px 4px}
+#rbSim .rb-tdc .cost{position:absolute;top:4px;left:4px;background:#0c1030;color:var(--gold2);border:1px solid var(--gold);border-radius:50%;min-width:22px;height:22px;display:grid;place-items:center;font-size:.75rem;font-weight:700}
+#rbSim .rb-tdc .cost i{font-style:normal;font-size:.6rem;margin-left:1px}
+#rbSim .rb-tdc .q{position:absolute;top:4px;right:4px;background:#0c1030;color:#fff;border-radius:8px;padding:0 5px;font-size:.72rem}
+#rbSim .rb-tdc.can{border-color:#4ccf72;box-shadow:0 0 10px rgba(76,207,114,.45)}
+#rbSim .rb-tdc.sel{border-color:var(--gold2);transform:translateY(-6px)}
+#rbSim .rb-tdhand.small .rb-tdc{width:78px}
+#rbSim .rb-tdlog{font-size:.8rem;opacity:.85;border-top:1px solid var(--line);padding-top:6px;margin-top:6px}
+@media(max-width:600px){#rbSim .rb-tdc{width:88px}#rbSim .rb-tdhand.small .rb-tdc{width:64px}}
 </style>
 <div id="rbSim"></div>
 <script>
@@ -3143,6 +3181,7 @@ function startGame(l, mode, code) {
   MODE = 'ai'; ME = 0; cover = false;
   lesson = l || null; coach = null; S = null;
   ui = { sel: null, selUnits: [], mull: [], detail: null, delay: 650, log: true, runePop: null };
+  loadMyDecks(true);
   setup = { step: 0, deck: 'jayce', bf: null, first: null, ai: 'rnd', diff: 'normal', mode: lesson ? 'ai' : (mode || 'ai'), fs: 'deck', code: code || null };
   $('.rb-home').hidden = true; $('.rb-game').hidden = false; enterFull();
   $('.rb-title').textContent = lesson ? lesson.title : (setup.mode === 'local' ? 'Play a friend · same device' : (setup.mode === 'ai' ? 'Free Play vs. Computer' : 'Play a friend · online'));
@@ -3227,7 +3266,7 @@ function beginGame(first, seed, bfPick) { // start the next game of the match (o
 
 // ---------- play a friend: setup screens ----------
 function deckTiles(act, sel) {
-  return '<div class="rb-bfpicks rb-decks">' + Object.keys(DECKS).map(function (k) { var d = DECKS[k], lg = DEFS[d.legend]; return '<div class="rb-bfpick' + (sel === k ? ' rec' : '') + '" data-act="' + act + '" data-deck="' + k + '"><div class="art" style="aspect-ratio:auto;height:100px">' + (lg && lg.img ? '<img src="' + esc(lg.img) + '" alt="" referrerpolicy="no-referrer" onerror="this.remove()">' : '') + '<span>' + esc(d.legend) + '</span></div><div class="nm">' + esc(d.label) + '</div><div class="tx">' + esc(d.source ? d.source : d.blurb) + '</div></div>'; }).join('') + '</div>';
+  return (act === 'fdeck0' || setup.mode === 'online-guest' ? myDecksNote() : '') + '<div class="rb-bfpicks rb-decks">' + Object.keys(DECKS).map(function (k) { var d = DECKS[k], lg = DEFS[d.legend]; return '<div class="rb-bfpick' + (sel === k ? ' rec' : '') + '" data-act="' + act + '" data-deck="' + k + '"><div class="art" style="aspect-ratio:auto;height:100px">' + (lg && lg.img ? '<img src="' + esc(lg.img) + '" alt="" referrerpolicy="no-referrer" onerror="this.remove()">' : '') + '<span>' + esc(d.legend) + '</span></div><div class="nm">' + esc(d.label) + '</div><div class="tx">' + esc(d.source ? d.source : d.blurb) + '</div></div>'; }).join('') + '</div>';
 }
 function boChips() { return '<div><span class="rb-lbl">Match</span><div class="rb-chips">' + barBtn('Single game', 'setbo', 'small' + (setup.bo3 ? ' ghost' : ''), 'data-v="1"') + barBtn('Best of 3 (with sideboards)', 'setbo', 'small' + (setup.bo3 ? '' : ' ghost'), 'data-v="3"') + '</div></div>'; }
 function nameVal(i, def) { var el = root.querySelector('.rb-pname[data-p="' + i + '"]'); var v = el ? cleanName(el.value) : ''; return v || def; }
@@ -3279,7 +3318,21 @@ function loadScript(src, cb) { if (window.supabase && window.supabase.createClie
 function newCode() { var a = 'abcdefghjkmnpqrstuvwxyz23456789', c = ''; for (var i = 0; i < 6; i++) c += a[rndInt(a.length)]; return c; }
 // A deck from the other browser is only accepted if it is one of the simulator's own decks, with
 // at most its sideboard swapped in one for one (same cards overall, same Legend, runes and battlefields).
+function mySpecOk(x) { // a player's own deck: every card must be one the simulator knows, and the deck must be legal
+  var isN = function (n, t) { return typeof n === 'string' && Object.prototype.hasOwnProperty.call(DEFS, n) && (!t || DEFS[n].type === t); };
+  var notLB = function (n) { return isN(n) && DEFS[n].type !== 'Legend' && DEFS[n].type !== 'Battlefield'; };
+  var side = Array.isArray(x.sideboard) ? x.sideboard : [], ch = x.champion == null ? null : x.champion;
+  if (!isN(x.legend, 'Legend') || !Array.isArray(x.battlefields) || x.battlefields.length !== 3 || !x.battlefields.every(function (n) { return isN(n, 'Battlefield'); })) return null;
+  if (!Array.isArray(x.runes) || x.runes.length !== 12 || !x.runes.every(function (r) { return ['Fury', 'Calm', 'Mind', 'Body', 'Chaos', 'Order'].indexOf(r) >= 0; })) return null;
+  if (!Array.isArray(x.main) || x.main.length + (ch ? 1 : 0) < 40 || x.main.length > 60 || !x.main.every(notLB) || side.length > 10 || !side.every(notLB) || (ch !== null && !notLB(ch))) return null;
+  var cnt = {}; if (x.main.concat(ch ? [ch] : []).some(function (n) { cnt[n] = (cnt[n] || 0) + 1; return cnt[n] > 3; })) return null;
+  var reg = MATCH && MATCH.reg ? MATCH.reg.filter(function (r) { return r.id === x.id; })[0] : null;
+  var all = function (m, sb, c) { return m.concat(sb, [c || '']).slice().sort().join('\n'); };
+  if (reg && (all(x.main, side, ch) !== all(reg.main, reg.sideboard || [], reg.champion) || x.legend !== reg.legend || x.battlefields.join('|') !== reg.battlefields.join('|') || x.runes.slice().sort().join() !== reg.runes.slice().sort().join())) return null;
+  return cloneSpec({ id: x.id.slice(0, 44), label: String(x.label || 'Saved deck').slice(0, 60), legend: x.legend, champion: ch, main: x.main.slice(), runes: x.runes.slice(), battlefields: x.battlefields.slice(), sideboard: side.slice(), source: 'Saved deck' });
+}
 function specFrom(x) {
+  if (x && typeof x.id === 'string' && /^my:[A-Za-z0-9_-]{1,40}$/.test(x.id)) return mySpecOk(x);
   var b = x && typeof x.id === 'string' && Object.prototype.hasOwnProperty.call(DECKS, x.id) ? DECKS[x.id] : null; if (!b) return null;
   var o = cloneSpec(b); if (!Array.isArray(x.main)) return o;
   var isName = function (n) { return typeof n === 'string' && Object.prototype.hasOwnProperty.call(DEFS, n); };
@@ -3406,10 +3459,11 @@ function renderSetup() {
     h += '<div class="rb-step">Setup · step 1 of 4</div><h2>Choose your deck</h2>';
     h += '<p class="rb-why"><b>Why:</b> each player brings a deck built around a <b>Legend</b> (it shows which two Domains you may use). The Computer will pick a deck too, at random. Cards marked <b>Reaction</b> can be played in answer to a spell — every deck has some, and Zed, Shen and Lillia have the most.</p>';
     h += '<p class="rb-why" style="margin-top:-4px">You can also choose the <b>Computer’s deck</b> below (or keep it random) and <b>how hard it plays</b>, then pick your deck.</p>';
-    h += '<div class="rb-opp"><div><span class="rb-lbl">Computer’s deck</span><div class="rb-chips">' + barBtn('Random', 'setai', 'small' + (setup.ai === 'rnd' ? '' : ' ghost'), 'data-v="rnd"') + Object.keys(DECKS).map(function (k) { return barBtn(esc(DECKS[k].label.split(' (')[0]), 'setai', 'small' + (setup.ai === k ? '' : ' ghost'), 'data-v="' + k + '"'); }).join('') + '</div></div>' +
+    h += '<div class="rb-opp"><div><span class="rb-lbl">Computer’s deck</span><div class="rb-chips">' + barBtn('Random', 'setai', 'small' + (setup.ai === 'rnd' ? '' : ' ghost'), 'data-v="rnd"') + Object.keys(DECKS).filter(function (k) { return k !== 'custom' && !/^my:/.test(k); }).map(function (k) { return barBtn(esc(DECKS[k].label.split(' (')[0]), 'setai', 'small' + (setup.ai === k ? '' : ' ghost'), 'data-v="' + k + '"'); }).join('') + '</div></div>' +
       '<div><span class="rb-lbl">Difficulty</span><div class="rb-chips">' + barBtn('Easy', 'setdiff', 'small' + (setup.diff === 'easy' ? '' : ' ghost'), 'data-v="easy"') + barBtn('Normal', 'setdiff', 'small' + (setup.diff === 'normal' ? '' : ' ghost'), 'data-v="normal"') + '</div><p class="rb-mini" style="margin:4px 0 0">' + (setup.diff === 'easy' ? 'Easy: the Computer never answers your spells, plays one card a turn and only attacks when it’s clearly ahead.' : 'Normal: the Computer plays a simple, legal strategy and can answer your spells with Reactions.') + '</p></div>' + boChips() + '</div>';
     h += '<p class="rb-lbl" style="margin:10px 0 6px">Your deck</p>';
     h += '<div class="rb-bfpicks rb-decks">' + Object.keys(DECKS).map(function (k) { var d = DECKS[k], lg = DEFS[d.legend]; return '<div class="rb-bfpick" data-act="setdeck" data-deck="' + k + '"><div class="art" style="aspect-ratio:auto;height:100px">' + (lg && lg.img ? '<img src="' + esc(lg.img) + '" alt="" referrerpolicy="no-referrer" onerror="this.remove()">' : '') + '<span>' + esc(d.legend) + '</span></div><div class="nm">' + esc(d.label) + '</div><div class="tx">' + esc(d.blurb) + '</div></div>'; }).join('') + '</div>';
+    h += myDecksNote();
     h += '<div class="rb-row">' + barBtn('← Menu', 'menu', 'ghost') + '</div>';
   } else if (setup.step === 1) {
     h += '<div class="rb-step">Setup · step 2 of 4</div><h2>Choose your battlefield</h2>';
@@ -3431,7 +3485,7 @@ function finishSetup() {
   // Random picks (deck, seed, coin flip) use the browser's crypto generator.
   var rnd = function (n) { var b = new Uint32Array(1); window.crypto.getRandomValues(b); return b[0] % n; };
   var ids = Object.keys(DECKS), ld = lesson && lesson.decks ? lesson.decks : null, myDeck = ld ? DECKS[ld[0]] : (lesson ? DECK : (DECKS[setup.deck] || DECK));
-  var others = ids.filter(function (k) { return DECKS[k] !== myDeck; });
+  var others = ids.filter(function (k) { return DECKS[k] !== myDeck && k !== 'custom' && !/^my:/.test(k) && DECKS[k].legend !== myDeck.legend; });
   var aiPick = !lesson && setup && setup.ai && setup.ai !== 'rnd' && DECKS[setup.ai] ? setup.ai : null;
   var aiDeck = ld ? DECKS[ld[1]] : (lesson ? DECK : DECKS[window.RB_FORCE_AI || aiPick || others[rnd(others.length)]]);
   var nb = myDeck.battlefields.length;
@@ -3461,7 +3515,7 @@ function finishSetup() {
   var sd = $('.rb-side'); if (sd) sd.classList.remove('open');
   advance();
 }
-function toMenu() { clearTimeout(timer); var ob = root.querySelector('.rb-banner'); if (ob) ob.remove(); if (NET) { NET.close(); NET = null; } MODE = 'ai'; ME = 0; cover = false; try { if (/room=/.test(location.hash)) history.replaceState(null, '', location.href.split('#')[0]); } catch (e) {} S = null; lesson = null; coach = null; setup = null; $('.rb-game').hidden = true; $('.rb-home').hidden = false; closeModal(); closeSetup(); leaveFull(); }
+function toMenu() { clearTimeout(timer); var ob = root.querySelector('.rb-banner'); if (ob) ob.remove(); if (NET) { NET.close(); NET = null; } MODE = 'ai'; ME = 0; cover = false; try { if (/room=/.test(location.hash)) history.replaceState(null, '', location.href.split('#')[0]); } catch (e) {} S = null; lesson = null; coach = null; setup = null; $('.rb-game').hidden = true; $('.rb-test').hidden = true; $('.rb-home').hidden = false; closeModal(); closeSetup(); leaveFull(); }
 
 // ---------- start-of-turn reminder (what happens automatically, and that you do it yourself at a real table) ----------
 function turnBanner() { var old = $('.rb-banner'); if (old) old.remove(); }
@@ -3965,7 +4019,7 @@ root.addEventListener('click', function (e) {
   if (a === 'flfirst') { var lf = el.getAttribute('data-i'); MODE = 'local'; newMatch([DECKS[setup.d0], DECKS[setup.d1]], [setup.n0 || 'Player 1', setup.n1 || 'Player 2'], setup.bo3); beginGame(lf === 'rnd' ? rndInt(2) : +lf); return; }
   if (a === 'fhostgo') { keepNames(); if (!setup.d0) return; MODE = 'online'; ME = 0; setup.code = newCode(); try { sessionStorage.setItem('rbhost:' + setup.code, '1'); } catch (x) {} NET = makeNet(setup.code, 0); setup.fs = 'wait'; renderSetup(); return; }
   if (a === 'fcopy') { var lk = inviteLink(setup.code); (navigator.clipboard ? navigator.clipboard.writeText(lk) : Promise.reject()).then(function () { toast('Invite link copied. Send it to your friend.'); }, function () { prompt('Copy this link and send it to your friend', lk); }); return; }
-  if (a === 'fjoingo') { keepNames(); if (!setup.d1) return; MODE = 'online'; ME = 1; var gname = setup.n1 || 'Player 2'; NET = makeNet(setup.code, 1); try { sessionStorage.setItem('rbguest:' + setup.code, JSON.stringify({ d: setup.d1, n: gname })); } catch (x) {} NET.join(cloneSpec(DECKS[setup.d1]), gname); setup.fs = 'wait'; renderSetup(); return; }
+  if (a === 'fjoingo') { keepNames(); if (!setup.d1) return; MODE = 'online'; ME = 1; var gname = setup.n1 || 'Player 2'; NET = makeNet(setup.code, 1); try { sessionStorage.setItem('rbguest:' + setup.code, JSON.stringify({ d: setup.d1, n: gname, spec: /^my:/.test(setup.d1) ? cloneSpec(DECKS[setup.d1]) : null })); } catch (x) {} NET.join(cloneSpec(DECKS[setup.d1]), gname); setup.fs = 'wait'; renderSetup(); return; }
   if (a === 'sbpick') { sbClick(el.getAttribute('data-zone'), el.getAttribute('data-n')); redrawSb(); return; }
   if (a === 'sbchamp') { sbChamp(el.getAttribute('data-n')); redrawSb(); return; }
   if (a === 'sbreset') { MATCH.cur[SB.p] = cloneSpec(MATCH.reg[SB.p]); SB.pick = null; redrawSb(); return; }
@@ -3974,6 +4028,8 @@ root.addEventListener('click', function (e) {
   if (a === 'coverok') { var cd = SB.coverDone; SB = null; closeModal(); cd(); return; }
   if (a === 'nextgame') { nextGame(); return; }
   if (a === 'guide') { var sd = $('.rb-side'); sd.classList.toggle('open'); var g = $('.rb-gbtn'); if (g) g.classList.remove('dot'); return; }
+  if (a === 'mysolo') { var mi = myDeckByKey(el.getAttribute('data-id')); if (mi) tdOpen(mi.td); return; }
+  if (/^td/.test(a) && tdAct(a, el)) return;
   if (!S && a !== 'start' && a !== 'startlesson') return;
   if (false && ui.runePop != null) { ui.runePop = null; placePop(); var rr = $$('.rb-rune.sel'); rr.forEach(function (x) { x.classList.remove('sel'); }); }
   if (a === 'startlesson') { var l = findLesson(el.getAttribute('data-lesson')); if (l) startGame(l); return; }
@@ -4057,6 +4113,7 @@ function homeHtml() {
     (LESSONS[t.k] || []).forEach(function (l) { h += '<button type="button" class="rb-btn ' + (t.k === 'beginner' && l.id === 'beg-1' ? '' : (t.k === 'beginner' ? '' : 'ghost')) + '" data-act="startlesson" data-lesson="' + l.id + '">' + esc(l.menu || l.title) + '</button>'; });
     h += '</div></div>';
   });
+  h += '<div class="rb-tier tdtier"><span class="rb-badge">Test your deck</span><h3>Bring your own deck</h3><p>For players who already have a deck. Load one saved to your Collection-Bound account (or this browser) or paste a decklist, then draw opening hands, practice your mulligan and step through your first turns.</p><ul><li>Deck check: 40 cards, 12 runes, 3 battlefields</li><li>Energy curve and how often you can play something on turns 1 to 4</li><li>Solo test with any card</li><li>Play it against the Computer when every card is one the simulator knows</li></ul><div class="rb-lessons"><button type="button" class="rb-btn" data-act="tdopen">Test a deck</button></div></div>';
   h += '<div class="rb-tier free"><span class="rb-badge">Free Play</span><h3>Play the Computer</h3><p>A normal 1v1 game. Pick one of nine decks; the Computer picks a deck at random and plays a simple, legal strategy. You can answer its spells with Reactions, and it can answer yours.</p><p>You can also choose the Computer’s deck (or keep it random) and play on Easy or Normal.</p><ul><li>Random first player</li><li>Full rules as implemented here</li></ul><p><b>New:</b> two Radiance decks, <b>Evelynn</b> and <b>Seraphine</b> (Riot’s Radiance Showdown decks), so you can try Radiance’s new mechanics: hiding cards face down, Show Off, Deploy gear, Predict and Gold tokens.</p><div class="rb-lessons"><button type="button" class="rb-btn" data-act="start">Start a game</button></div></div>';
   h += '<div class="rb-tier free"><span class="rb-badge">New · Play a friend</span><h3>Play a friend</h3><p>Two people, one game. Play on <b>one device</b>, passing it back and forth (the board hides between turns so nobody sees the other hand), or play <b>online</b>: make a game and send your friend the invite link.</p><ul><li>Single game or best of 3</li><li>Best of 3 uses sideboards between games, like a real tournament</li></ul><div class="rb-lessons"><button type="button" class="rb-btn" data-act="friendlocal">Same device</button><button type="button" class="rb-btn ghost" data-act="friendonline">Online (send a link)</button></div></div>';
   h += '</div><div class="rb-notice">' + (HANDBOOK ? '<a class="rb-btn rb-hb-btn" href="' + esc(HANDBOOK) + '">Read the Starter Handbook</a> for the full guide. ' : '') + 'Fan-made learning tool. Not affiliated with or endorsed by Riot Games. Card names and artwork belong to Riot Games.</div><details class="rb-about"><summary>About this simulator</summary><p>Rules follow the Riftbound Core Rules updated October 9, 2026, with these tutorial simplifications: the Chain is simplified (each player gets one chance to answer, then the newest card resolves), combat damage is assigned automatically, and Repeat is not in yet.</p><p>Only the cards in the Jayce, Zed, Shen, Viktor, Lillia, Evelynn and Seraphine decks are implemented. More decks are on the way.</p></details></div>';
@@ -4065,11 +4122,351 @@ function homeHtml() {
 
 function mount() {
   if (window.RB_BACKS) { root.style.setProperty('--back-rune', 'url(' + window.RB_BACKS.rune + ')'); root.style.setProperty('--back-main', 'url(' + window.RB_BACKS.main + ')'); }
-  root.innerHTML = '<div class="rb-toast" hidden></div>' + homeHtml() +
+  root.innerHTML = '<div class="rb-toast" hidden></div>' + homeHtml() + '<div class="rb-test" hidden></div>' +
     '<div class="rb-game" hidden><div class="rb-top"><span class="rb-title"></span><span class="rb-phases"></span><span class="rb-topbtns"><button type="button" class="rb-btn small rb-gbtn" data-act="guide">Guide</button><button type="button" class="rb-btn ghost small rb-tipbtn" data-act="tipstoggle" title="Turn the what-to-do-next tips on or off">Tips: on</button><button type="button" class="rb-btn ghost small" data-act="restartbtn">Restart</button><button type="button" class="rb-btn ghost small" data-act="menu">← Menu</button></span></div><div class="rb-hint" hidden></div><div class="rb-main"><div class="rb-trackwrap"></div><div class="rb-board"></div><aside class="rb-side"></aside></div></div>';
 }
+// ---------- Test your deck: solo test for any deck, and Free Play when every card is one the simulator knows ----------
+var TD = null, TST = null, TSTATS = null;
+var TD_KEY = 'cb:simtest:v1';
+function tdNorm(n) { return String(n || '').replace(/[‘’]/g, "'").replace(/\s+AA$/i, '').replace(/\s+/g, ' ').trim().toLowerCase(); }
+var TD_DEFIDX = null;
+function tdDef(n) {
+  if (!TD_DEFIDX) { TD_DEFIDX = {}; Object.keys(DEFS).forEach(function (k) { TD_DEFIDX[tdNorm(k)] = k; }); }
+  var k = TD_DEFIDX[tdNorm(n)]; return k ? DEFS[k] : null;
+}
+function tdKind(c) {
+  var t = String(c.t || '').toLowerCase();
+  if (/legend/.test(t)) return 'legend';
+  if (/battlefield/.test(t) && !/token/.test(t)) return 'bf';
+  if (/^rune$/.test(t) || (!t && /\brune$/i.test(c.n))) return 'rune';
+  if (/token/.test(t)) return 'token';
+  return 'main';
+}
+function tdDomains(c) { return String(c.d || '').split(/[,\/|]+/).map(function (x) { return x.trim(); }).filter(Boolean); }
+// Fill in cost, Might, type and picture from the simulator's own card list when the deck didn't bring them.
+function tdFill(c) {
+  var d = tdDef(c.n);
+  if (d) {
+    if (!c.t) c.t = d.type === 'Unit' && d.labels.indexOf('Champion') >= 0 ? 'Champion Unit' : d.type;
+    if (c.e == null) c.e = d.energy || 0; if (c.p == null) c.p = d.power || 0; if (c.m == null && d.might != null) c.m = d.might;
+    if (!c.d && d.domains) c.d = d.domains.join(', '); if (!c.img) c.img = d.img || ''; if (!c.g && d.tags) c.g = d.tags.join(',');
+    c.n = d.name; c.known = true;
+  }
+  if (tdKind(c) === 'rune' && !c.d) c.d = String(c.n).replace(/\s*rune$/i, '');
+  return c;
+}
+function tdFromSnap(snap, source) {
+  if (!snap || !Array.isArray(snap.cards)) return null;
+  var cards = snap.cards.map(function (x) { return tdFill({ q: Math.max(0, Math.min(99, x.q | 0)), n: String(x.n || ''), t: String(x.t || ''), e: x.e == null ? null : +x.e, p: x.p == null ? null : +x.p, m: x.m == null ? null : +x.m, d: String(x.d || ''), g: String(x.g || ''), img: String(x.img || '') }); }).filter(function (c) { return c.q > 0 && c.n; });
+  return { name: String(snap.name || 'My deck').slice(0, 60), source: source, cards: cards, missing: [] };
+}
+// Pasted decklist: "3 Name", "3x Name", "Name x3"; section headers (Legend:, Battlefields:, Runes:, Sideboard:) set the card type.
+function tdParse(text) {
+  var cards = {}, order = [], missing = [], sec = '';
+  String(text || '').split(/\r?\n/).forEach(function (raw) {
+    var line = raw.trim(), m, q = 1; if (!line || /^(\/\/|#)/.test(line)) return;
+    if ((m = line.match(/^([A-Za-z ]+?)\s*(\(\d+\))?:?\s*$/)) && /^(legend|champion|chosen champion|battlefields?|runes?|main( deck)?|deck|sideboard|units?|spells?|gear)$/i.test(m[1].trim())) { sec = m[1].trim().toLowerCase(); return; }
+    if (/^sideboard/.test(sec)) return;
+    if ((m = line.match(/^(\d+)\s*x?\s+(.+)$/i))) { q = +m[1]; line = m[2]; }
+    else if ((m = line.match(/^(.+?)\s+x\s*(\d+)$/i))) { q = +m[2]; line = m[1]; }
+    line = line.replace(/\s*\(([A-Za-z0-9]{2,4})\)\s*(\d+[a-z]?)?\s*$/, '').replace(/\s+[A-Z]{2,4}-\d{1,3}[a-z*]?$/, '').trim();
+    if (!line) return;
+    var key = tdNorm(line);
+    if (!cards[key]) { var t = /^legend/.test(sec) ? 'Legend' : /^battlefield/.test(sec) ? 'Battlefield' : /^rune/.test(sec) ? 'Rune' : ''; cards[key] = { q: 0, n: line, t: t, e: null, p: null, m: null, d: '', img: '' }; order.push(key); }
+    cards[key].q += q;
+  });
+  var list = order.map(function (k) { return tdFill(cards[k]); });
+  list.forEach(function (c) { if (!c.known && tdKind(c) === 'main') missing.push(c.n); });
+  return { name: 'Pasted deck', source: 'paste', cards: list, missing: missing };
+}
+function tdParts(deck) {
+  var o = { legend: [], bf: [], rune: [], main: [], token: [] };
+  deck.cards.forEach(function (c) { o[tdKind(c)].push(c); });
+  o.count = function (k) { return o[k].reduce(function (a, c) { return a + c.q; }, 0); };
+  return o;
+}
+// Basic deck-building checks (Core Rules): 1 Legend, 3 Battlefields, 12 runes, at least 40 main-deck cards, max 3 copies by name.
+// The Chosen Champion: a Champion unit named after the Legend's champion (it starts in the Champion zone, not in the deck).
+function tdChampion(deck) {
+  var P = tdParts(deck), lg = P.legend[0]; if (!lg) return null;
+  var tags = String(lg.g || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+  return P.main.filter(function (c) { return /champion/i.test(c.t) && tags.some(function (t) { return c.n.indexOf(t + ',') === 0; }); })[0] || null;
+}
+function tdChecks(deck) {
+  var P = tdParts(deck), out = [];
+  var nL = P.count('legend'), nB = P.count('bf'), nR = P.count('rune'), nM = P.count('main');
+  out.push({ ok: nL === 1, t: nL === 1 ? 'Legend: ' + P.legend[0].n : 'Legend: ' + (nL ? nL + ' found, a deck has 1' : 'none found') });
+  out.push({ ok: nM >= 40, t: 'Main deck: ' + nM + ' card' + (nM === 1 ? '' : 's') + (nM >= 40 ? '' : ' (at least 40 needed)') });
+  out.push({ ok: nR === 12, t: 'Runes: ' + nR + (nR === 12 ? '' : ' (a deck has 12)') });
+  out.push({ ok: nB === 3, t: 'Battlefields: ' + nB + (nB === 3 ? '' : ' (a deck has 3)') });
+  var byName = {}; P.main.forEach(function (c) { byName[c.n] = (byName[c.n] || 0) + c.q; });
+  var over = Object.keys(byName).filter(function (n) { return byName[n] > 3; });
+  if (over.length) out.push({ ok: false, t: 'More than 3 copies: ' + over.join(', ') });
+  return out;
+}
+// Can this deck be played against the Computer? Every Legend, Battlefield and main-deck card must be one the rules engine knows.
+function tdPlayable(deck) {
+  var P = tdParts(deck), bad = [];
+  P.legend.concat(P.bf, P.main).forEach(function (c) { var d = tdDef(c.n); if (!d || d.type === 'Token') bad.push(c.n); });
+  P.rune.forEach(function (c) { if (['Fury', 'Calm', 'Mind', 'Body', 'Chaos', 'Order'].indexOf(tdDomains(c)[0]) < 0) bad.push(c.n); });
+  var legal = tdChecks(deck).every(function (x) { return x.ok; });
+  return { ok: !bad.length && legal, bad: bad, legal: legal };
+}
+function tdEngineDeck(deck) {
+  var P = tdParts(deck), lg = tdDef(P.legend[0].n), main = [], runes = [];
+  P.main.forEach(function (c) { for (var i = 0; i < c.q; i++) main.push(tdDef(c.n).name); });
+  P.rune.forEach(function (c) { for (var i = 0; i < c.q; i++) runes.push(tdDomains(c)[0]); });
+  var tag = (lg.tags || [])[0], champ = null;
+  main.some(function (n) { var d = DEFS[n]; if (d.labels.indexOf('Champion') >= 0 && (!tag || n.indexOf(tag + ',') === 0)) { champ = n; return true; } return false; });
+  if (champ) main.splice(main.indexOf(champ), 1);
+  return { id: 'custom', label: deck.name + ' (your deck)', blurb: 'Your deck, from Test your deck.', legend: lg.name, champion: champ, main: main, runes: runes, battlefields: P.bf.map(function (c) { return tdDef(c.n).name; }) };
+}
+
+// ----- solo test: shuffle, opening hand, mulligan, then turns of Channel + Draw -----
+function tdShuffle(a) { for (var i = a.length - 1; i > 0; i--) { var b = new Uint32Array(1); window.crypto.getRandomValues(b); var j = b[0] % (i + 1), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function tdNewTest(first) {
+  var P = tdParts(TD), deck = [], runes = [], uid = 0;
+  var ch = tdChampion(TD), champ = null;
+  P.main.forEach(function (c) { for (var i = 0; i < c.q; i++) { if (c === ch && !champ) { champ = { u: ++uid, c: c }; continue; } deck.push({ u: ++uid, c: c }); } });
+  P.rune.forEach(function (c) { for (var i = 0; i < c.q; i++) runes.push(tdDomains(c)[0] || '?'); });
+  TST = { champ: champ ? [champ] : [], first: first, deck: tdShuffle(deck), runeDeck: tdShuffle(runes), hand: [], mat: [], board: [], turn: 0, phase: 'mull', sel: [], log: [] };
+  for (var k = 0; k < 4 && TST.deck.length; k++) TST.hand.push(TST.deck.shift());
+  TST.log.push('Shuffled. Opening hand of 4.');
+}
+function tdMulligan() {
+  var S2 = TST, put = S2.hand.filter(function (x) { return S2.sel.indexOf(x.u) >= 0; });
+  S2.hand = S2.hand.filter(function (x) { return S2.sel.indexOf(x.u) < 0; });
+  put.forEach(function () { if (S2.deck.length) S2.hand.push(S2.deck.shift()); });
+  put.forEach(function (x) { S2.deck.push(x); });
+  S2.log.push(put.length ? 'Mulligan: set aside ' + put.length + ', drew ' + put.length + ', the set-aside cards go to the bottom of your deck.' : 'Kept the opening hand.');
+  S2.sel = []; S2.phase = 'play'; tdNextTurn();
+}
+function tdNextTurn() {
+  var S2 = TST; S2.turn++;
+  S2.mat.forEach(function (r) { r.ex = false; });
+  var n = 2 + (!S2.first && S2.turn === 1 ? 1 : 0), got = 0;
+  for (var i = 0; i < n && S2.runeDeck.length; i++) { S2.mat.push({ d: S2.runeDeck.shift(), ex: false }); got++; }
+  var drew = S2.deck.length ? S2.deck.shift() : null; if (drew) S2.hand.push(drew);
+  S2.log.push('Turn ' + S2.turn + ': Awaken (runes ready), Channel ' + got + ' rune' + (got === 1 ? '' : 's') + ', Draw ' + (drew ? drew.c.n : 'nothing (deck empty)') + '.');
+}
+function tdCanPay(c, mat) {
+  if (c.e == null) return { ok: false, unk: true };
+  var ready = mat.filter(function (r) { return !r.ex; }).length, doms = tdDomains(c), p = c.p || 0;
+  var match = mat.filter(function (r) { return doms.indexOf(r.d) >= 0; }).length;
+  return { ok: ready >= c.e && (p === 0 || match >= p), need: c.e, ready: ready, p: p, match: match };
+}
+function tdPlay(u) {
+  var S2 = TST, from = S2.hand, x = S2.hand.filter(function (h) { return h.u === u; })[0]; if (!x) { from = S2.champ; x = S2.champ.filter(function (h) { return h.u === u; })[0]; } if (!x) return;
+  var pay = tdCanPay(x.c, S2.mat);
+  if (!pay.ok && !pay.unk) { toast(x.c.n + ' needs ' + x.c.e + ' Energy' + (x.c.p ? ' and ' + x.c.p + ' ' + tdDomains(x.c).join('/') + ' Power' : '') + '. You have ' + pay.ready + ' ready rune' + (pay.ready === 1 ? '' : 's') + '.'); return; }
+  if (!pay.unk) {
+    var e = x.c.e, doms = tdDomains(x.c);
+    // Exhaust runes for Energy (non-matching first), then recycle matching runes for Power (exhausted ones first).
+    S2.mat.filter(function (r) { return !r.ex && doms.indexOf(r.d) < 0; }).concat(S2.mat.filter(function (r) { return !r.ex && doms.indexOf(r.d) >= 0; })).forEach(function (r) { if (e > 0) { r.ex = true; e--; } });
+    var p = x.c.p || 0, rec = S2.mat.filter(function (r) { return doms.indexOf(r.d) >= 0; }).sort(function (a, b) { return (b.ex ? 1 : 0) - (a.ex ? 1 : 0); }).slice(0, p);
+    rec.forEach(function (r) { S2.mat.splice(S2.mat.indexOf(r), 1); S2.runeDeck.push(r.d); });
+  }
+  from.splice(from.indexOf(x), 1); S2.board.push(x);
+  S2.log.push('Played ' + x.c.n + (pay.unk ? ' (cost unknown, not paid)' : ' for ' + x.c.e + ' Energy' + (x.c.p ? ' + ' + x.c.p + ' Power (recycled ' + x.c.p + ' rune' + (x.c.p > 1 ? 's' : '') + ')' : '')) + '.');
+}
+// 2,000 sample games (no mulligan): chance to have at least one card you can pay for on turns 1-4.
+function tdStats() {
+  var P = tdParts(TD), deck = [], runes = [];
+  var ch = tdChampion(TD), skip = ch ? 1 : 0;
+  P.main.forEach(function (c) { for (var i = 0; i < c.q; i++) { if (c === ch && skip) { skip = 0; continue; } deck.push(c); } });
+  P.rune.forEach(function (c) { for (var i = 0; i < c.q; i++) runes.push(tdDomains(c)[0] || '?'); });
+  if (!deck.length || !runes.length || deck.some(function (c) { return c.e == null; })) return null;
+  var N = 2000, res = { first: [0, 0, 0, 0], second: [0, 0, 0, 0] };
+  ['first', 'second'].forEach(function (side) {
+    for (var g = 0; g < N; g++) {
+      var d = tdShuffle(deck.slice()), r = tdShuffle(runes.slice()), hand = d.splice(0, 4), mat = [];
+      for (var t = 1; t <= 4; t++) {
+        var n = 2 + (side === 'second' && t === 1 ? 1 : 0); for (var i = 0; i < n && r.length; i++) mat.push({ d: r.shift(), ex: false });
+        if (d.length) hand.push(d.shift());
+        if (hand.some(function (c) { return tdCanPay(c, mat).ok; }) || (ch && tdCanPay(ch, mat).ok)) res[side][t - 1]++;
+      }
+    }
+  });
+  return { N: N, first: res.first.map(function (v) { return Math.round(100 * v / N); }), second: res.second.map(function (v) { return Math.round(100 * v / N); }) };
+}
+
+function tdCardHtml(c, extra, act, uid, cls) {
+  return '<div class="rb-tdc ' + (cls || '') + '"' + (act ? ' data-act="' + act + '" data-uid="' + uid + '" role="button" tabindex="0"' : '') + ' title="' + esc(c.n + (c.e != null ? ' · ' + c.e + ' Energy' : '') + (c.p ? ' + ' + c.p + ' Power' : '') + (c.m != null ? ' · ' + c.m + ' Might' : '')) + '">' + (c.img ? '<img src="' + esc(c.img) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '') + '<span class="nm">' + esc(c.n) + '</span>' + (c.e != null ? '<span class="cost">' + c.e + (c.p ? '<i>+' + c.p + '</i>' : '') + '</span>' : '') + (extra || '') + '</div>';
+}
+function tdLoadHtml() {
+  var last = null; try { last = JSON.parse(localStorage.getItem(TD_KEY) || 'null'); } catch (e) {}
+  var h = '<h2>Test your deck</h2><p class="rb-why">Draw opening hands, practice your mulligan and step through your first turns with your own deck. Works with any card. If every card in the deck is one the simulator knows, you can also play it against the Computer.</p>';
+  h += '<div class="rb-tdsrc"><div class="rb-tdbox"><h3>From your Collection-Bound decks</h3><p>Open the <b>Decks</b> tab in the <a href="/collection-bound/tracker" style="color:inherit">Collection-Bound tracker</a> (free), pick a deck and press <b>Test in Play Simulator</b>. You can build a deck there, paste a list, or import one from a screenshot.</p>' + (MYD.state !== 'done' ? '<p class="rb-mini">Looking for your saved decks…</p>' : MYD.items.length ? '<p class="rb-lbl">Your saved decks' + (MYD.signedIn ? '' : ' (this browser)') + '</p><p class="rb-chips">' + MYD.items.map(function (x) { return barBtn(esc(x.name), 'mysolo', 'small', 'data-id="' + esc(x.id) + '"'); }).join(' ') + '</p>' : (MYD.signedIn ? '' : '<p class="rb-mini">Signed in to the tracker? Your account’s decks show here.</p>')) + (last && last.cards ? '<p>' + barBtn('Use my last deck: ' + esc(last.name || 'My deck'), 'tdlast', 'ghost') + '</p>' : '') + '</div>';
+  h += '<div class="rb-tdbox"><h3>Or paste a decklist</h3><textarea class="rb-tdpaste" rows="8" placeholder="Legend:\n1 Defender of Tomorrow\nBattlefields:\n1 Altar to Unity\n...\nRunes:\n6 Mind Rune\n6 Body Rune\nMain deck:\n3 Staunch Survivor\n..."></textarea><p>' + barBtn('Load this list', 'tdparse', '') + '</p><p class="rb-mini">Cards the simulator doesn’t know still work in the solo test, but without their cost unless you load the deck from Collection-Bound.</p></div></div>';
+  return h;
+}
+function tdDeckHtml() {
+  var P = tdParts(TD), checks = tdChecks(TD), pl = tdPlayable(TD), h = '';
+  h += '<h2>' + esc(TD.name) + '</h2>';
+  h += '<div class="rb-tdtop">';
+  h += '<div class="rb-tdbox"><h3>Deck check</h3><ul class="rb-tdchk">' + checks.map(function (x) { return '<li class="' + (x.ok ? 'ok' : 'no') + '">' + esc(x.t) + '</li>'; }).join('') + '</ul>' + (TD.missing && TD.missing.length ? '<p class="rb-mini">Not recognized (no cost or picture): ' + esc(TD.missing.join(', ')) + '</p>' : '') + '</div>';
+  // energy curve
+  var curve = {}, mx = 0; P.main.forEach(function (c) { var k = c.e == null ? '?' : Math.min(c.e, 7); curve[k] = (curve[k] || 0) + c.q; });
+  var ks = [0, 1, 2, 3, 4, 5, 6, 7].concat(curve['?'] ? ['?'] : []); ks.forEach(function (k) { mx = Math.max(mx, curve[k] || 0); });
+  h += '<div class="rb-tdbox"><h3>Energy curve</h3><div class="rb-tdcurve">' + ks.map(function (k) { var v = curve[k] || 0; return '<div><b>' + (v || '') + '</b><i style="height:' + (mx ? Math.round(70 * v / mx) : 0) + 'px"></i><span>' + (k === 7 ? '7+' : k) + '</span></div>'; }).join('') + '</div>';
+  var rc = {}; P.rune.forEach(function (c) { var d = tdDomains(c)[0] || '?'; rc[d] = (rc[d] || 0) + c.q; });
+  h += '<p class="rb-mini">Runes: ' + Object.keys(rc).map(function (d) { return rc[d] + ' ' + esc(d); }).join(', ') + '</p></div>';
+  h += '<div class="rb-tdbox"><h3>Play it against the Computer</h3>' + (pl.ok ? '<p>Every card in this deck is one the simulator knows, so you can play a full game with it.</p><p>' + barBtn('Play vs Computer', 'tdplay', '') + '</p>' : '<p>' + (pl.bad.length ? 'The simulator’s rules only cover the cards in its ' + Object.keys(DECKS).filter(function (k) { return k !== 'custom'; }).length + ' decks, so this deck can’t be played against the Computer yet. Not covered: ' + esc(pl.bad.slice(0, 12).join(', ')) + (pl.bad.length > 12 ? ' and ' + (pl.bad.length - 12) + ' more' : '') + '.' : 'Fix the deck check first (a full game needs a legal deck).') + '</p><p class="rb-mini">The solo test below works with every card.</p>') + '</div>';
+  h += '</div>';
+  // stats
+  if (TSTATS === null) TSTATS = tdStats() || false;
+  if (TSTATS) h += '<div class="rb-tdbox"><h3>How often you can play something</h3><p class="rb-mini">From ' + TSTATS.N.toLocaleString() + ' sample games without a mulligan: the chance of holding at least one card you can pay for (Energy, plus Power from matching runes), counting your Chosen Champion. Costs only; card abilities aren’t counted.</p><table class="rb-tdtab"><tr><th></th><th>Turn 1</th><th>Turn 2</th><th>Turn 3</th><th>Turn 4</th></tr><tr><td>Going first</td>' + TSTATS.first.map(function (v) { return '<td>' + v + '%</td>'; }).join('') + '</tr><tr><td>Going second</td>' + TSTATS.second.map(function (v) { return '<td>' + v + '%</td>'; }).join('') + '</tr></table></div>';
+  // solo test
+  h += '<div class="rb-tdbox rb-tdsolo"><h3>Solo test</h3>';
+  if (!TST) {
+    h += '<p>Shuffle, draw an opening hand of 4, take your mulligan, then step through turns: each turn your runes ready, you Channel 2 runes (3 on your first turn if you go second) and Draw 1. Tap a card in hand to play it and pay its cost. No opponent.</p><p>' + barBtn('Start: I go first', 'tdstart', '', 'data-v="1"') + barBtn('Start: I go second', 'tdstart', 'ghost', 'data-v="0"') + '</p>';
+  } else {
+    var S2 = TST, ready = S2.mat.filter(function (r) { return !r.ex; }).length;
+    h += '<div class="rb-tdstat"><span>' + (S2.phase === 'mull' ? 'Mulligan' : 'Turn ' + S2.turn) + ' · going ' + (S2.first ? 'first' : 'second') + '</span><span>Deck ' + S2.deck.length + '</span><span>Rune deck ' + S2.runeDeck.length + '</span><span>Energy ready <b>' + ready + '</b></span></div>';
+    h += '<p class="rb-lbl">Runes on your mat</p><div class="rb-tdrunes">' + (S2.mat.length ? S2.mat.map(function (r) { var img = (window.RB_RUNEIMG || {})[r.d]; return '<span class="rb-tdrune' + (r.ex ? ' ex' : '') + '" title="' + esc(r.d) + (r.ex ? ' (exhausted)' : '') + '">' + (img ? '<img src="' + esc(img) + '" alt="">' : '') + '<em>' + esc(r.d) + '</em></span>'; }).join('') : '<span class="rb-mini">None yet</span>') + '</div>';
+    if (S2.phase === 'mull') h += '<p class="rb-why">Tap up to 2 cards to set aside, then confirm. You draw that many new cards and the set-aside cards go to the bottom of your deck.</p>';
+    if (S2.champ.length) h += '<p class="rb-lbl">Chosen Champion (starts in your Champion zone)</p><div class="rb-tdhand">' + S2.champ.map(function (x) { var pay = tdCanPay(x.c, S2.mat); return tdCardHtml(x.c, '', S2.phase === 'mull' ? '' : 'tdcard', x.u, S2.phase !== 'mull' && pay.ok ? 'can' : ''); }).join('') + '</div>';
+    h += '<p class="rb-lbl">Hand (' + S2.hand.length + ')</p><div class="rb-tdhand">' + S2.hand.map(function (x) {
+      var pay = tdCanPay(x.c, S2.mat), cls = S2.phase === 'mull' ? (S2.sel.indexOf(x.u) >= 0 ? 'sel' : '') : (pay.ok ? 'can' : (pay.unk ? 'unk' : ''));
+      return tdCardHtml(x.c, '', S2.phase === 'mull' ? 'tdmull' : 'tdcard', x.u, cls);
+    }).join('') + '</div>';
+    if (S2.phase === 'mull') h += '<p>' + barBtn(S2.sel.length ? 'Set aside ' + S2.sel.length + ' and draw' : 'Keep this hand', 'tdmullok', '') + barBtn('New hand', 'tdagain', 'ghost') + '</p>';
+    else h += '<p class="rb-mini">Green edge: you can pay for it now. Tap a card to play it.</p><p>' + barBtn('Next turn', 'tdnext', '') + barBtn('Start over', 'tdagain', 'ghost') + '</p>';
+    if (S2.board.length) h += '<p class="rb-lbl">Played</p><div class="rb-tdhand small">' + S2.board.map(function (x) { return tdCardHtml(x.c, '', '', '', ''); }).join('') + '</div>';
+    h += '<div class="rb-tdlog">' + S2.log.slice(-6).map(function (l) { return '<div>' + esc(l) + '</div>'; }).join('') + '</div>';
+  }
+  h += '</div>';
+  h += '<details class="rb-about"><summary>Cards in this deck</summary><div class="rb-tdhand small">' + ['legend', 'bf', 'main', 'rune'].map(function (k) { return P[k].map(function (c) { return tdCardHtml(c, '<b class="q">×' + c.q + '</b>', '', '', ''); }).join(''); }).join('') + '</div></details>';
+  return h;
+}
+function tdRender() {
+  var el = $('.rb-test'); if (!el) return;
+  el.innerHTML = '<p class="rb-mini" style="margin:0 0 6px">' + barBtn('← Menu', 'tdmenu', 'ghost small') + (TD ? ' ' + barBtn('Load another deck', 'tdother', 'ghost small') : '') + '</p>' + (TD ? tdDeckHtml() : tdLoadHtml());
+}
+function tdOpen(deck) {
+  if (deck !== undefined) { TD = deck; TST = null; TSTATS = null; }
+  if (S || setup) toMenu();
+  loadMyDecks();
+  $('.rb-home').hidden = true; $('.rb-game').hidden = true; $('.rb-test').hidden = false; tdRender();
+  try { root.scrollIntoView({ block: 'start' }); } catch (e) {}
+}
+function tdClose() { $('.rb-test').hidden = true; $('.rb-home').hidden = false; }
+function tdAct(a, el) {
+  if (a === 'tdopen') { tdOpen(); return true; }
+  if (a === 'tdmenu') { tdClose(); return true; }
+  if (a === 'tdother') { TD = null; TST = null; tdRender(); return true; }
+  if (a === 'tdlast') { var s = null; try { s = JSON.parse(localStorage.getItem(TD_KEY) || 'null'); } catch (e) {} var d = tdFromSnap(s, 'tracker'); if (d) tdOpen(d); return true; }
+  if (a === 'tdparse') { var ta = $('.rb-tdpaste'), d2 = tdParse(ta ? ta.value : ''); if (!d2.cards.length) { toast('No cards found. Put one card per line, like "3 Staunch Survivor".'); return true; } tdOpen(d2); return true; }
+  if (a === 'tdstart') { tdNewTest(el.getAttribute('data-v') === '1'); tdRender(); return true; }
+  if (a === 'tdagain') { tdNewTest(TST ? TST.first : true); tdRender(); return true; }
+  if (a === 'tdmull') { var u = +el.getAttribute('data-uid'), i = TST.sel.indexOf(u); if (i >= 0) TST.sel.splice(i, 1); else if (TST.sel.length < 2) TST.sel.push(u); else toast('You can set aside at most 2 cards.'); tdRender(); return true; }
+  if (a === 'tdmullok') { tdMulligan(); tdRender(); return true; }
+  if (a === 'tdcard') { tdPlay(+el.getAttribute('data-uid')); tdRender(); return true; }
+  if (a === 'tdnext') { tdNextTurn(); tdRender(); return true; }
+  if (a === 'tdplay') {
+    var pl = tdPlayable(TD); if (!pl.ok) return true;
+    DECKS.custom = tdEngineDeck(TD);
+    $('.rb-test').hidden = true; startGame(null); setup.deck = 'custom'; renderSetup(); return true;
+  }
+  return false;
+}
+// Arrived from Collection-Bound with #testdeck=...
+function tdFromHash() {
+  var m = String(location.hash || '').match(/^#testdeck=(.+)$/); if (!m) return;
+  var snap = null; try { snap = JSON.parse(decodeURIComponent(m[1])); } catch (e) {}
+  try { history.replaceState(null, '', location.href.split('#')[0]); } catch (e) {}
+  var d = tdFromSnap(snap, 'tracker'); if (!d) return;
+  try { localStorage.setItem(TD_KEY, JSON.stringify(snap)); } catch (e) {}
+  tdOpen(d);
+}
+// ---------- Your decks: the decks saved in Collection-Bound (this browser, plus your account when you're signed in) ----------
+// Read-only: the simulator never changes your saved decks. Card details come from the tracker's card cache,
+// or from the same card service the tracker uses when this browser has no cache.
+var MY_SB = 'https://jnxgkasdbzobwzyxiumg.supabase.co', MY_KEY = 'sb_publishable_cnsyWSOCpek5R1fjhf4o6Q_NP4rWyJI', MY_AUTH = 'sb-jnxgkasdbzobwzyxiumg-auth-token';
+var MYD = { state: 'idle', items: [], signedIn: false, cloud: false, err: '' };
+function myKeyOf(c) { return String(c.setCode || '').toUpperCase() + '|' + String(c.collectorNum || '').toLowerCase().replace(/^0+(?=\d)/, ''); }
+function myLocalDecks() { try { var a = JSON.parse(localStorage.getItem('cb:decks:v1') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function mySession() { try { var s = JSON.parse(localStorage.getItem(MY_AUTH) || 'null'); return s && s.access_token ? s : null; } catch (e) { return null; } }
+function myFetchJson(url, opt) { return fetch(url, opt).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); }
+function myToken() {
+  var s = mySession(); if (!s) return Promise.resolve(null);
+  if ((s.expires_at || 0) * 1000 > Date.now() + 60000) return Promise.resolve(s);
+  if (!s.refresh_token) return Promise.resolve(null);
+  // Same refresh the tracker does; the new sign-in is saved back so the tracker keeps working.
+  return myFetchJson(MY_SB + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: MY_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: s.refresh_token }) })
+    .then(function (n) { if (!n || !n.access_token) return null; if (!n.expires_at && n.expires_in) n.expires_at = Math.floor(Date.now() / 1000) + n.expires_in; try { localStorage.setItem(MY_AUTH, JSON.stringify(n)); } catch (e) {} return n; })
+    .catch(function () { return null; });
+}
+function myCloudDecks() {
+  return myToken().then(function (s) {
+    if (!s || !s.user || !s.user.id) return null;
+    MYD.signedIn = true;
+    return myFetchJson(MY_SB + '/rest/v1/user_collections?select=data&user_id=eq.' + encodeURIComponent(s.user.id), { headers: { apikey: MY_KEY, Authorization: 'Bearer ' + s.access_token } })
+      .then(function (rows) { var d = rows && rows[0] && rows[0].data; return d && Array.isArray(d.decks) ? d.decks : []; });
+  });
+}
+function myCardsFor(sets) {
+  var cache = null; try { cache = JSON.parse(localStorage.getItem('cb_cards_cache_v3') || 'null'); } catch (e) {}
+  var have = cache && Array.isArray(cache.cards) ? cache.cards : [], gotSets = {};
+  have.forEach(function (c) { gotSets[String(c.setCode || '').toUpperCase()] = 1; });
+  var need = sets.filter(function (s) { return !gotSets[s]; });
+  if (!need.length) return Promise.resolve(have);
+  var one = function (set) {
+    var page = function (off) { return myFetchJson(MY_SB + '/functions/v1/get-cards?set=' + encodeURIComponent(set) + '&offset=' + off, { headers: { apikey: MY_KEY, Authorization: 'Bearer ' + MY_KEY } }); };
+    return page(0).then(function (first) {
+      var size = (first.data && first.data.length) || 200, total = first.total || (first.data || []).length, jobs = [];
+      for (var off = size; off < total; off += size) jobs.push(page(off));
+      return Promise.all(jobs).then(function (rest) { return [first].concat(rest).reduce(function (a, p) { return a.concat((p.data || []).map(function (r) { var v = function (x) { return x === null || x === undefined || String(x).toLowerCase() === 'null' ? '' : x; }; return { name: r.nm, setCode: r.se, type: r.ty, tags: v(r.tg), energy: v(r.en), might: v(r.mi), power: v(r.po), domain: v(r.do), collectorNum: String(v(r.cn)).replace(/^0*(\d+)/, function (m, d) { return d.length < 2 ? ('0' + d) : d; }), img: r.img, language: r.la }; })); }, []); });
+    }).catch(function () { return []; });
+  };
+  return Promise.all(need.map(one)).then(function (more) { return more.reduce(function (a, b) { return a.concat(b); }, have.slice()); });
+}
+function loadMyDecks(force) {
+  if (MYD.state === 'loading' || (MYD.state === 'done' && !force)) return;
+  MYD.state = 'loading'; MYD.err = '';
+  var local = myLocalDecks();
+  myCloudDecks().catch(function () { MYD.err = 'cloud'; return null; }).then(function (cloud) {
+    MYD.cloud = !!cloud;
+    var byId = {};
+    local.concat(cloud || []).forEach(function (d) { if (!d || !d.cards || typeof d.cards !== 'object') return; var id = String(d.id || d.name || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40); if (!id) return; if (!byId[id] || String(d.updated || '') > String(byId[id].updated || '')) byId[id] = { id: id, name: String(d.name || 'My deck').slice(0, 60), cards: d.cards, updated: d.updated || '' }; });
+    var decks = Object.keys(byId).map(function (k) { return byId[k]; }).sort(function (a, b) { return String(b.updated).localeCompare(String(a.updated)); });
+    var sets = {}; decks.forEach(function (d) { Object.keys(d.cards).forEach(function (k) { sets[k.split('|')[0]] = 1; }); });
+    return myCardsFor(Object.keys(sets)).then(function (cards) {
+      var idx = {};
+      cards.forEach(function (c) { var k = myKeyOf(c), pref = c.language === 'English' ? 2 : 1; if (!idx[k] || pref > idx[k].p) idx[k] = { c: c, p: pref }; });
+      Object.keys(DECKS).forEach(function (k) { if (/^my:/.test(k)) delete DECKS[k]; });
+      MYD.items = decks.map(function (d) {
+        var num = function (x) { return x === '' || x == null || isNaN(+x) ? null : +x; };
+        var snap = { v: 1, name: d.name, cards: Object.keys(d.cards).map(function (k) { var e = idx[k], c = e && e.c, q = d.cards[k] | 0; return c ? { q: q, n: String(c.name || '').replace(/\s+AA$/, ''), t: String(c.type || ''), e: num(c.energy), p: num(c.power), m: num(c.might), d: String(c.domain || ''), g: String(c.tags || ''), img: c.img || '' } : { q: q, n: k, t: '' }; }) };
+        var td = tdFromSnap(snap, 'account'), pl = tdPlayable(td), key = 'my:' + d.id;
+        if (pl.ok) { var spec = tdEngineDeck(td); spec.id = key; spec.label = d.name; spec.blurb = 'Your saved deck (Collection-Bound)'; spec.source = 'Your saved deck (Collection-Bound)'; spec.sideboard = []; DECKS[key] = spec; }
+        return { id: d.id, key: key, name: d.name, td: td, pl: pl, snap: snap };
+      });
+      MYD.state = 'done';
+    });
+  }).catch(function () { MYD.state = 'done'; MYD.err = 'load'; }).then(function () {
+    if (setup && root.querySelector('.rb-setup')) renderSetup();
+    if (!$('.rb-test').hidden && !TD) tdRender();
+  });
+}
+// The "Your saved decks" note under a deck picker: playable decks already show as tiles; the rest open the solo test.
+function myDecksNote() {
+  var link = '<a href="/collection-bound/tracker" style="color:inherit">Collection-Bound tracker</a>';
+  if (MYD.state !== 'done') return '<p class="rb-mini rb-mynote">Looking for your saved decks…</p>';
+  var ok = MYD.items.filter(function (x) { return x.pl.ok; }), no = MYD.items.filter(function (x) { return !x.pl.ok; });
+  var h = '<div class="rb-mynote"><span class="rb-lbl">Your saved decks</span> ';
+  if (!MYD.items.length) h += MYD.signedIn ? 'No decks saved yet. Build one in the <b>Decks</b> tab of the ' + link + '.' : 'Sign in to the ' + link + ' to use the decks saved to your account here (or build one in its <b>Decks</b> tab).';
+  else {
+    h += ok.length ? ok.length + ' of your decks can be played here. Look for <b>Your saved deck</b> in the deck list.' : 'None of your saved decks can be played against an opponent yet.';
+    if (no.length) h += ' The simulator’s rules only cover the cards in its ' + Object.keys(DECKS).filter(function (k) { return k !== 'custom' && !/^my:/.test(k); }).length + ' decks, so these can only be used in the solo deck test: ' + no.map(function (x) { return barBtn(esc(x.name), 'mysolo', 'small ghost', 'data-id="' + esc(x.id) + '"'); }).join(' ');
+    if (!MYD.signedIn) h += ' <span class="rb-mini">Showing decks saved in this browser. Sign in to the ' + link + ' to see the ones saved to your account.</span>';
+  }
+  return h + '</div>';
+}
+function myDeckByKey(id) { return MYD.items.filter(function (x) { return x.id === id; })[0] || null; }
 window.RBUI = { DO: DO, decider: decider, mode: function () { return MODE; }, me: function () { return ME; }, uncover: function () { cover = false; render(); }, match: function () { return MATCH; }, net: function () { return NET; }, ui_setup: function () { return setup; }, finishSetup: finishSetup, startGame: startGame, getState: function () { return S; }, advance: advance, toMenu: toMenu, ui: function () { return ui; }, setDelay: function (n) { ui.delay = n; } };
 mount();
+tdFromHash(); window.addEventListener('hashchange', tdFromHash);
 // Links from the Starter Handbook's Legend Finder: #deck=<id> opens Free Play with that deck
 // already chosen (the player still picks a battlefield, turn order and the Computer's deck).
 try {
@@ -4082,6 +4479,7 @@ try {
     if (!hostHere) {
       startGame(null, 'online-guest', rm[1]);
       var back = null; try { back = JSON.parse(sessionStorage.getItem('rbguest:' + rm[1]) || 'null'); } catch (e) {}
+      if (back && typeof back.d === 'string' && /^my:/.test(back.d) && back.spec && !Object.prototype.hasOwnProperty.call(DECKS, back.d)) { var bs = mySpecOk(back.spec); if (bs) DECKS[back.d] = bs; }
       if (back && typeof back.d === 'string' && Object.prototype.hasOwnProperty.call(DECKS, back.d)) { back.n = cleanName(back.n) || 'Player 2'; setup.d1 = back.d; setup.n1 = back.n; MODE = 'online'; ME = 1; NET = makeNet(rm[1], 1); NET.join(cloneSpec(DECKS[back.d]), back.n); setup.fs = 'wait'; renderSetup(); }
     }
   }

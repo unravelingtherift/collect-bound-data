@@ -7329,6 +7329,21 @@ function deckAskDelete(id){
 function deckDelete(){ const d = deckCur(); if(d) deckAskDelete(d.id); }
 function deckCopyText(){ const d = deckCur(); if(!d) return; const t = deckExportText(d); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(()=>deckFlash('Copied to clipboard'), ()=>deckDownload(deckSlug(d.name)+'.txt', t)); }
 function deckFlash(m){ const e = document.getElementById('dkFlash'); if(e){ e.textContent = m; setTimeout(()=>{ if(e.textContent === m) e.textContent = ''; }, 2500); } }
+// Test in Play Simulator: hand the deck (names, types, costs, Might, domains, pictures) to the simulator page.
+// Sent in the address (#testdeck=...) and kept in this browser, so nothing is uploaded.
+function deckTestInSim(){
+  const d = DECK_STATE.shared || deckCur(); if(!d) return;
+  const cards = Object.keys(d.cards).map(k => {
+    const c = deckCard(k); const q = d.cards[k];
+    if(!c) return { q, n: k, t: '' };
+    const num = x => (x === '' || x === null || x === undefined || isNaN(+x)) ? null : +x;
+    return { q, n: String(c.name||'').replace(/\s+AA$/,''), t: String(c.type||''), e: num(c.energy), p: num(c.power), m: num(c.might), d: String(c.domain||''), g: String(c.tags||''), img: c.img || '', s: c.setCode || '', c: c.collectorNum || '' };
+  });
+  const snap = { v: 1, name: d.name || 'My deck', at: new Date().toISOString(), cards };
+  try{ localStorage.setItem('cb:simtest:v1', JSON.stringify(snap)); }catch(e){}
+  const base = /^app\./.test(location.hostname) || location.protocol === 'file:' ? 'https://www.unravelingtherift.com' : '';
+  location.href = base + '/riftbound-play-tutorial-simulator#testdeck=' + encodeURIComponent(JSON.stringify(snap));
+}
 function deckExportFile(){ const d = deckCur(); if(d) deckDownload(deckSlug(d.name) + '.txt', deckExportText(d)); }
 function deckExportAll(){ deckDownload('collection-bound-decks-' + new Date().toISOString().slice(0,10) + '.json', JSON.stringify({ cbDecks:1, decks: deckData() }, null, 2), 'application/json'); }
 function deckImportOpen(){
@@ -7913,7 +7928,7 @@ function renderDecks(){
       <div class="dk-bar"><i style="width:${st.need ? Math.round(100*st.have/st.need) : 0}%"></i></div>
       ${deckRulesHtml(d, ro)}
       <div class="dk-row">
-        ${ro ? `<button class="dk-btn dk-primary" onclick="deckSharedSave()">Save to my decks</button><button class="dk-btn" onclick="deckSharedClose()">Close</button><span class="dk-dim">Shared deck &middot; checked against your collection</span>` : `<button class="dk-btn" onclick="deckRename()">Rename</button><button class="dk-btn" onclick="deckCopyText()">Copy list</button>
+        ${ro ? `<button class="dk-btn dk-primary" onclick="deckSharedSave()">Save to my decks</button><button class="dk-btn" onclick="deckSharedClose()">Close</button><button class="dk-btn" onclick="deckTestInSim()">Test in Play Simulator</button><span class="dk-dim">Shared deck &middot; checked against your collection</span>` : `<button class="dk-btn dk-primary" onclick="deckTestInSim()" title="Draw test hands and step through turns in the Play Simulator">Test in Play Simulator</button><button class="dk-btn" onclick="deckRename()">Rename</button><button class="dk-btn" onclick="deckCopyText()">Copy list</button>
         <button class="dk-btn" onclick="deckExportFile()">Download .txt</button><button class="dk-btn" onclick="deckShare()">Share link</button><button class="dk-btn dk-danger" onclick="deckDelete()">Delete</button>`}<span id="dkFlash" class="dk-dim"></span></div>
       ${strip}${ro ? '' : (() => { const ls = deckLangsFor(Object.keys(d.cards)); return ls.length > 1 ? `<div class="dk-row dk-langrow"><label class="dk-dim" for="dkLang">Show cards in</label><select id="dkLang" class="dk-input dk-lang" onchange="deckSetLang(this.value)"><option value="">English first</option>${ls.map(x => `<option value="${x.l}"${d.lang === x.l ? ' selected' : ''}>${x.l}</option>`).join('')}</select></div>` : ''; })()}
       ${ro ? '' : `<input class="dk-input" id="dkSearch" placeholder="Search a card to add&hellip;" value="${escapeHtml(DECK_STATE.q)}" autocomplete="off">
