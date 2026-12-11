@@ -1,0 +1,77 @@
+# Posts the next picture + caption from social/queue to Facebook, Instagram and X.
+# Runs twice a day on GitHub's own schedule, so it doesn't need Claude to run.
+# Pause it any time by setting "paused": true in social/settings.json.
+name: Social posts
+
+on:
+  schedule:
+    - cron: '23 17 * * *'   # about 9:23 am Pacific (10:23 am in summer)
+    - cron: '53 1 * * *'    # about 5:53 pm Pacific (6:53 pm in summer)
+  workflow_dispatch:
+    inputs:
+      test:
+        description: 'Test run: show what would post, post nothing'
+        type: boolean
+        default: true
+
+concurrency: social-posts
+
+permissions:
+  contents: write
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the posting log
+        run: |
+          git fetch -q origin social-state && git show origin/social-state:log.json > /tmp/log.json || echo '{}' > /tmp/log.json
+      - name: Post
+        id: post
+        env:
+          SOCIAL_LOG: /tmp/log.json
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.test }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          X_API_KEY: ${{ secrets.X_API_KEY }}
+          X_API_SECRET: ${{ secrets.X_API_SECRET }}
+          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
+          X_ACCESS_SECRET: ${{ secrets.X_ACCESS_SECRET }}
+        run: |
+          pip install -q requests requests-oauthlib
+          python3 tools/social_post.py
+      - name: Save the posting log
+        if: always()
+        run: |
+          [ -f /tmp/log.json ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          mkdir -p /tmp/state && cd /tmp/state
+          git init -q && git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git fetch -q origin social-state && git checkout -q social-state || git checkout -q --orphan social-state
+          cp /tmp/log.json log.json
+          git add log.json
+          git -c user.name="github-actions[bot]" -c user.email="41898283+github-actions[bot]@users.noreply.github.com" commit -qm "Social posting log $(date -u +%F)" || exit 0
+          git push -q origin social-state
+      - name: Email a reminder when the queue is running low
+        if: steps.post.outputs.remaining == '5' || steps.post.outputs.remaining == '2' || steps.post.outputs.remaining == '0'
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          REPORT_EMAIL: ${{ secrets.REPORT_EMAIL }}
+          LEFT: ${{ steps.post.outputs.remaining }}
+        run: |
+          python3 - <<'EOF'
+          import json, os, urllib.request
+          left = int(os.environ['LEFT'])
+          msg = ('The social post queue is empty, so nothing will post until new posts are added.' if left == 0
+                 else f'Only {left} social posts are left in the queue (about {(left + 1) // 2} days).')
+          body = msg + '\n\nAsk Claude for the next batch, or upload your own picture + caption to social/queue on GitHub.'
+          req = urllib.request.Request('https://api.resend.com/emails', method='POST',
+              data=json.dumps({'from': 'Collection-Bound <updates@unravelingtherift.com>', 'to': [os.environ['REPORT_EMAIL']],
+                               'subject': 'Social posts: queue running low', 'text': body}).encode(),
+              headers={'Authorization': 'Bearer ' + os.environ['RESEND_API_KEY'], 'Content-Type': 'application/json'})
+          urllib.request.urlopen(req, timeout=30)
+          print('Reminder sent.')
+          EOF

@@ -1,0 +1,9 @@
+{
+ "paused": false,
+ "posts_per_day": 2,
+ "platforms": {
+  "facebook": true,
+  "instagram": true,
+  "x": true
+ }
+}
