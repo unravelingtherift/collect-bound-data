@@ -7463,7 +7463,7 @@ function deckFindTiles(src){
   while(st.length){ const i = st.pop(); if(seen[i] || m[i]) continue; seen[i] = 1; const xx = i % W; if(xx > 0) st.push(i-1); if(xx < W-1) st.push(i+1); if(i >= W) st.push(i-W); if(i < N-W) st.push(i+W); }
   for(let i = 0; i < N; i++) if(!seen[i]) m[i] = 1;
   m = deckMorph(deckMorph(m, W, H, 2, false), W, H, 2, true);
-  const lab = new Int32Array(N), out = []; let id = 0;
+  const lab = new Int32Array(N), out = [], big = []; let id = 0;
   for(let i0 = 0; i0 < N; i0++){
     if(!m[i0] || lab[i0]) continue;
     id++; let x0 = W, x1 = 0, y0 = H, y1 = 0, cnt = 0; const q = [i0]; lab[i0] = id;
@@ -7471,10 +7471,12 @@ function deckFindTiles(src){
       if(xx < x0) x0 = xx; if(xx > x1) x1 = xx; if(yy < y0) y0 = yy; if(yy > y1) y1 = yy;
       for(const j of [xx > 0 ? i-1 : -1, xx < W-1 ? i+1 : -1, i-W, i+W]) if(j >= 0 && j < N && m[j] && !lab[j]){ lab[j] = id; q.push(j); } }
     const w = x1 - x0 + 1, h = y1 - y0 + 1, r = w / h;
-    if(w < W * 0.06 || cnt / (w * h) < 0.8) continue;
-    if((r > 0.6 && r < 0.85) || (r > 1.2 && r < 1.7)) out.push({ x: x0 / s, y: y0 / s, w: w / s, h: h / s, land: r > 1 });
+    if(w < W * 0.06) continue;
+    const fill = cnt / (w * h), cardShaped = (r > 0.6 && r < 0.85) || (r > 1.2 && r < 1.7);
+    if(fill >= 0.8 && cardShaped){ out.push({ x: x0 / s, y: y0 / s, w: w / s, h: h / s, land: r > 1 }); continue; }
+    if(w >= W * 0.15 && w <= W * 0.95 && h >= W * 0.15 && fill >= 0.35) big.push({ x: x0 / s, y: y0 / s, w: w / s, h: h / s });
   }
-  const tiles = out.slice(0, 120); deckGridFill(tiles, m, W, H, s); return tiles;
+  const tiles = out.slice(0, 120); deckGridFill(tiles, m, W, H, s); tiles.big = big.slice(0, 4); return tiles;
 }
 // A card partly covered by something (a petal, a sticker) can be missed above. If the cards sit
 // in a grid, look again at empty grid spots that aren't plain background; the art matcher decides.
@@ -7512,6 +7514,50 @@ function deckArtMatch(art, ft){
   }
   if(best < 0 || !(bd < 22 && (bd < 8 || sd / bd > 2.5))) return null;
   return art.keys[best];
+}
+// Legends and champions are often shown large and tilted at the top of a deck picture (sometimes
+// overlapping). Search each large area for card-shaped boxes at small angles and match them against
+// Legend and Champion artwork only. Returns up to 2 non-overlapping matches.
+function deckTiltSearch(src, art, area){
+  const idx = deckIndex(), n = art.n, sc = art.scale;
+  const pool = []; for(let k = 0; k < art.keys.length; k++){ if(art.land[k] === '1') continue; const c = deckCard(art.keys[k]); if(c && /legend|champion/i.test(String(c.type || ''))) pool.push(k); }
+  if(!pool.length) return [];
+  const W = 60, H = 84, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
+  const res = [];
+  for(const hf of [0.86, 0.93, 1.0]){
+    const ch = area.h * hf, cw = ch * 0.716; if(cw > area.w * 1.05) continue;
+    for(let a = -16; a <= 16; a += 2){
+      const r = a * Math.PI / 180;
+      for(let cx = area.x + cw * 0.4; cx <= area.x + area.w - cw * 0.4; cx += cw / 7){
+        for(let cy = area.y + area.h * 0.44; cy <= area.y + area.h * 0.56 + 0.1; cy += area.h * 0.06){
+          x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, H);
+          x.translate(W / 2, H / 2); x.scale(W / cw, H / ch); x.rotate(-r); x.translate(-cx, -cy);
+          x.drawImage(src, 0, 0);
+          const ft = deckArtFeature(cv, { x: 0, y: 0, w: W, h: H });
+          let bk = -1, bd = 1e9, sd = 1e9;
+          for(const k of pool){ let d = 0; const o = k * n; for(let i = 0; i < n; i++){ const e = ft.v[i] * sc - art.f[o + i]; d += e * e; if(d > sd * sc * sc) break; } d /= sc * sc; if(d < bd){ sd = bd; bd = d; bk = k; } else if(d < sd) sd = d; }
+          if(bk >= 0) res.push({ d: bd, ratio: sd / bd, key: art.keys[bk], cx, cw });
+        }
+      }
+    }
+  }
+  res.sort((p, q) => p.d - q.d);
+  const picks = [];
+  for(const r of res){
+    if(picks.some(p => Math.abs(p.cx - r.cx) < r.cw * 0.6)) continue;
+    if(r.d < 25 && r.ratio > 1.8) picks.push(r);
+    if(picks.length >= 2) break;
+  }
+  return picks;
+}
+// The Legend always matches the champion. If only the champion's art could be matched, pick that champion's Legend.
+function deckLegendForChampion(champKey){
+  const idx = deckIndex(), ch = deckCard(champKey); if(!ch) return null;
+  const champ = String(ch.name || '').split(',')[0].trim().toLowerCase(); if(!champ) return null;
+  const tagHas = c => String(c.tags || '').split(/[,\n]/).some(t => t.trim().toLowerCase() === champ);
+  const ls = [...idx.byKey.entries()].map(([k, e]) => [k, e.card]).filter(([k, c]) => /legend/i.test(String(c.type || '')) && tagHas(c));
+  ls.sort((a, b) => (/overnumber|showcase|signature/i.test(String(a[1].rarity || '')) - /overnumber|showcase|signature/i.test(String(b[1].rarity || ''))) || String(a[1].collectorNum).localeCompare(String(b[1].collectorNum), undefined, { numeric: true }));
+  return ls.length ? ls[0][0] : null;
 }
 // Read an "x2" / "x3" badge in the card's bottom-right corner (orange badge style). Default 1.
 async function deckBadgeCount(src, b, worker){
@@ -7583,6 +7629,19 @@ async function deckReadPicture(file){
     const key = deckArtMatch(art, deckArtFeature(src, ins));
     if(key && idx.byKey.has(key)) found.push(Object.assign(t, { key, box: ins })); else if(!t.guess) unmatched++;
   }
+  // Large tilted cards (Legend / Champion) at the top of a deck picture.
+  let legendGuess = '';
+  if(art && tiles.big && tiles.big.length && found.length >= 3){
+    const picks = []; tiles.big.forEach(area => deckTiltSearch(src, art, area).forEach(p => picks.push(p)));
+    const keys = [...new Set(picks.map(p => p.key))];
+    const isLegend = k => /legend/i.test(String((deckCard(k) || {}).type || ''));
+    keys.forEach(k => found.unshift({ key: k, qty: 1, fixed: true, land: false }));
+    if(!keys.some(isLegend)){
+      const champ = keys.find(k => /champion/i.test(String((deckCard(k) || {}).type || '')));
+      const lk = champ && deckLegendForChampion(champ);
+      if(lk){ found.unshift({ key: lk, qty: 1, fixed: true, land: false }); const lc = deckCard(lk); legendGuess = lc ? deckDisplayName(lc) : lk; }
+    }
+  }
   if(found.length < 3){
     // Not a picture of cards (or too few): read card names instead.
     try{
@@ -7596,9 +7655,9 @@ async function deckReadPicture(file){
   rep.textContent = 'Found ' + found.length + ' cards. Reading how many of each…';
   let worker = null;
   try{ const T = await deckOcrLib(); worker = await T.createWorker('eng'); await worker.setParameters({ tessedit_char_whitelist: 'x0123456789', tessedit_pageseg_mode: '7' }); }catch(e){ worker = null; }
-  for(const t of found) t.qty = t.land ? 1 : await deckBadgeCount(src, t.box, worker);
+  for(const t of found) if(!t.fixed) t.qty = t.land ? 1 : await deckBadgeCount(src, t.box, worker);
   try{ if(worker) await worker.terminate(); }catch(e){}
-  deckSideboardSplit(found);
+  deckSideboardSplit(found.filter(t => !t.fixed));
   const sum = list => { const m = new Map(); list.forEach(t => m.set(t.key, (m.get(t.key) || 0) + t.qty)); return [...m].map(([k, q]) => { const c = deckCard(k); const [se, nu] = k.split('|'); return q + ' ' + se + '-' + nu + ' ' + (c ? deckDisplayName(c) : ''); }); };
   // The sideboard is always part of the deck (main deck and sideboard cards are added together).
   const sideN = found.filter(t => t.side).reduce((a, t) => a + t.qty, 0);
@@ -7609,7 +7668,9 @@ async function deckReadPicture(file){
   rep.innerHTML = deckPicLangAsk([...new Set(found.map(t => t.key))]) + 'Found <b>' + total + '</b> cards (' + main.length + ' different) from the picture.' +
     (sideN ? ' That includes the sideboard (' + sideN + ' card' + (sideN === 1 ? '' : 's') + ').' : '') +
     (unmatched ? ' <b>' + unmatched + '</b> card' + (unmatched === 1 ? '' : 's') + ' could not be matched.' : '') +
-    '<br>Legends, champions and runes shown large or tilted aren\'t read yet, so add those with search after importing. Check the counts above, then press <b>Import</b>.';
+    (legendGuess ? '<br>The Legend in the picture didn\'t match exactly (it may be a special version), so we added <b>' + escapeHtml(legendGuess) + '</b> for your champion. Check it\'s the right version.'
+      : (found.some(f => f.fixed && /legend/i.test(String((deckCard(f.key) || {}).type || ''))) ? '' : '<br>No Legend was found in the picture, so add it with search after importing.')) +
+    '<br>Runes aren\'t read from pictures yet, so add those with search after importing. Check the counts above, then press <b>Import</b>.';
 }
 function deckPicFill(main, side){
   const ta = document.getElementById('dkImpText'); ta.value = (ta.value.trim() && !/^\uFFFD?PNG|IHDR|JFIF/.test(ta.value) ? ta.value.trim() + '\n' : '') + main.join('\n');
