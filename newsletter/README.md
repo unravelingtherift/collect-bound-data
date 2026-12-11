@@ -15,3 +15,7 @@ Files starting with `_` (like `_example.md`) and this README are never sent.
 File layout: `subject:`, `preview:` and `topic:` lines (topic = a topic name from
 Resend's Topics tab), then a line with `---`, then the email body.
 The footer (no-tracking note, mailing address, Unsubscribe link, Riot fan-site line) is added automatically.
+
+Emails are always a white card with dark text, so they stay readable when a phone
+mail app is in dark mode. The workflow checks this before every test or send and
+stops if it's missing, so don't remove those colors from `tools/newsletter.py`.
