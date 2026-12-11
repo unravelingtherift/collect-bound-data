@@ -47,6 +47,7 @@ jobs:
         if: steps.check.outputs.changed == 'true'
         run: |
           python3 handbook/tools/build_legend_finder.py | tee build.txt
+          python3 tools/build_deck_suggestions.py
           node handbook/tools/validate.mjs
           npm install --no-save --no-package-lock playwright@1.49.1 >/dev/null
           npx playwright install --with-deps chromium >/dev/null
@@ -90,7 +91,7 @@ jobs:
                   pr = None
                   branch += '-auto'
           sh('git', 'checkout', '-q', '-B', branch)
-          sh('git', 'add', 'handbook/data/riot-top-decks.json', 'handbook/riftbound-starter-handbook.html')
+          sh('git', 'add', 'handbook/data/riot-top-decks.json', 'handbook/riftbound-starter-handbook.html', 'tracker-data/deck-suggestions.json')
           sh('git', 'commit', '-qm', f'Legend Finder: new Riot tournament data ({summary})')
           sh('git', 'push', '-q', '-f', 'origin', branch)
 

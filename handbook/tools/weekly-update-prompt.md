@@ -42,6 +42,11 @@ blocked site. If a post can't be loaded, log it as skipped and say so in the pul
   content. The existing pattern is a small "Source:" line using class `src-link`, and Path to
   Worlds items take a `source:{label,url}` field. For a regional post, link the regional-language page.
 - Update anything the new post makes outdated (dates, counts, ban lists), not just append.
+- Bans and errata go in as flip cards with the card's picture, under the set the card comes from,
+  in the same format as the existing ones. Never as a paragraph or announcement box.
+- When Riot bans or unbans cards, also update `tracker-data/legality.json` (the Collection-Bound
+  tracker's ban list): one entry per card with its `SET-number` keys, `formats` and `since` date,
+  and add the Riot post to `sources`. Keep its 1-space indent.
 - Clearly label playtests, previews and "subject to change" items as such. Don't state anything
   the post doesn't support.
 - Don't restructure or restyle unrelated parts of the page. Keep the layout lock described in the README.
@@ -56,6 +61,7 @@ Add each post to the `posts` list at the top of `handbook/riot-posts-reviewed.js
 
 Run `node handbook/tools/validate.mjs` and fix any failure. If you changed the Legend Finder's
 inputs (ban list or decks), also run `python3 handbook/tools/build_legend_finder.py`.
+If Riot posted new tournament decklists, also run `python3 tools/build_deck_suggestions.py`.
 
 ## 6. Write the pull request text
 

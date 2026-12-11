@@ -92,7 +92,7 @@ jobs:
           claude_args: >-
             --permission-mode acceptEdits
             --max-turns 80
-            --allowedTools "Read,Edit,Write,Glob,Grep,WebFetch,WebSearch,Bash(node handbook/tools/validate.mjs),Bash(python3 handbook/tools/build_legend_finder.py)"
+            --allowedTools "Read,Edit,Write,Glob,Grep,WebFetch,WebSearch,Bash(node handbook/tools/validate.mjs),Bash(python3 handbook/tools/build_legend_finder.py),Bash(python3 tools/build_deck_suggestions.py)"
 
       - name: Check the page and open or update the pull request
         id: pr
@@ -120,7 +120,7 @@ jobs:
             echo "_Made by the Weekly handbook update workflow on GitHub. The handbook check passed before this was opened._"
           } > /tmp/body.md
           git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
-          git add handbook/riot-posts-reviewed.json handbook/riftbound-starter-handbook.html handbook/data
+          git add handbook/riot-posts-reviewed.json handbook/riftbound-starter-handbook.html handbook/data tracker-data/legality.json tracker-data/deck-suggestions.json
           git commit -qm "$title" -m "Co-Authored-By: Claude <noreply@anthropic.com>"
           git push -q origin "$branch"
           pr="${{ steps.branch.outputs.pr }}"

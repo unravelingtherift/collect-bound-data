@@ -7070,6 +7070,8 @@ function deckParse(text){
     let line = raw.trim(); if(!line) return;
     if(/^(\/\/|#)/.test(line)) return;
     if(/^[A-Za-z ]+:\s*$/.test(line)) return;
+    // section headings from deck sites: Legend, Champion, Units (15), Sideboard ...
+    if(/^(legend|champion|chosen champion|main|main deck|units?|spells?|gear|battlefields?|runes?|rune deck|sideboard|signature cards?)\s*(\(\d+\))?\s*:?$/i.test(line)) return;
     let qty = 1, m;
     if((m = line.match(/^(\d+)\s*x?\s+(.+)$/i))){ qty = +m[1]; line = m[2]; }
     else if((m = line.match(/^(.+?)\s+x\s*(\d+)$/i))){ qty = +m[2]; line = m[1]; }
@@ -7083,6 +7085,11 @@ function deckParse(text){
         const plain = list.find(c => /^\d+$/.test(c.collectorNum) && !/showcase|overnumber|signature|ultimate/i.test(String(c.rarity||''))) || list[0];
         key = deckKeyOf(plain);
       }
+    }
+    if(!key && line.indexOf(', ') > 0){ // Legends are often written "Ziggs, Hexplosives Expert"; the card is named "Hexplosives Expert"
+      const champ = line.slice(0, line.indexOf(', ')).trim(), title = line.slice(line.indexOf(', ') + 2);
+      const leg = (idx.byName.get(deckNorm(title)) || []).filter(c => /^Legend/.test(String(c.type)) && deckNorm(String(c.tags||'').split(',')[0]) === deckNorm(champ));
+      if(leg.length) key = deckKeyOf(leg.find(c => /^\d+$/.test(c.collectorNum)) || leg[0]);
     }
     if(key){ cards[key] = Math.min(99, (cards[key]||0) + qty); found += qty; }
     else missing.push(raw.trim());
@@ -7226,6 +7233,24 @@ function deckSharedClose(keep){ DECK_STATE.shared = null; try{ history.replaceSt
       const m = (location.hash || '').match(/(?:^|[#&])deck=([A-Za-z0-9_-]+)/); const d = m && deckDecode(m[1]);
       if(d){ DECK_STATE.shared = d; switchTab('tabDecksBtn'); }
     }
+  }, 500);
+})();
+// Links from the Starter Handbook's Legend Finder: #card=SET-NUMBER opens that card
+// (English printing) in the Card Sets tab, so visitors can see it, its price and other languages.
+(function(){
+  const m = (location.hash || '').match(/card=([A-Za-z0-9]+)-([A-Za-z0-9]+)/);
+  if(!m) return;
+  const set = m[1].toUpperCase(), num = m[2].toLowerCase().replace(/^0+(?=\d)/,'');
+  let tries = 0;
+  const t = setInterval(() => {
+    if(++tries > 80){ clearInterval(t); return; }
+    if(typeof openCardModal !== 'function' || !CARDS.length) return;
+    clearInterval(t);
+    const same = c => String(c.setCode||'').toUpperCase() === set && String(c.collectorNum||'').toLowerCase().replace(/^0+(?=\d)/,'') === num;
+    const card = CARDS.find(c => same(c) && c.language === 'English') || CARDS.find(same);
+    if(!card) return;
+    if(typeof switchTab === 'function' && document.getElementById('tabSetBtn')) switchTab('tabSetBtn');
+    openCardModal(card.id);
   }, 500);
 })();
 function deckMoney(n){ return '$' + (Number(n)||0).toFixed(2); }
@@ -7599,9 +7624,10 @@ function deckImportGo(){
   const d = deckNew((document.getElementById('dkImpName').value || '').trim() || 'Imported deck'); if(!d) return;
   if(DECK_PIC_LANG) d.lang = DECK_PIC_LANG;
   d.cards = res.cards; d.updated = new Date().toISOString(); deckPersist(); renderDecks();
+  const rules = deckRulesSummary(d), fine = /follows Riot/.test(rules);
   if(res.missing.length){
-    rep.innerHTML = 'Imported ' + res.found + ' cards. <b>' + res.missing.length + ' line(s) not matched:</b><br>' + res.missing.slice(0,30).map(escapeHtml).join('<br>');
-  } else { rep.textContent = 'Imported ' + res.found + ' cards.'; setTimeout(closeModal, 900); }
+    rep.innerHTML = 'Imported ' + res.found + ' cards. <b>' + res.missing.length + ' line(s) not matched:</b><br>' + res.missing.slice(0,30).map(escapeHtml).join('<br>') + '<br>' + escapeHtml(rules);
+  } else { rep.textContent = 'Imported ' + res.found + ' cards.' + rules; if(fine) setTimeout(closeModal, 900); else rep.insertAdjacentHTML('beforeend', ' <button class="dk-btn" onclick="closeModal()">See the deck</button>'); }
 }
 function deckSearchHtml(d){
   const q = deckNorm(DECK_STATE.q); if(q.length < 2) return '';
@@ -7611,6 +7637,160 @@ function deckSearchHtml(d){
   return out.map(x => { const n = (d && d.cards[x.k]) || 0;
     return `<button class="dk-hit" data-k="${escapeHtml(x.k)}" data-anchor="hit|${escapeHtml(x.k)}" onclick="deckAdd(this.dataset.k,1,this)">${x.c.img ? `<img src="${escapeHtml(x.c.img)}" alt="" loading="lazy">` : ''}<span>${escapeHtml(deckDisplayName(x.c))}<small>${escapeHtml(x.c.setCode)} ${escapeHtml(x.c.collectorNum||'')}</small></span>${n ? `<em class="dk-hit-n" title="In this deck">${n}</em>` : ''}<b>+</b></button>`; }).join('');
 }
+/* ---------- Riot's deck rules (Core Rules deck construction + Tournament Rules 601, Constructed) ----------
+   1 Legend · a Chosen Champion that matches the Legend · a 40-card Main Deck (the Champion counts) ·
+   at most 3 copies of a card · every card in the Legend's domains · at most 3 Signature cards, for the
+   Legend's champion · 12 runes in the Legend's domains · 3 battlefields with different names ·
+   a sideboard of up to 10 cards · no banned cards.
+   This tab stores a deck as one list, so cards past the 40 are treated as the sideboard. */
+const DECK_RULES = { main: 40, copies: 3, signature: 3, runes: 12, battlefields: 3, sideboard: 10 };
+let DECK_SUGG = null, DECK_SUGG_LOADING = false;
+function deckLoadSuggestions(){
+  if(DECK_SUGG || DECK_SUGG_LOADING) return;
+  DECK_SUGG_LOADING = true;
+  fetch(ghUrl('tracker-data/deck-suggestions.json')).then(r => r.ok ? r.json() : null).then(j => { DECK_SUGG = (j && j.legends) || {}; renderDecks(); })
+    .catch(() => { DECK_SUGG = {}; });
+}
+function deckSplit(list){ return String(list || '').split(',').map(s => s.trim()).filter(Boolean); }
+function deckKind(c){
+  const t = String(c && c.type || '');
+  if(/^Legend/.test(t)) return 'legend';
+  if(/^Rune/.test(t)) return 'rune';
+  if(/^Battlefield/.test(t)) return 'battlefield';
+  if(/token/i.test(t)) return 'token';
+  return 'main';
+}
+function deckChampOf(c){ return String(c && c.name || '').split(',')[0].trim(); }
+function deckBannedCard(c){ if(c && c.banned) return true; const l = typeof legalityOf === 'function' ? legalityOf(c, 'card') : null; return !!(l && l.status === 'banned' && (l.ban.formats || []).indexOf('Standard') >= 0); }
+function deckPlainKeyFor(name){ // the regular printing of a card, by name
+  const list = deckIndex().byName.get(deckNorm(name)); if(!list || !list.length) return null;
+  const plain = list.find(c => /^\d+$/.test(c.collectorNum) && !/showcase|overnumber|signature|ultimate/i.test(String(c.rarity||''))) || list[0];
+  return deckKeyOf(plain);
+}
+function deckRules(d){
+  const keys = Object.keys(d.cards), byKind = { legend:[], rune:[], battlefield:[], token:[], main:[] };
+  keys.forEach(k => { const c = deckCard(k); if(c) byKind[deckKind(c)].push({ k, c, n: d.cards[k] }); });
+  const sum = a => a.reduce((t, x) => t + x.n, 0);
+  const legends = byKind.legend, leg = legends.length === 1 && legends[0].n === 1 ? legends[0].c : (legends[0] ? legends[0].c : null);
+  const champ = leg ? (deckSplit(leg.tags)[0] || '') : '';
+  const doms = leg ? deckSplit(leg.domain).filter(x => x !== 'Colorless') : [];
+  const inDoms = c => !leg || deckSplit(c.domain).every(x => x === 'Colorless' || doms.indexOf(x) >= 0);
+  const out = { leg, champ, doms, checks: [], short: 0, mainCount: sum(byKind.main), runeCount: sum(byKind.rune), bfCount: sum(byKind.battlefield), byKind };
+  const add = (ok, text, fix) => out.checks.push({ ok, text, fix: fix || '' });
+  // Legend
+  if(!legends.length) add(false, 'No Legend yet.', 'Every deck needs exactly 1 Legend. It decides your champion and your two domains. Search for your Legend above and add it.');
+  else if(sum(legends) > 1) add(false, 'This deck has ' + sum(legends) + ' Legends.', 'A deck uses exactly 1 Legend. Remove the extra ones.');
+  else add(true, 'Legend: ' + deckDisplayName(leg) + (doms.length ? ' (' + doms.join(' / ') + ')' : ''));
+  // Chosen Champion
+  const champs = byKind.main.filter(x => /Champion/.test(String(x.c.type)) && champ && deckChampOf(x.c) === champ);
+  if(leg) add(!!champs.length, champs.length ? 'Chosen Champion: ' + deckDisplayName(champs[0].c) : 'No ' + champ + ' champion card.', champs.length ? '' : 'Your Chosen Champion must be a ' + champ + ' champion unit (it counts toward your 40 cards).');
+  // Main deck size (the champion counts)
+  const m = out.mainCount, side = Math.max(0, m - DECK_RULES.main);
+  if(m < DECK_RULES.main){ out.short = DECK_RULES.main - m; add(false, 'Main Deck: ' + m + ' of 40 cards.', 'Add ' + out.short + ' more card' + (out.short === 1 ? '' : 's') + '. Riot’s rules need exactly 40 (your Chosen Champion counts).'); }
+  else if(side > DECK_RULES.sideboard) add(false, 'Main Deck and sideboard: ' + m + ' cards.', 'That’s ' + (side - DECK_RULES.sideboard) + ' too many. A deck is 40 cards plus a sideboard of up to 10.');
+  else add(true, 'Main Deck: 40 cards' + (side ? ' + ' + side + '-card sideboard' : '') + '.');
+  // Copies (by card name, main deck and sideboard together)
+  const names = {}; byKind.main.forEach(x => { const nn = deckNorm(x.c.name); names[nn] = names[nn] || { name: x.c.name, n: 0 }; names[nn].n += x.n; });
+  const over = Object.keys(names).map(k => names[k]).filter(x => x.n > DECK_RULES.copies);
+  add(!over.length, over.length ? 'Too many copies: ' + over.map(x => x.n + '× ' + x.name).join(', ') + '.' : 'No more than 3 copies of any card.', over.length ? 'You can play at most 3 copies of a card (main deck and sideboard together).' : '');
+  // Domains
+  if(leg){
+    const off = byKind.main.concat(byKind.rune).filter(x => !inDoms(x.c));
+    add(!off.length, off.length ? 'Outside ' + doms.join(' / ') + ': ' + off.map(x => x.c.name).join(', ') + '.' : 'Every card is in your Legend’s domains.', off.length ? 'Cards must be ' + doms.join(' or ') + ' (or colorless).' : '');
+  }
+  // Signature cards
+  const sig = byKind.main.filter(x => /Signature/.test(String(x.c.type)));
+  if(sig.length){
+    const wrong = sig.filter(x => champ && deckSplit(x.c.tags).indexOf(champ) < 0), sn = sum(sig);
+    add(sn <= DECK_RULES.signature && !wrong.length, 'Signature cards: ' + sn + '.', sn > DECK_RULES.signature ? 'You can play at most 3 Signature cards.' : (wrong.length ? 'Signature cards must be ' + champ + '’s: remove ' + wrong.map(x => x.c.name).join(', ') + '.' : ''));
+  }
+  // Runes
+  const r = out.runeCount;
+  add(r === DECK_RULES.runes, 'Runes: ' + r + ' of 12.', r === DECK_RULES.runes ? '' : (r < 12 ? 'Add ' + (12 - r) + ' rune' + (12 - r === 1 ? '' : 's') : 'Remove ' + (r - 12) + ' rune' + (r - 12 === 1 ? '' : 's')) + '. A Rune Deck is exactly 12 runes from your Legend’s domains.');
+  // Battlefields
+  const b = out.bfCount, bfDup = byKind.battlefield.some(x => x.n > 1);
+  add(b === DECK_RULES.battlefields && !bfDup, 'Battlefields: ' + b + ' of 3.', b === 3 && !bfDup ? '' : (bfDup ? 'Your 3 battlefields must all have different names. ' : '') + (b < 3 ? 'Add ' + (3 - b) + ' battlefield' + (3 - b === 1 ? '' : 's') + '.' : (b > 3 ? 'Remove ' + (b - 3) + '.' : '')));
+  // Bans
+  const banned = keys.map(k => deckCard(k)).filter(c => c && deckBannedCard(c));
+  add(!banned.length, banned.length ? 'Banned: ' + banned.map(c => c.name).join(', ') + '.' : 'No banned cards.', banned.length ? 'Banned cards can’t be played in Standard. Swap them for the suggestions below.' : '');
+  out.ok = out.checks.every(x => x.ok);
+  out.inDoms = inDoms;
+  return out;
+}
+function deckSuggestions(d, R, want){ // cards Riot's lists for this Legend play that this deck could add
+  if(!R.leg || !DECK_SUGG) return null;
+  const e = DECK_SUGG[deckNorm(R.leg.name).replace(/\s+aa$/, '')]; if(!e) return null;
+  const have = {}; Object.keys(d.cards).forEach(k => { const c = deckCard(k); if(c) have[deckNorm(c.name)] = (have[deckNorm(c.name)] || 0) + d.cards[k]; });
+  const out = []; let left = want;
+  for(const [name, lists, copies] of e.cards){
+    if(left <= 0) break;
+    const k = deckPlainKeyFor(name); const c = k && deckCard(k); if(!c || deckKind(c) !== 'main' || deckBannedCard(c) || !R.inDoms(c)) continue;
+    const room = Math.min(copies, DECK_RULES.copies) - (have[deckNorm(name)] || 0); if(room <= 0) continue;
+    const n = Math.min(room, left); left -= n;
+    out.push({ k, c, n, why: e.source === 'tournament' ? 'in ' + lists + ' of ' + e.lists + ' Riot tournament list' + (e.lists === 1 ? '' : 's') : 'in Riot’s ' + e.champion + ' preconstructed deck' });
+  }
+  return { list: out, lists: e.lists, source: e.source };
+}
+function deckAddMany(pairs){ // [[key, n], ...]
+  const d = deckCur(); if(!d) return;
+  pairs.forEach(([k, n]) => { d.cards[k] = Math.min(99, (d.cards[k] || 0) + n); });
+  d.updated = new Date().toISOString(); deckPersist(); renderDecks();
+}
+function deckRuneKey(dom){
+  let best = null; CARDS.forEach(c => { if(/^Rune/.test(String(c.type)) && c.domain === dom && /^\d+$/.test(String(c.collectorNum)) && (!best || (c.language === 'English' && best.language !== 'English'))) best = c; });
+  return best ? deckKeyOf(best) : null;
+}
+function deckRulesHtml(d, ro){
+  if(!d || !Object.keys(d.cards).length) return '';
+  deckLoadSuggestions();
+  const R = deckRules(d);
+  const row = x => `<li class="${x.ok ? 'ok' : 'bad'}"><span class="dk-ri">${x.ok ? '&#10003;' : '&#33;'}</span><span><b>${escapeHtml(x.text)}</b>${x.fix ? ' ' + escapeHtml(x.fix) : ''}</span></li>`;
+  let help = '';
+  if(!ro && R.leg){
+    // Missing Chosen Champion: offer this Legend's champion cards
+    if(!R.checks.some(x => /^Chosen Champion/.test(x.text))){
+      const seen = new Set(); const opts = [];
+      CARDS.forEach(c => { if(/Champion/.test(String(c.type)) && deckChampOf(c) === R.champ && c.language === 'English' && /^\d+$/.test(String(c.collectorNum)) && !seen.has(c.name) && !deckBannedCard(c)){ seen.add(c.name); opts.push(c); } });
+      if(opts.length) help += `<div class="dk-sugg"><b>${escapeHtml(R.champ)} champion cards you can choose:</b>${opts.slice(0, 6).map(c => `<button class="dk-btn" data-k="${escapeHtml(deckKeyOf(c))}" onclick="deckAdd(this.dataset.k,1,this)">+ ${escapeHtml(deckDisplayName(c))}</button>`).join('')}</div>`;
+    }
+    // Runes: one tap for an even split of the Legend's two domains
+    if(R.runeCount < DECK_RULES.runes && R.doms.length){
+      const need = DECK_RULES.runes - R.runeCount, split = R.doms.map((dm, i) => [deckRuneKey(dm), Math.floor(need / R.doms.length) + (i < need % R.doms.length ? 1 : 0)]).filter(p => p[0] && p[1]);
+      if(split.length) help += `<div class="dk-sugg"><b>Runes:</b><button class="dk-btn" data-pairs="${escapeHtml(JSON.stringify(split))}" onclick="deckAddMany(JSON.parse(this.dataset.pairs))">+ ${split.map(p => p[1] + ' ' + escapeHtml(deckCard(p[0]).name)).join(' + ')}</button><span class="dk-dim">Change the split later with the &minus; / + buttons.</span></div>`;
+    }
+    // Battlefields: the ones Riot's lists for this Legend use most (not banned, not already in the deck)
+    if(R.bfCount < DECK_RULES.battlefields && DECK_SUGG){
+      const e = DECK_SUGG[deckNorm(R.leg.name).replace(/\s+aa$/, '')], haveBf = new Set(R.byKind.battlefield.map(x => deckNorm(x.c.name)));
+      const bfs = ((e && e.battlefields) || []).map(([nm, k]) => ({ k: deckPlainKeyFor(nm), nm, n: k })).filter(x => x.k && deckCard(x.k) && deckKind(deckCard(x.k)) === 'battlefield' && !deckBannedCard(deckCard(x.k)) && !haveBf.has(deckNorm(x.nm))).slice(0, 5);
+      if(bfs.length) help += `<div class="dk-sugg"><b>Battlefields Riot’s ${escapeHtml(R.champ)} lists use:</b>${bfs.map(x => `<button class="dk-btn" data-k="${escapeHtml(x.k)}" onclick="deckAdd(this.dataset.k,1,this)">+ ${escapeHtml(x.nm)} <small class="dk-dim">(${x.n} list${x.n === 1 ? '' : 's'})</small></button>`).join('')}</div>`;
+    }
+    // Short of 40 or banned cards: what Riot's lists for this Legend play
+    // Banned or off-domain cards: one tap to take them out
+    const bad = R.byKind.main.concat(R.byKind.rune, R.byKind.battlefield).filter(x => deckBannedCard(x.c) || (x.c && !R.inDoms(x.c) && deckKind(x.c) !== 'battlefield'));
+    if(bad.length) help += `<div class="dk-sugg"><b>Take out:</b>${bad.map(x => `<button class="dk-btn dk-danger" data-k="${escapeHtml(x.k)}" onclick="deckAdd(this.dataset.k,-99,this)">&minus; ${x.n}&times; ${escapeHtml(deckDisplayName(x.c))} <small class="dk-dim">(${deckBannedCard(x.c) ? 'banned' : 'outside ' + escapeHtml(R.doms.join(' / '))})</small></button>`).join('')}</div>`;
+    const badMain = R.byKind.main.filter(x => deckBannedCard(x.c) || !R.inDoms(x.c)).reduce((t, x) => t + x.n, 0);
+    const want = Math.max(0, DECK_RULES.main - (R.mainCount - badMain));
+    if(want > 0){
+      const S = deckSuggestions(d, R, want);
+      if(!DECK_SUGG) help += '<div class="dk-sugg dk-dim">Finding cards that could help&hellip;</div>';
+      else if(S && S.list.length){
+        help += `<div class="dk-sugg"><b>Cards that might help</b> <span class="dk-dim">${S.source === 'tournament' ? 'From Riot’s ' + S.lists + ' tournament list' + (S.lists === 1 ? '' : 's') + ' for ' + escapeHtml(R.leg.name) : 'From Riot’s preconstructed ' + escapeHtml(R.champ) + ' deck'}, skipping banned cards and cards you already have 3 of. They’re a starting point, not a guaranteed winner.</span>
+          <div class="dk-sugg-list">${S.list.map(x => `<button class="dk-hit" data-k="${escapeHtml(x.k)}" data-n="${x.n}" onclick="deckAddMany([[this.dataset.k, +this.dataset.n]])">${x.c.img ? `<img src="${escapeHtml(x.c.img)}" alt="" loading="lazy">` : ''}<span>+${x.n} ${escapeHtml(deckDisplayName(x.c))}<small>${escapeHtml(x.why)}</small></span></button>`).join('')}</div>
+          ${S.list.length > 1 ? `<button class="dk-btn dk-primary" data-pairs="${escapeHtml(JSON.stringify(S.list.map(x => [x.k, x.n])))}" onclick="deckAddMany(JSON.parse(this.dataset.pairs))">Add all ${S.list.reduce((t, x) => t + x.n, 0)}</button>` : ''}</div>`;
+      } else help += `<div class="dk-sugg dk-dim">Riot hasn’t posted lists for this Legend yet. Search above for ${escapeHtml(R.doms.join(' or '))} cards to fill the deck.</div>`;
+    }
+  }
+  return `<div class="dk-rules ${R.ok ? 'is-ok' : 'is-bad'}"><h4>${R.ok ? '&#10003; Follows Riot’s deck rules' : 'Riot’s deck rules: ' + R.checks.filter(x => !x.ok).length + ' thing' + (R.checks.filter(x => !x.ok).length === 1 ? '' : 's') + ' to fix'}</h4>
+    <ul>${R.checks.map(row).join('')}</ul>${help}
+    <p class="dk-dim dk-rules-src">Constructed rules from Riot’s Core Rules and Tournament Rules: 1 Legend, a matching Chosen Champion, 40-card Main Deck, up to 3 copies of a card, 12 runes, 3 battlefields, sideboard of up to 10. This list keeps the sideboard with the deck, so cards past 40 count as the sideboard.</p></div>`;
+}
+function deckRulesSummary(d){ // one line for the import report
+  if(!d) return '';
+  const R = deckRules(d), bad = R.checks.filter(x => !x.ok);
+  if(!bad.length) return ' This deck follows Riot’s deck rules.';
+  return ' To follow Riot’s deck rules: ' + bad.map(x => x.fix || x.text).join(' ') + ' The deck page lists cards that might help.';
+}
+
 function renderDecks(){
   if(!deckEnsureUI()) return;
   const panel = document.getElementById('decksPanel'); if(!panel) return;
@@ -7659,6 +7839,7 @@ function renderDecks(){
     const strip = stripCards.length ? `<div class="dk-strip" aria-label="Cards in this deck">${stripCards.map(x => `<div class="dk-pic" title="${escapeHtml(x.n + ' × ' + (x.c ? deckDisplayName(x.c) : x.k))}">${x.c && x.c.img ? `<img src="${escapeHtml(x.c.img)}" alt="${escapeHtml(x.c ? deckDisplayName(x.c) : x.k)}" loading="lazy">` : `<span class="dk-pic-none">Image coming soon</span>`}<b>${x.n}</b></div>`).join('')}</div>` : '';
     main = `<div class="dk-head"><h3>${escapeHtml(d.name)}</h3><span class="dk-dim">${st.need} cards &middot; you own ${st.have}</span></div>
       <div class="dk-bar"><i style="width:${st.need ? Math.round(100*st.have/st.need) : 0}%"></i></div>
+      ${deckRulesHtml(d, ro)}
       <div class="dk-row">
         ${ro ? `<button class="dk-btn dk-primary" onclick="deckSharedSave()">Save to my decks</button><button class="dk-btn" onclick="deckSharedClose()">Close</button><span class="dk-dim">Shared deck &middot; checked against your collection</span>` : `<button class="dk-btn" onclick="deckRename()">Rename</button><button class="dk-btn" onclick="deckCopyText()">Copy list</button>
         <button class="dk-btn" onclick="deckExportFile()">Download .txt</button><button class="dk-btn" onclick="deckShare()">Share link</button><button class="dk-btn dk-danger" onclick="deckDelete()">Delete</button>`}<span id="dkFlash" class="dk-dim"></span></div>

@@ -1,11 +1,12 @@
 {
  "_about": "Riftbound ban list for Collection-Bound's 'Tournament play' line. Cards are matched by SET-number so every language and printing of a card shares its status; promos match by card name. Update this file when Riot posts a ban update; the tracker picks it up automatically.",
- "updated": "2026-09-18",
+ "updated": "2026-11-23",
  "formats": [
   "Standard",
   "2v2"
  ],
  "sources": [
+  "https://playriftbound.com/en-us/news/announcements/radiance-ban-list-updates-effective-november-23-2026",
   "https://playriftbound.com/en-us/news/announcements/september-ban-list-updates-effective-september-18-2026/",
   "https://playriftbound.com/en-us/news/announcements/july-ban-list-updates/",
   "https://riftbound.leagueoflegends.com/en-us/news/announcements/announcing-riftbounds-first-bans/"
@@ -153,6 +154,116 @@
     "2v2"
    ],
    "since": "2026-09-18"
+  },
+  {
+   "name": "Riven, Broken Blade",
+   "cards": [
+    "RAD-43"
+   ],
+   "formats": [
+    "Standard",
+    "2v2"
+   ],
+   "since": "2026-11-23"
+  },
+  {
+   "name": "Zhonya's Hourglass",
+   "cards": [
+    "OGN-77"
+   ],
+   "formats": [
+    "Standard",
+    "2v2"
+   ],
+   "since": "2026-11-23"
+  },
+  {
+   "name": "Stellacorn Herder",
+   "cards": [
+    "SFD-48"
+   ],
+   "formats": [
+    "Standard",
+    "2v2"
+   ],
+   "since": "2026-11-23"
+  },
+  {
+   "name": "Nocturne, Horrifying",
+   "cards": [
+    "OGN-194"
+   ],
+   "formats": [
+    "Standard",
+    "2v2"
+   ],
+   "since": "2026-11-23"
+  },
+  {
+   "name": "Rhasa the Sunderer",
+   "cards": [
+    "OGN-195"
+   ],
+   "formats": [
+    "Standard",
+    "2v2"
+   ],
+   "since": "2026-11-23"
+  },
+  {
+   "name": "Brynhir Thundersong",
+   "cards": [
+    "OGN-26"
+   ],
+   "formats": [
+    "Standard",
+    "2v2"
+   ],
+   "since": "2026-11-23"
+  },
+  {
+   "name": "Dazzling Aurora",
+   "cards": [
+    "OGN-160"
+   ],
+   "formats": [
+    "Standard",
+    "2v2"
+   ],
+   "since": "2026-11-23"
+  },
+  {
+   "name": "Baited Hook",
+   "cards": [
+    "OGN-242"
+   ],
+   "formats": [
+    "Standard",
+    "2v2"
+   ],
+   "since": "2026-11-23"
+  },
+  {
+   "name": "Emperor's Dais",
+   "cards": [
+    "SFD-207"
+   ],
+   "formats": [
+    "Standard",
+    "2v2"
+   ],
+   "since": "2026-11-23"
+  },
+  {
+   "name": "Star Spring",
+   "cards": [
+    "UNL-215"
+   ],
+   "formats": [
+    "Standard",
+    "2v2"
+   ],
+   "since": "2026-11-23"
   }
  ]
 }
