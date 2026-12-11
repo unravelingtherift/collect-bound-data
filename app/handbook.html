@@ -90,6 +90,10 @@ document.addEventListener('click', function (e) {
   var a = e.target.closest && e.target.closest('a[href]');
   if (!a) return;
   var url; try { url = new URL(a.href, location.href); } catch (_) { return; }
+  // The handbook's "Play Simulator" links point at the website page; in the app, open the Simulator tab
+  if (/^\/riftbound-play(-tutorial)?-simulator\/?$/.test(url.pathname) && (url.origin === location.origin || /unravelingtherift\.(com|squarespace\.com)$/.test(url.hostname))) {
+    e.preventDefault(); location.href = '/simulator.html' + url.hash; return;
+  }
   if (url.origin !== location.origin && /^https?:$/.test(url.protocol)) { a.target = '_blank'; a.rel = 'noopener'; }
 }, true);
 </script>
