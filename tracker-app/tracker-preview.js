@@ -1020,7 +1020,8 @@ function setCompletion(){
     if(isBaseSetCard(c)){ g.base[1]++; if(ownedAny) g.base[0]++; }
     c.printings.forEach(pr => { g.master[1]++; if(getCardOwned(c.id, pr) || getCardQty(c.id, pr) > 0) g.master[0]++; });
   });
-  return [...groups.values()].filter(g => g.any)
+  const ownedSets = new Set([...groups.values()].filter(g => g.any).map(g => g.set));
+  return [...groups.values()].filter(g => ownedSets.has(g.set))
     .sort((a,b) => (SET_RELEASE_ORDER.indexOf(a.set) - SET_RELEASE_ORDER.indexOf(b.set)) || (LANG_ORDER.indexOf(a.lang) - LANG_ORDER.indexOf(b.lang)));
 }
 function renderSetCompletion(){
@@ -1039,11 +1040,15 @@ function renderSetCompletion(){
   let open = false; try{ open = localStorage.getItem('cb_setprog_open') === '1'; }catch(e){}
   const progress = list.length ? `<details class="sc-progress"${open ? ' open' : ''} ontoggle="try{localStorage.setItem('cb_setprog_open', this.open ? '1' : '0')}catch(e){}">
     <summary><span class="sc-chev" aria-hidden="true">&#9654;</span><span class="sc-sum-title">&#128202; Set progress</span><span class="sc-sum-count">${list.length} set${list.length===1?'':'s'}</span><span class="sc-sum-hint"><span class="sc-show">Tap to show</span><span class="sc-hide">Tap to hide</span></span></summary>
-    <div class="sc-cols">${[...new Set(list.map(g => g.lang))].sort((x,y) => (LANG_ORDER.indexOf(x)<0?99:LANG_ORDER.indexOf(x)) - (LANG_ORDER.indexOf(y)<0?99:LANG_ORDER.indexOf(y))).map(lang => `<div class="sc-col"><div class="sc-col-head">${escapeHtml(lang)}</div>${list.filter(g => g.lang === lang).map(g => `
-      <div class="sc-card"><div class="sc-name">${name(g)}</div>
+    ${(() => {
+      const langs = [...new Set(list.map(g => g.lang))].sort((x,y) => (LANG_ORDER.indexOf(x)<0?99:LANG_ORDER.indexOf(x)) - (LANG_ORDER.indexOf(y)<0?99:LANG_ORDER.indexOf(y)));
+      const sets = [...new Set(list.map(g => g.set))];
+      const cell = g => g ? `<div class="sc-card${g.any ? '' : ' sc-none'}"><div class="sc-name">${name(g)}</div>
         <div class="sc-line"><span class="sc-k">Base</span><b>${pct(g.base[0], g.base[1])}%</b></div>${bar(g.base[0], g.base[1])}<div class="sc-n">${g.base[0]} / ${g.base[1]}</div>
         <div class="sc-line"><span class="sc-k">Master</span><b>${pct(g.master[0], g.master[1])}%</b></div>${bar(g.master[0], g.master[1])}<div class="sc-n">${g.master[0]} / ${g.master[1]}</div>
-      </div>`).join('')}</div>`).join('')}</div></details>` : '';
+      </div>` : `<div class="sc-card sc-empty" aria-hidden="true"></div>`;
+      return `<div class="sc-grid" style="--sc-n:${langs.length}">${langs.map(l => `<div class="sc-col-head">${escapeHtml(l)}</div>`).join('')}${sets.map(s => langs.map(l => cell(list.find(g => g.set === s && g.lang === l))).join('')).join('')}`;
+    })()}</div></details>` : '';
   el.innerHTML = banners + progress;
 }
 
@@ -1549,10 +1554,16 @@ function binderValueHtml(res, req, ownedCount){
     const c = CARDS.find(x=>x.id===id); if(c) return { id, name: cardDisplayName(c) + (pr === 'Foil' && c.printings.length > 1 ? ' (Foil)' : '') + ' · ' + c.language };
     const p = (typeof PRODUCTS !== 'undefined') ? PRODUCTS.find(x=>x.id===id) : null; return p ? { id, name: p.name } : { id, name: id };
   };
-  const top = lines.sort((a,b)=>b.v-a.v).slice(0, 10).map(l=>{ const n = nameOf(l.k);
-    return `<button type="button" onclick="openModal('${escapeHtml(n.id)}')"><span>${escapeHtml(n.name)}${l.qty>1?' &times;'+l.qty:''}</span><span>${escapeHtml(money(l.v))}</span></button>`; }).join('');
+  // Everything you own counts here: items with no market price (e.g. Project K, most Chinese promos)
+  // use what you paid, when you've entered it.
+  const pricedKeys = new Set(lines.map(l => l.k));
+  const paidOnly = paidEntries().filter(e => e.paid > 0 && !pricedKeys.has(e.bv)).map(e => ({ k: e.bv, v: e.paid, qty: 1, paid: true }));
+  const topList = [...lines, ...paidOnly].sort((a,b)=>b.v-a.v).slice(0, 10);
+  const top = topList.map(l=>{ const n = nameOf(l.k);
+    return `<button type="button" onclick="openModal('${escapeHtml(n.id)}')"><span>${escapeHtml(n.name)}${l.qty>1?' &times;'+l.qty:''}${l.paid ? ' <small class="bv-paid-tag">what you paid</small>' : ''}</span><span>${escapeHtml(money(l.v))}</span></button>`; }).join('');
+  const topNote = `<div class="bv-meta" style="margin-top:6px;">Cards, promos, collectibles and sealed products. Items with no market price (like Project K and many Chinese promos) use what you paid for them, if you've entered it on the item.</div>`;
   return `<div class="bv-box bv-wide">${left}<div class="bv-col">${tierHtml}</div>
-    <div class="bv-full">${chart}${top ? `<div class="bv-label" style="margin-top:12px;">Most valuable</div><div class="bv-top bv-top-2col">${top}</div>` : ''}</div></div>`;
+    <div class="bv-full">${chart}${top ? `<div class="bv-label" style="margin-top:12px;">Most valuable</div><div class="bv-top bv-top-2col">${top}</div>${topNote}` : ''}</div></div>`;
 }
 
 
