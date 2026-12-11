@@ -9,7 +9,7 @@ WHAT TO INCLUDE
 - Only changes a visitor can see or use: new information, new images, new items on the tracker,
   new features, layout fixes they'd notice, pages that load more reliably.
 - Leave out behind-the-scenes work: workflows, SQL, validators, repo housekeeping, memory notes,
-  click counting, eBay/affiliate compliance, upgrade/sales prompts, research sheets, picture
+  click counting, affiliate compliance, upgrade/sales prompts, research sheets, picture
   checklists, moving pages "into the repo/GitHub", reverts, the newsletter itself.
   A reliability fix can be one plain line ("the handbook loads more reliably now"), never the technical cause.
 - Leave out anything already covered in the previous emails.
