@@ -150,8 +150,28 @@ def load_promos(args):
     return [dict(d, id=i) for i, d in rows]
 
 
+def peek_cardtrader():
+    """Read-only look at the CardTrader tables (test runs only): columns, a few rows, coverage."""
+    import psycopg
+    with psycopg.connect(os.environ['SUPABASE_DB_URL']) as con:
+        for tbl in ('ct_blueprints', 'ct_price_history'):
+            cols = con.execute("select column_name, data_type from information_schema.columns where table_name = %s order by ordinal_position", (tbl,)).fetchall()
+            print('PEEK', tbl, 'columns:', cols)
+        print('PEEK blueprints:', con.execute("select count(*) from ct_blueprints").fetchone())
+        for r in con.execute("select * from ct_blueprints order by random() limit 4").fetchall():
+            print('PEEK row', [str(x)[:120] for x in r])
+        print('PEEK expansions:', con.execute("select expansion_code, count(*) from ct_blueprints group by 1 order by 2 desc limit 40").fetchall())
+        print('PEEK priced blueprints (latest day):', con.execute("select count(distinct blueprint_id), max(day) from ct_price_history where day = (select max(day) from ct_price_history)").fetchone())
+        print('PEEK priced by language:', con.execute("select language, count(distinct blueprint_id) from ct_price_history where day = (select max(day) from ct_price_history) group by 1").fetchall())
+
+
 def main():
     out_path, args = sys.argv[1], sys.argv[2:]
+    if '--peek-ct' in args:
+        try:
+            peek_cardtrader()
+        except Exception as e:
+            print('PEEK failed:', e)
     main_links = json.load(open('tracker-data/promo-tcg.json')).get('links', {})
     promos = [p for p in load_promos(args)
               if 'PROMO' in str(p.get('cat', '')).upper() and p.get('la', 'English') == 'English' and p.get('img')]

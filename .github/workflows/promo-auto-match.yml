@@ -33,7 +33,7 @@ jobs:
       - name: Match promos
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
-        run: python3 tools/promo_auto_match.py /tmp/promo-tcg-auto.json
+        run: python3 tools/promo_auto_match.py /tmp/promo-tcg-auto.json ${{ inputs.dry_run && '--peek-ct' || '' }}
       - name: Test-run result
         if: ${{ inputs.dry_run }}
         run: |
