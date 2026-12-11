@@ -121,8 +121,15 @@ def best_match(promo, fp, products, P):
         group = str(p['group']).lower()
         if group in MAIN_SET_GROUPS and not (extra & set(words(p['group']))):
             continue
+        # A listing's own version words, e.g. "(Metal) (Best Of)", must be in the promo's name too.
+        p_extra = set(words(' '.join(re.findall(r'\(([^)]*)\)', p['name']))))
+        if p_extra - (core | extra):
+            continue
         tie = len(extra & pw) + (2 if num and product_number(p) == num else 0) + (1 if 'promotional' in group else 0)
-        cands.append((-tie, float(d[i]), p['pid'], p['name']))
+        cands.append((-tie, float(d[i]), p['pid'], p['name'], group in MAIN_SET_GROUPS))
+    # If the same art is listed outside the regular sets (a promo listing), the plain set card is out.
+    if any(not c[4] for c in cands):
+        cands = [c for c in cands if not c[4]]
     if not cands:
         return None, 'no product with the same art, title and event'
     cands.sort()   # most event/number words first, then closest artwork
