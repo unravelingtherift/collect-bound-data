@@ -7020,6 +7020,17 @@ function deckMergeIn(list){
 }
 function deckCur(){ deckLoad(); return DECK_STATE.decks.find(d => d.id === DECK_STATE.current) || null; }
 function deckCount(d){ return Object.keys(d.cards).reduce((a,k)=>a + d.cards[k], 0); }
+// Legend first: it's the deck's picture (next to the name) and the first card shown.
+function deckIsLegend(c){ return !!c && /legend/i.test(String(c.type || '')); }
+function deckCover(d){
+  const ks = Object.keys((d && d.cards) || {}); if(!ks.length) return null;
+  const cs = ks.map(k => deckCardFor(d, k)).filter(Boolean);
+  return cs.find(deckIsLegend) || cs.find(c => /champion/i.test(String(c.type || ''))) || cs[0] || null;
+}
+function deckCoverHtml(d, cls){
+  const c = deckCover(d);
+  return c && c.img ? `<img class="${cls}" src="${escapeHtml(c.img)}" alt="" loading="lazy">` : `<span class="${cls} dk-cover-none"></span>`;
+}
 function deckUsedElsewhere(key, exceptId){
   if(exceptId === 'shared') return 0;
   let n = 0; deckData().forEach(d => { if(d.id !== exceptId) n += d.cards[key] || 0; }); return n;
@@ -7798,7 +7809,7 @@ function renderDecks(){
   if(!CARDS.length){ panel.innerHTML = '<div class="dk-wrap"><p class="dk-dim">Loading cards&hellip;</p></div>'; return; }
   const decks = DECK_STATE.decks; const ro = !!DECK_STATE.shared; const d = ro ? DECK_STATE.shared : deckCur();
   const lim = deckLimit();
-  const side = decks.map(x => `<div class="dk-swipe" data-id="${escapeHtml(x.id)}"><button type="button" class="dk-swipe-del" data-id="${escapeHtml(x.id)}" onclick="deckAskDelete(this.dataset.id)" aria-label="Delete ${escapeHtml(x.name)}">Delete</button><button class="dk-deck${d && d.id===x.id?' on':''}" data-id="${escapeHtml(x.id)}" onclick="if(this.closest('.dk-swipe').classList.contains('open')){ this.closest('.dk-swipe').classList.remove('open'); return; } DECK_STATE.shared=null; deckPick(this.dataset.id)"><span>${escapeHtml(x.name)}</span><small>${deckCount(x)} cards</small></button></div>`).join('')
+  const side = decks.map(x => `<div class="dk-swipe" data-id="${escapeHtml(x.id)}"><button type="button" class="dk-swipe-del" data-id="${escapeHtml(x.id)}" onclick="deckAskDelete(this.dataset.id)" aria-label="Delete ${escapeHtml(x.name)}">Delete</button><button class="dk-deck${d && d.id===x.id?' on':''}" data-id="${escapeHtml(x.id)}" onclick="if(this.closest('.dk-swipe').classList.contains('open')){ this.closest('.dk-swipe').classList.remove('open'); return; } DECK_STATE.shared=null; deckPick(this.dataset.id)">${deckCoverHtml(x, 'dk-cover')}<span>${escapeHtml(x.name)}</span><small>${deckCount(x)} cards</small></button></div>`).join('')
     || '<div class="dk-dim">No decks yet. Start one or import a list.</div>';
   let main = '';
   if(!d){
@@ -7835,9 +7846,9 @@ function renderDecks(){
       }
     } else if(st.need){ shop = '<div class="dk-shop"><h4>Deck complete</h4><p class="dk-dim">You own every card in this deck.</p></div>'; }
     shop += deckValueHtml(d, st.club);
-    const stripCards = Object.keys(d.cards).map(k => ({ k, c: deckCardFor(d, k), n: d.cards[k] })).sort((a,b)=>String((a.c&&a.c.name)||a.k).localeCompare(String((b.c&&b.c.name)||b.k)));
+    const stripCards = Object.keys(d.cards).map(k => ({ k, c: deckCardFor(d, k), n: d.cards[k] })).sort((a,b)=>(deckIsLegend(b.c) - deckIsLegend(a.c)) || String((a.c&&a.c.name)||a.k).localeCompare(String((b.c&&b.c.name)||b.k)));
     const strip = stripCards.length ? `<div class="dk-strip" aria-label="Cards in this deck">${stripCards.map(x => `<div class="dk-pic" title="${escapeHtml(x.n + ' × ' + (x.c ? deckDisplayName(x.c) : x.k))}">${x.c && x.c.img ? `<img src="${escapeHtml(x.c.img)}" alt="${escapeHtml(x.c ? deckDisplayName(x.c) : x.k)}" loading="lazy">` : `<span class="dk-pic-none">Image coming soon</span>`}<b>${x.n}</b></div>`).join('')}</div>` : '';
-    main = `<div class="dk-head"><h3>${escapeHtml(d.name)}</h3><span class="dk-dim">${st.need} cards &middot; you own ${st.have}</span></div>
+    main = `<div class="dk-head"><h3>${deckCoverHtml(d, 'dk-cover dk-cover-lg')}${escapeHtml(d.name)}</h3><span class="dk-dim">${st.need} cards &middot; you own ${st.have}</span></div>
       <div class="dk-bar"><i style="width:${st.need ? Math.round(100*st.have/st.need) : 0}%"></i></div>
       ${deckRulesHtml(d, ro)}
       <div class="dk-row">
