@@ -65,20 +65,28 @@ def inline(text):
     pattern = re.compile(r'\[([^\]]+)\]\((https?://[^\s)]+)\)|(https?://[^\s<]+[^\s<.,!?)])|\*\*(.+?)\*\*')
     for m in pattern.finditer(text):
         out.append(html.escape(text[pos:m.start()]))
-        a = "style='color:#7a4fd0'"
+        a = f"style='color:{LINK}'"
         if m.group(1):
             out.append(f"<a href='{html.escape(m.group(2))}' {a}>{html.escape(m.group(1))}</a>")
         elif m.group(3):
             out.append(f"<a href='{html.escape(m.group(3))}' {a}>{html.escape(m.group(3))}</a>")
         else:
-            out.append(f'<strong>{html.escape(m.group(4))}</strong>')
+            out.append(f"<strong style='color:{TEXT}'>{html.escape(m.group(4))}</strong>")
         pos = m.end()
     out.append(html.escape(text[pos:]))
     return ''.join(out)
 
 
+# Readability rule: every email is a white card with dark text, and every text
+# element sets its own color. Phone mail apps in dark mode paint a dark
+# background behind emails that don't set one, which left our dark text
+# unreadable (Dec 2026). Keep BG and TEXT set on the body, the table, the card
+# and each p/li/strong, and keep the "light only" color-scheme tags.
+BG, TEXT, MUTED, LINK = '#ffffff', '#1f1f1f', '#666666', '#6a3fc4'
+
+
 def to_html(meta, body):
-    p = "style='margin:0 0 14px;line-height:1.55'"
+    p = f"style='margin:0 0 14px;line-height:1.55;color:{TEXT}'"
     blocks = []
     for block in re.split(r'\n\s*\n', body):
         lines = [l.rstrip() for l in block.split('\n') if l.strip()]
@@ -93,21 +101,41 @@ def to_html(meta, body):
                 runs.append((is_bullet, [l]))
         for is_bullet, group in runs:
             if is_bullet:
-                items = ''.join(f"<li style='margin:0 0 6px'>{inline(re.sub(r'^\s*[-•*]\s+', '', l))}</li>" for l in group)
-                blocks.append(f"<ul style='margin:0 0 14px;padding-left:22px;line-height:1.5'>{items}</ul>")
+                items = ''.join(f"<li style='margin:0 0 6px;color:{TEXT}'>{inline(re.sub(r'^\s*[-•*]\s+', '', l))}</li>" for l in group)
+                blocks.append(f"<ul style='margin:0 0 14px;padding-left:22px;line-height:1.5;color:{TEXT}'>{items}</ul>")
             else:
                 blocks.append(f"<p {p}>{'<br>'.join(inline(l) for l in group)}</p>")
     preview = meta.get('preview', '')
     preheader = (f"<div style='display:none;max-height:0;overflow:hidden;opacity:0'>{html.escape(preview)}"
                  + '&#847;&zwnj;&nbsp;' * 40 + '</div>') if preview else ''
-    foot = "style='margin:0 0 8px;color:#777;font-size:12px;line-height:1.5'"
-    footer = (f"<hr style='border:none;border-top:1px solid #ddd;margin:22px 0 14px'>"
+    foot = f"style='margin:0 0 8px;color:{MUTED};font-size:12px;line-height:1.5'"
+    footer = (f"<hr style='border:none;border-top:1px solid #dddddd;margin:22px 0 14px'>"
               f"<p {foot}>{html.escape(NOTE)}</p>"
               f"<p {foot}>{html.escape(ADDRESS)}</p>"
-              f"<p {foot}><a href='{UNSUB}' style='color:#777'>Unsubscribe</a></p>"
+              f"<p {foot}><a href='{UNSUB}' style='color:{MUTED}'>Unsubscribe</a></p>"
               f"<p {foot}>{html.escape(RIOT)}</p>")
-    return (f"<div style='font-family:Arial,Helvetica,sans-serif;color:#222;font-size:15px;max-width:600px;"
-            f"margin:0 auto;padding:8px'>{preheader}{''.join(blocks)}{footer}</div>")
+    card = (f"<div style='font-family:Arial,Helvetica,sans-serif;color:{TEXT};background-color:{BG};"
+            f"font-size:15px;padding:20px'>{''.join(blocks)}{footer}</div>")
+    return ("<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'>"
+            "<meta name='viewport' content='width=device-width,initial-scale=1'>"
+            "<meta name='color-scheme' content='light only'>"
+            "<meta name='supported-color-schemes' content='light only'>"
+            f"<style>:root{{color-scheme:light only}} body{{margin:0;padding:0;background:{BG};color:{TEXT}}}</style>"
+            f"</head><body style='margin:0;padding:0;background-color:{BG};color:{TEXT}' bgcolor='{BG}'>"
+            f"{preheader}"
+            f"<table role='presentation' width='100%' cellpadding='0' cellspacing='0' border='0' bgcolor='{BG}' "
+            f"style='background-color:{BG}'><tr><td align='center' style='padding:8px'>"
+            f"<table role='presentation' width='100%' cellpadding='0' cellspacing='0' border='0' bgcolor='{BG}' "
+            f"style='max-width:600px;background-color:{BG}'><tr><td style='color:{TEXT}'>{card}</td></tr></table>"
+            "</td></tr></table></body></html>")
+
+
+def check_readable(page):
+    """Stops the send if the email could turn unreadable in dark mode."""
+    missing = [tag for tag, attrs in re.findall(r'<(p|li|strong|ul|a)(\s[^>]*)?>', page) if 'color' not in (attrs or '')]
+    if missing or f"background-color:{BG}" not in page or 'light only' not in page:
+        fail('Email not dark-mode safe', 'Every email needs the white background, dark text on every '
+             f'paragraph/bullet/bold/link, and the light-only color tags (missing color on: {sorted(set(missing))}).')
 
 
 def to_text(body):
@@ -159,6 +187,7 @@ def main():
     for path in files:
         meta, body = parse(path)
         page, text = to_html(meta, body), to_text(body)
+        check_readable(page)
         print(f'--- {path}\nSubject: {meta["subject"]}\nPreview: {meta.get("preview", "")}\nTopic: {meta["topic"]}\n\n{text}')
         if not KEY:
             print('::warning title=Nothing sent::The RESEND_API_KEY repository secret is not set.')
