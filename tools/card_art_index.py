@@ -83,6 +83,48 @@ def fetch_cards():
     return out
 
 
+def fetch_promos():
+    out, off, total = [], 0, None
+    while total is None or off < total:
+        req = urllib.request.Request(f'{SUPABASE_URL}/functions/v1/get-promos?offset={off}',
+                                     headers={'Authorization': 'Bearer ' + ANON, 'apikey': ANON,
+                                              'Origin': 'https://www.unravelingtherift.com'})
+        for attempt in range(5):
+            try:
+                page = json.load(urllib.request.urlopen(req, timeout=60))
+                break
+            except Exception as e:
+                print('retry promos', off, e)
+                time.sleep(3 + attempt * 3)
+        else:
+            print('could not load promos; skipping promo art')
+            return out
+        rows = page.get('data') or []
+        total = page.get('total') or len(rows)
+        out += rows
+        if not rows:
+            break
+        off += len(rows)
+    return out
+
+
+def promo_alt_art(promos, card_keys):
+    """Promo cards that are another printing of a playable card (e.g. the Chinese lunar box
+    Irelia, SFD 195a = Blade Dancer). Their art is matched to that card's number."""
+    extra = []
+    for p in promos:
+        if 'PROMO' not in str(p.get('cat', '')).upper() or not p.get('img') or not p.get('se') or not p.get('cn'):
+            continue
+        k = key_of(p['se'], p['cn'])
+        if k not in card_keys:
+            base = key_of(p['se'], re.sub(r'[a-z*]+$', '', str(p['cn']).lower()))
+            if base not in card_keys:
+                continue
+            k = base
+        extra.append((k, p['img']))
+    return extra
+
+
 def pick_images(rows):
     best = {}
     for r in rows:
@@ -117,6 +159,8 @@ def main():
     else:
         urls = pick_images(fetch_cards())
         print(len(urls), 'card numbers with a picture')
+        jobs = list(urls.items()) + promo_alt_art(fetch_promos(), set(urls))
+        print(len(jobs) - len(urls), 'promo alternate arts')
 
         def one(kv):
             k, u = kv
@@ -126,13 +170,17 @@ def main():
                 print('skip', k, e)
                 return k, None
         with cf.ThreadPoolExecutor(12) as ex:
-            feats = {k: f for k, f in ex.map(one, urls.items()) if f is not None}
-    keys = sorted(feats)
-    blob = b''.join(feats[k][0].tobytes() for k in keys)
+            pairs = [(k, f) for k, f in ex.map(one, jobs) if f is not None]
+    if '--local' in sys.argv:
+        pairs = sorted(feats.items())
+    # One key can appear more than once (card art + promo alternate arts).
+    pairs = sorted(pairs, key=lambda kv: kv[0])
+    keys = [k for k, _ in pairs]
+    blob = b''.join(f[0].tobytes() for _, f in pairs)
     data = {
         'v': 1, 'cols': COLS, 'rows': ROWS, 'scale': SCALE,
         'keys': keys,
-        'land': ''.join('1' if feats[k][1] else '0' for k in keys),
+        'land': ''.join('1' if f[1] else '0' for _, f in pairs),
         'f': base64.b64encode(blob).decode(),
     }
     with open(out_path, 'w') as fh:
