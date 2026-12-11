@@ -7496,7 +7496,8 @@ function deckArtMatch(art, ft){
     let d = 0; const o = k * n;
     for(let i = 0; i < n; i++){ const e = ft.v[i] * sc - art.f[o + i]; d += e * e; }
     d /= sc * sc;
-    if(d < bd){ sd = bd; bd = d; best = k; } else if(d < sd) sd = d;
+    // A card can have several pictures (e.g. a promo alternate art); the runner-up must be a different card.
+    if(d < bd){ if(best < 0 || art.keys[k] !== art.keys[best]) sd = bd; bd = d; best = k; } else if(d < sd && art.keys[k] !== art.keys[best]) sd = d;
   }
   if(best < 0 || !(bd < 22 && (bd < 8 || sd / bd > 2.5))) return null;
   return art.keys[best];
@@ -7521,7 +7522,7 @@ function deckTiltSearch(src, art, area){
           x.drawImage(src, 0, 0);
           const ft = deckArtFeature(cv, { x: 0, y: 0, w: W, h: H });
           let bk = -1, bd = 1e9, sd = 1e9;
-          for(const k of pool){ let d = 0; const o = k * n; for(let i = 0; i < n; i++){ const e = ft.v[i] * sc - art.f[o + i]; d += e * e; if(d > sd * sc * sc) break; } d /= sc * sc; if(d < bd){ sd = bd; bd = d; bk = k; } else if(d < sd) sd = d; }
+          for(const k of pool){ let d = 0; const o = k * n; for(let i = 0; i < n; i++){ const e = ft.v[i] * sc - art.f[o + i]; d += e * e; if(d > sd * sc * sc) break; } d /= sc * sc; if(d < bd){ if(bk < 0 || art.keys[k] !== art.keys[bk]) sd = bd; bd = d; bk = k; } else if(d < sd && art.keys[k] !== art.keys[bk]) sd = d; }
           if(bk >= 0) res.push({ d: bd, ratio: sd / bd, key: art.keys[bk], cx, cw });
         }
       }
@@ -8019,7 +8020,7 @@ function scanScore(art, ft){
     let d = 0; const o = k * n;
     for(let i = 0; i < n; i++){ const e = ft.v[i] * sc - art.f[o + i]; d += e * e; if(d > sd * sc * sc) break; }
     d /= sc * sc;
-    if(d < bd){ sd = bd; bd = d; bk = k; } else if(d < sd) sd = d;
+    if(d < bd){ if(bk < 0 || art.keys[k] !== art.keys[bk]) sd = bd; bd = d; bk = k; } else if(d < sd && art.keys[k] !== art.keys[bk]) sd = d;
   }
   if(bk < 0 || !(bd < 30 && sd / bd > 1.8)) return null;
   return { key: art.keys[bk], d: bd };
