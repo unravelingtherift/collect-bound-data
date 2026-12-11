@@ -899,6 +899,8 @@ let TRENDS = null, TRENDS_BY_ID = null, PROMO_TCG = null, CT_TRENDS = null;
 function loadTrends(){
   if(!MEMBERSHIP_ENABLED || typeof sb === 'undefined' || !sb) return;
   const links = fetch(ghUrl('tracker-data/promo-tcg.json')).then(r => r.ok ? r.json() : null).catch(() => null);
+  // Promos linked automatically by title + artwork (tools/promo_auto_match.py, "promo-links" branch).
+  const autoLinks = fetch(`https://cdn.jsdelivr.net/gh/${GITHUB_USER}/${GITHUB_REPO}@promo-links/promo-tcg-auto.json`).then(r => r.ok ? r.json() : null).catch(() => null);
   sb.functions.invoke(HISTORY_FUNCTION, { body:{ mode:'trends' } }).then(async r => {
     if(r.error || !r.data) return;
     const map = new Map();
@@ -909,8 +911,8 @@ function loadTrends(){
     (r.data.items || []).forEach(x => byId.set(String(x.p), { dir: x.d === 'up' ? 'up' : 'down', pct: x.pct }));
     TRENDS_BY_ID = byId;
     CT_TRENDS = new Map((r.data.ct || []).map(x => [x.k, { dir: x.d === 'up' ? 'up' : 'down', pct: x.pct, src:'CardTrader lowest listing' }]));
-    const l = await links;
-    PROMO_TCG = (l && l.links) || {};
+    const l = await links, al = await autoLinks;
+    PROMO_TCG = Object.assign({}, (al && al.links) || {}, (l && l.links) || {});   // hand-checked links win
     if(typeof renderSetAll === 'function') renderSetAll();
     if(typeof renderAll === 'function' && ITEMS.length) renderAll();
     if(typeof renderProductResults === 'function') renderProductResults();

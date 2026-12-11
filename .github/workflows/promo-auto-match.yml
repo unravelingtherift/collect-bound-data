@@ -1,0 +1,49 @@
+# Links promos to their TCGplayer listing automatically (title + card artwork), so promos
+# get prices without anyone matching them by hand. Runs daily and on demand.
+# Results go to the "promo-links" branch (no pull request needed); the tracker merges them
+# with tracker-data/promo-tcg.json, and links on main always win.
+name: Promo auto-match
+
+on:
+  schedule:
+    - cron: '23 13 * * *'   # daily, about 5:23 am Pacific
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/promo_auto_match.py'
+
+permissions:
+  contents: write
+
+jobs:
+  match:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install numpy pillow "psycopg[binary]"
+      - name: Match promos
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: python3 tools/promo_auto_match.py /tmp/promo-tcg-auto.json
+      - name: Publish to the promo-links branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan promo-links
+          git rm -rf --quiet .
+          cp /tmp/promo-tcg-auto.json promo-tcg-auto.json
+          git add promo-tcg-auto.json
+          git commit -qm "Promo auto-match $(date -u +%F)"
+          git push -f origin promo-links
+          curl -fsS "https://purge.jsdelivr.net/gh/${{ github.repository }}@promo-links/promo-tcg-auto.json" || true
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          d = json.load(open('promo-tcg-auto.json'))
+          s = d['safety_check']
+          print(f"Safety check: {s['right']}/{s['checked']} already-linked promos matched correctly ({s['precision']:.0%}).")
+          print(f"New links: {len(d['links'])}. Skipped (not sure): {len(d['skipped'])}.")
+          PY
