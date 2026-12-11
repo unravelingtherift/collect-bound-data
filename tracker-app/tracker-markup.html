@@ -98,7 +98,7 @@
         <div class="auth-captcha" id="authCaptcha"></div>
       </div>
       <div id="authLoggedIn" class="auth-row" style="display:none;">
-        <span class="auth-label">Signed in as <strong id="authUserEmail"></strong> <span class="auth-tier-badge" id="authTierBadge">Free</span></span>
+        <span class="auth-label">Signed in as <strong id="authUserEmail"></strong> <span class="auth-tier-badge" id="authTierBadge">Free</span> <span class="founding-badge" id="authFoundingBadge" hidden title="Joined during the 2026 holiday launch">&#9733; Founding Member</span></span>
         <span class="auth-usage" id="authUsageLoggedIn"></span>
         <span class="auth-sync-status" id="authSyncStatus"></span>
         <button class="reset-btn auth-btn" id="authLogoutBtn" type="button">Log Out</button>
@@ -313,6 +313,7 @@
   <div id="binderPanel" style="display:none;">
     <div class="panel-layout">
       <aside class="side-panel">
+        <div class="binder-founding" id="binderFoundingBadge" hidden><span class="founding-badge">&#9733; Founding Member</span><small>Here since the very first season of Collection-Bound.</small></div>
         <div class="stats" id="binderStatsBar"></div>
         <div class="search-wrap">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
