@@ -1,8 +1,7 @@
 /* Collection-Bound app: top bar for moving between sections.
  *
- * Tracker (index.html), Handbook (handbook.html), and Lore Codex / Play Simulator
- * (site.html, which shows those website pages under this bar until their code
- * lives in the repo like the tracker and handbook).
+ * Tracker (index.html), Handbook (handbook.html), Play Simulator (simulator.html),
+ * and Lore Codex (site.html, until its code lives in the repo like the others).
  *
  * Height is exposed as --cb-appbar-h so pages can leave room for it.
  */
@@ -11,10 +10,11 @@
     { label: 'Tracker',   href: '/',               page: 'tracker'  },
     { label: 'Handbook',  href: '/handbook.html',  page: 'handbook' },
     { label: 'Lore',      href: '/site.html?p=lore',      page: 'lore' },
-    { label: 'Simulator', href: '/site.html?p=simulator', page: 'simulator' }
+    { label: 'Simulator', href: '/simulator.html', page: 'simulator' }
   ];
 
   var current = /handbook/.test(location.pathname) ? 'handbook'
+    : /simulator/.test(location.pathname) ? 'simulator'
     : /site\.html/.test(location.pathname) ? (new URLSearchParams(location.search).get('p') || 'lore')
     : 'tracker';
 
