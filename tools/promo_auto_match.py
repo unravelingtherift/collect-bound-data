@@ -34,6 +34,9 @@ UA = {'User-Agent': 'Collection-Bound/1.0 (+https://unravelingtherift.com)'}
 ART_MAX = 0.03        # artwork distance for "same picture" (correct pairs are ~0.001)
 ART_MARGIN = 0.004    # a second product this close on art AND title = ambiguous
 MIN_PRECISION = 0.97
+# Regular set groups on TCGplayer: their listings are the plain set cards. A promo needs its own
+# promo listing; only tokens (e.g. "Bomb / Gold (Radiance Token ...)") may match a regular set listing.
+MAIN_SET_GROUPS = {'origins', 'origins: proving grounds', 'spiritforged', 'unleashed', 'vendetta', 'radiance'}
 STOP = set('''a an the of and promo promos promotional card cards foil foils alternate alt art overnumber
 signature signed edition version exclusive event events english en nexus night'''.split())
 
@@ -114,8 +117,20 @@ def best_match(promo, fp, products, P):
         # from the plain set card: at least one of the promo's event words must be in the listing.
         if extra and not (extra & pw):
             continue
-        tie = len(extra & pw) + (2 if num and product_number(p) == num else 0)
-        cands.append((-tie, float(d[i]), p['pid'], p['name']))
+        group = str(p['group']).lower()
+        # Regular set listings are the plain card: only tokens (sold in the set itself) may use them.
+        # "Radiance Nexus Night" or "Radiance Pre-Rift" promos are different cards from the plain set card.
+        if group in MAIN_SET_GROUPS and not ('token' in extra and extra & set(words(p['group']))):
+            continue
+        # A listing's own version words, e.g. "(Metal) (Best Of)", must be in the promo's name too.
+        p_extra = set(words(' '.join(re.findall(r'\(([^)]*)\)', p['name']))))
+        if p_extra - (core | extra):
+            continue
+        tie = len(extra & pw) + (2 if num and product_number(p) == num else 0) + (1 if 'promotional' in group else 0)
+        cands.append((-tie, float(d[i]), p['pid'], p['name'], group in MAIN_SET_GROUPS))
+    # If the same art is listed outside the regular sets (a promo listing), the plain set card is out.
+    if any(not c[4] for c in cands):
+        cands = [c for c in cands if not c[4]]
     if not cands:
         return None, 'no product with the same art, title and event'
     cands.sort()   # most event/number words first, then closest artwork
@@ -135,8 +150,28 @@ def load_promos(args):
     return [dict(d, id=i) for i, d in rows]
 
 
+def peek_cardtrader():
+    """Read-only look at the CardTrader tables (test runs only): columns, a few rows, coverage."""
+    import psycopg
+    with psycopg.connect(os.environ['SUPABASE_DB_URL']) as con:
+        for tbl in ('ct_blueprints', 'ct_price_history'):
+            cols = con.execute("select column_name, data_type from information_schema.columns where table_name = %s order by ordinal_position", (tbl,)).fetchall()
+            print('PEEK', tbl, 'columns:', cols)
+        print('PEEK blueprints:', con.execute("select count(*) from ct_blueprints").fetchone())
+        for r in con.execute("select * from ct_blueprints order by random() limit 4").fetchall():
+            print('PEEK row', [str(x)[:120] for x in r])
+        print('PEEK expansions:', con.execute("select expansion_code, count(*) from ct_blueprints group by 1 order by 2 desc limit 40").fetchall())
+        print('PEEK priced blueprints (latest day):', con.execute("select count(distinct blueprint_id), max(day) from ct_price_history where day = (select max(day) from ct_price_history)").fetchone())
+        print('PEEK priced by language:', con.execute("select language, count(distinct blueprint_id) from ct_price_history where day = (select max(day) from ct_price_history) group by 1").fetchall())
+
+
 def main():
     out_path, args = sys.argv[1], sys.argv[2:]
+    if '--peek-ct' in args:
+        try:
+            peek_cardtrader()
+        except Exception as e:
+            print('PEEK failed:', e)
     main_links = json.load(open('tracker-data/promo-tcg.json')).get('links', {})
     promos = [p for p in load_promos(args)
               if 'PROMO' in str(p.get('cat', '')).upper() and p.get('la', 'English') == 'English' and p.get('img')]
