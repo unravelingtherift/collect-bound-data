@@ -1,0 +1,1023 @@
+{
+ "note": "Promos linked to TCGplayer automatically by title + card artwork (tools/promo_auto_match.py). tracker-data/promo-tcg.json on main always wins over these.",
+ "safety_check": {
+  "checked": 66,
+  "right": 66,
+  "precision": 1.0,
+  "wrong": []
+ },
+ "links": {
+  "item-10869": 728142,
+  "item-10299": 716010,
+  "item-309": 668441,
+  "item-10302": 716015,
+  "item-10740": 710873,
+  "item-10305": 716020,
+  "item-10308": 716024,
+  "item-10250": 705529,
+  "item-10311": 716034
+ },
+ "names": {
+  "item-10869": "Bomb / Gold (Radiance Token T02 / T05)",
+  "item-10299": "Ambessa - The Wolf (T1 2025 Worlds Champion Player Bundle)",
+  "item-309": "Tryndamere - Barbarian",
+  "item-10302": "Xin Zhao - Vigilant (T1 2025 Worlds Champion Player Bundle)",
+  "item-10740": "Ultrasoft Poro (Secret Garden)",
+  "item-10305": "Galio - Indefatigable (T1 2025 Worlds Champion Player Bundle)",
+  "item-10308": "Miss Fortune - Buccaneer (T1 2025 Worlds Champion Player Bundle)",
+  "item-10250": "Zilean - Time Mage",
+  "item-10311": "Seraphine - Not Alone (T1 2025 Worlds Champion Player Bundle)"
+ },
+ "skipped": [
+  {
+   "id": "item-278",
+   "name": "Kai'Sa - Daughter of the Void (Metal - BEST OF)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-300",
+   "name": "The Grand Plaza (World 2025)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-347",
+   "name": "Highlander (FOIL)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-349",
+   "name": "Master Yi - Honed (FOIL)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10076",
+   "name": "Blade of the Ruined King (",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10151",
+   "name": "Lee Sin - Centered (Foil)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10165",
+   "name": "Icevale Archer",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10393",
+   "name": "LeBlanc - Deceiver (RC Stuttgart Plated Legend)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10408",
+   "name": "Pyke - Bloodharbor Ripper (RC Stuttgart Plated Legend)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10386",
+   "name": "Teemo - Swift Scout (RC Stuttgart Plated Legend)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10387",
+   "name": "Jinx - Loose Cannon (RC Stuttgart Plated Legend)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10388",
+   "name": "Miss Fortune - Bounty Hunter (RC Stuttgart Plated Legend)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10404",
+   "name": "Ezreal - Prodigal Explorer (RC Stuttgart Plated Legend)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10389",
+   "name": "Irelia - Blade Dancer (RC Stuttgart Plated Legend)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10714",
+   "name": "Kayle - Justified (Summoner Skirmish Top 8)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10738",
+   "name": "Lillia - Bashful Bloom (Secret Garden)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10739",
+   "name": "Ivern - Green Father (Secret Garden)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-298",
+   "name": "Bandle Tree (World 2025)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10839",
+   "name": "Packed Amphitheater (Sonic Spark LGS Promo)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10101",
+   "name": "Azir - Emperor of the Sands (Metal - BEST OF)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-252",
+   "name": "Darius - Hand of Noxus (PLATED METAL = PRIZE WALL)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10106",
+   "name": "Draven - Glorious Executioner(Metal - BEST OF)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10100",
+   "name": "Ezreal - Prodigal Explorer (Metal - BEST OF)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10196",
+   "name": "Poppy - Defender of the Meek (Champion)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10195",
+   "name": "Poppy - Defender of the Meek (Top 8)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-264",
+   "name": "Garen - Might of Demacia (PLATED METAL = PRIZE WALL)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10102",
+   "name": "Irelia - Blade Dancer (Metal - BEST OF)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10103",
+   "name": "Jax - Grandmaster at Arms (Metal - BEST OF)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10663",
+   "name": "Yone - Blademaster (Spiritforged Pre-Rift)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10410",
+   "name": "Lillia - Bashful Bloom (RC Stuttgart Plated Legend)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10412",
+   "name": "Azir - Emperor of the Sands (RC Stuttgart Plated Legend)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-251",
+   "name": "Jinx - Loose Cannon(PLATED METAL = PRIZE WALL)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-249",
+   "name": "Kai'Sa - Daughter of the Void (PLATED METAL = PRIZE WALL)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10222",
+   "name": "Kha'zix - Voidreaver (Metal - BEST OF)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10223",
+   "name": "Leblanc - Deceiver (Metal - BEST OF)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-274",
+   "name": "Lee Sin - Blind Monk (Metal - BEST OF)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-254",
+   "name": "Lee Sin - Blind Monk (PLATED METAL = PRIZE WALL)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-256",
+   "name": "Leona - Radiant Dawn (PLATED METAL = PRIZE WALL)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10228",
+   "name": "Lillia - Bashful Bloom (Metal - BEST OF)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10107",
+   "name": "Lucian - Purifier (Metal - BEST OF)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10670",
+   "name": "Loose Cannon [Project K Trial Deck]",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10672",
+   "name": "Relentless Storm [Project K Trial Deck]",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10673",
+   "name": "Unforgiven [Project K Trial Deck]",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10671",
+   "name": "Machine Herald [Project K Trial Deck]",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-285",
+   "name": "Lux - Lady of Luminosity (Metal - BEST OF)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-284",
+   "name": "Master Yi - Wuju Bladesman (Metal - BEST OF)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-262",
+   "name": "Master Yi - Wuju Bladesman (PLATED METAL = PRIZE WALL)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10674",
+   "name": "Tentacle / Shadow Clone Token (Double-Sided)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10227",
+   "name": "Master Yi - Wuju Master ((Metal - BEST OF)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-273",
+   "name": "Miss Fortune - Bounty Hunter (Metal - BEST OF)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-259",
+   "name": "Miss Fortune - Bounty Hunter (PLATED METAL = PRIZE WALL)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10104",
+   "name": "Ornn - Fire Below the Mountain (Metal - BEST OF)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-265",
+   "name": "1/300 2x2 Commemorative Riftbound Origin cardback sheet",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-263",
+   "name": "Lux - Lady of Luminosity (PLATED METAL = PRIZE WALL)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-266",
+   "name": "Miss Fortune - Buccaneer (Competitor Badge)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-267",
+   "name": "Miss Fortune - Buccaneer (Competitor Badge)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10166",
+   "name": "Gustwalker",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-282",
+   "name": "Darius - Hand of Noxus (Metal - BEST OF)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10715",
+   "name": "Kayle - Justified (Summoner Skirmish Champion)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10716",
+   "name": "Illaoi - Prophet of the Great Kraken (Regional Qualifier Top 8 Championship)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10717",
+   "name": "Illaoi - Prophet of the Great Kraken (Summoner Skirmish Champion)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-283",
+   "name": "Annie - Dark Child (Metal - BEST OF)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10221",
+   "name": "Poppy - Keeper of the Hammer (Metal - BEST OF)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10230",
+   "name": "Pyke - Bloodharbor Ripper (Metal - BEST OF)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10744",
+   "name": "Bird / Brush (Secret Garden Token T01 / T03)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10745",
+   "name": "Gold / Bird (Secret Garden Token T05 / T01)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10746",
+   "name": "Gold / Brush (Secret Garden Token T04 / T06)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10747",
+   "name": "Sprite / Bird (Secret Garden Token T07 / T02)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10748",
+   "name": "Sprite / Bird (Secret Garden Token T08 / T02)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10493",
+   "name": "Kai'Sa - Rebel (RC Stuttgart Judge Promo)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10105",
+   "name": "Rek'Sai - Void Burrower (Metal - BEST OF)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10099",
+   "name": "Renata Glasc - Chem-Baroness (Metal - BEST OF)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10491",
+   "name": "Ekko - Revolutionary (RC Stuttgart Nation Clash Champion)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10231",
+   "name": "Rengar - Pridestalker(Metal - BEST OF)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10108",
+   "name": "Rumble - Mechanized Menace (Metal - BEST OF)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-260",
+   "name": "Sett - The Boss (PLATED METAL = PRIZE WALL)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-271",
+   "name": "Teemo - Swift Scout (Metal - BEST OF)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-257",
+   "name": "Teemo - Swift Scout (PLATED METAL = PRIZE WALL)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10226",
+   "name": "Vex - Gloomist (Metal - BEST OF)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10265",
+   "name": "K'Sante - Courageous",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10264",
+   "name": "K'Sante - Courageous (TOP 8)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10271",
+   "name": "Yasuo - Unforgiven (Riftbound x Worlds 2026 Edition)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10229",
+   "name": "Vi - Piltover Enforcer (Metal - BEST OF)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-280",
+   "name": "Viktor - Herald of Arcane (Metal - BEST OF)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-258",
+   "name": "Viktor - Herald of Arcane (PLATED METAL = PRIZE WALL)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-281",
+   "name": "Volibear - Relentless Storm (Metal - BEST OF)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-250",
+   "name": "Volibear - Relentless Storm (PLATED METAL = PRIZE WALL)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-272",
+   "name": "Yasuo - Unforgiven (Metal - BEST OF)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-255",
+   "name": "Yasuo - Unforgiven (PLATED METAL = PRIZE WALL)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10279",
+   "name": "Ahri - Nine-Tailed Fox (Riftbound x K/DA: Couture Collection)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10283",
+   "name": "Kai'Sa - Daughter of the Void (Riftbound x K/DA: Couture Collection)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10277",
+   "name": "Evelynn - Agony's Embrace (Riftbound x K/DA: Couture Collection)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10281",
+   "name": "Akali - Rogue Assassin (Riftbound x K/DA: Couture Collection)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10838",
+   "name": "Sona - Harmonious (Convergence Fest Promo)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10268",
+   "name": "T1 2025 Worlds Champion Serialized Signature Card",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-346",
+   "name": "Might of Demacia - Starter (FOIL)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10272",
+   "name": "Cosmic Vista- Los Angeles Battlefield (Riftbound x Worlds 2026 Edition)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10273",
+   "name": "Hunter's Circle - Allen Battlefield (Riftbound x Worlds 2026 Edition)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10274",
+   "name": "Black Market - New York City Battlefield (Riftbound x Worlds 2026 Edition)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10285",
+   "name": "Packed Amphitheater Battlefield (Riftbound x K/DA: Couture Collection)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10323",
+   "name": "Akali - Rogue Assassin (Gift of the Rift Bundle)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10327",
+   "name": "Heimerdinger - Academy Instructor (Radiance Pre-Rift)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10331",
+   "name": "Kai'Sa - Daughter of the Void (RC Stuttgart Plated Legend)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10332",
+   "name": "Master Yi - Wuju Bladesman (RC Stuttgart Plated Legend)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10333",
+   "name": "Kennen - Heart of the Tempest (RC Stuttgart Plated Legend)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10334",
+   "name": "Mordekaiser - Iron Revenant (RC Stuttgart Plated Legend)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10336",
+   "name": "K'Sante - Courageous (RC Stuttgart Champion Prize)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10344",
+   "name": "Banner of Conquest (Radiance Nexus Night)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10345",
+   "name": "War Scout (Radiance Nexus Night)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10346",
+   "name": "Shimmering Swimmer (Radiance Nexus Night)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10347",
+   "name": "Firebrand Raider (Radiance Nexus Night)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10348",
+   "name": "Iridescent Avian (Radiance Nexus Night)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10349",
+   "name": "Life from Stone (Radiance Nexus Night)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10350",
+   "name": "Watchful Curator (Radiance Nexus Night)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10351",
+   "name": "Hush (Radiance Nexus Night)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10352",
+   "name": "High Note (Radiance Nexus Night)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10353",
+   "name": "Trinket Peddler (Radiance Nexus Night)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10354",
+   "name": "Clanging Sentry (Radiance Nexus Night)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10355",
+   "name": "Spirit of the Forge (Radiance Nexus Night)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10356",
+   "name": "Hold 'Em (Radiance Nexus Night)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10357",
+   "name": "Sneaky Zeebles (Radiance Nexus Night)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10358",
+   "name": "Stalwart Goatherd (Radiance Nexus Night)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10359",
+   "name": "Portable Portal (Radiance Nexus Night)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10360",
+   "name": "Explosimian (Radiance Nexus Night)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10361",
+   "name": "Satchel Charge (Radiance Nexus Night)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10362",
+   "name": "Reckless Innovator (Radiance Nexus Night)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10363",
+   "name": "Bedeviling Stranger (Radiance Nexus Night)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10364",
+   "name": "Hunting Dog (Radiance Nexus Night)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10365",
+   "name": "Party Crasher (Radiance Nexus Night)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10366",
+   "name": "Rousing Display (Radiance Nexus Night)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10367",
+   "name": "Battlefield Armorer (Radiance Nexus Night)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10368",
+   "name": "Ambessa - The Wolf (T1 2025 Worlds Champion Signature Edition)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10371",
+   "name": "Xin Zhao - Vigilant (T1 2025 Worlds Champion Signature Edition)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10083",
+   "name": "Rumble - Mechanized Menace (Metal - Prize Wall)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10374",
+   "name": "Galio - Indefatigable (T1 2025 Worlds Champion Signature Edition)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10377",
+   "name": "Miss Fortune - Buccaneer (T1 2025 Worlds Champion Signature Edition)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10380",
+   "name": "Seraphine - Not Alone (T1 2025 Worlds Champion Signature Edition)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10084",
+   "name": "Lucian - Purifier (Metal - Prize Wall)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10085",
+   "name": "Draven - Glorious Executioner(Metal - Prize Wall)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10086",
+   "name": "Rek'Sai - Void Burrower (Metal - Prize Wall)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10087",
+   "name": "Ornn - Fire Below the Mountain (Metal - Prize Wall)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10088",
+   "name": "Jax - Grandmaster at Arms (Metal - Prize Wall)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10089",
+   "name": "Irelia - Blade Dancer (Metal - Prize Wall)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10090",
+   "name": "Azir - Emperor of the Sands (Metal - Prize Wall)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10091",
+   "name": "Ezreal - Prodigal Explorer (Metal - Prize Wall)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-29",
+   "name": "Heimerdinger - Inventor [Judge Stamp]",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10092",
+   "name": "Renata Glasc - Chem-Baroness (Metal - Prize Wall)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10093",
+   "name": "Sivir - Battle Mistress(Metal - Prize Wall)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10251",
+   "name": "Lilia - Protector of Dreams (Champion Stamp)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10252",
+   "name": "Lilia - Protector of Dreams (Champion Stamp)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-219",
+   "name": "Token - Buff (Double Sided)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-253",
+   "name": "Ahri - Nine Tailed Fox (PLATED METAL = PRIZE WALL)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10094",
+   "name": "Fiora - Grand Duelist (Metal - Prize Wall)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-261",
+   "name": "Annie - Dark Child (PLATED METAL = PRIZE WALL)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10206",
+   "name": "Diana - Scorn of the Moon (Metal - Prize Wall)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10207",
+   "name": "Ivern - Green Father (Metal - Prize Wall)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-268",
+   "name": "Miss Fortune - Buccaneer (Championship)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-269",
+   "name": "Miss Fortune - Buccaneer (Championship)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-270",
+   "name": "Miss Fortune - Buccaneer (Championship)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-276",
+   "name": "Jinx - Loose Cannon(Metal - BEST OF)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-275",
+   "name": "Leona - Radiant Dawn (Metal - BEST OF)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10208",
+   "name": "Jhin - Virtuoso (Metal - Prize Wall)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-279",
+   "name": "Ahri - Nine Tailed Fox (Metal - BEST OF)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-277",
+   "name": "Sett - The Boss (Metal - BEST OF)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10209",
+   "name": "Kha'zix - Voidreaver (Metal - Prize Wall)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-286",
+   "name": "Garen - Might of Demacia (Metal - BEST OF)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10211",
+   "name": "Lillia - Bashful Bloom (Metal - Prize Wall)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-297",
+   "name": "Teemo - Strategist (World 2025)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-301",
+   "name": "Bandle Tree (World 2025)(Oversized Battlefield)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-302",
+   "name": "Aspirant's Climb (World 2025)(Oversized Battlefield)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-303",
+   "name": "The Grand Plaza (World 2025)(Oversized Battlefield)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-313",
+   "name": "Blitzcrank - Impassive",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10212",
+   "name": "Master Yi - Wuju Master ((Metal - Prize Wall)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10213",
+   "name": "Poppy - Keeper of the Hammer (Metal - Prize Wall)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10035",
+   "name": "Hexdrinker",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10074",
+   "name": "Blade of the Ruined King (Champion)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10095",
+   "name": "Treasure Hoard (Oversized Battlefield)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10097",
+   "name": "Fiora - Grand Duelist (Metal - BEST OF)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10098",
+   "name": "Sivir - Battle Mistress(Metal - BEST OF)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10215",
+   "name": "Rengar - Pridestalker(Metal - Prize Wall)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10216",
+   "name": "Vex - Gloomist (Metal - Prize Wall)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10217",
+   "name": "Vi - Piltover Enforcer (Metal - Prize Wall)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10218",
+   "name": "Regional Rune Collection",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10096",
+   "name": "Emperor's Dais (Oversized Battlefield)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10124",
+   "name": "Baron Nashor - (ULTIMATE RARE)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10219",
+   "name": "Dusk Rose Lab (Oversized Battlefield)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10220",
+   "name": "Ripper's Bay (Oversized Battlefield)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10201",
+   "name": "Poppy - Defender of the Meek (Top 8)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10224",
+   "name": "Diana - Scorn of the Moon (Metal - BEST OF)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10225",
+   "name": "Ivern - Green Father (Metal - BEST OF)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10232",
+   "name": "Jhin - Virtuoso (Metal - BEST OF)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10260",
+   "name": "Jayce - Man of Progress (Promo)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10384",
+   "name": "Lux - Lady of Luminosity (RC Stuttgart Plated Legend)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10266",
+   "name": "K'Sante -",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10335",
+   "name": "Ziggs - Hexplosives Expert (RC Stuttgart Plated Legend)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10383",
+   "name": "Ahri - Nine-Tailed Fox (RC Stuttgart Plated Legend)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10399",
+   "name": "Jayce - Defender of Tomorrow (RC Stuttgart Plated Legend)",
+   "why": "no product with the same art, title and event"
+  },
+  {
+   "id": "item-10492",
+   "name": "Seraphine - Inspiring (RC Stuttgart Attendee Promo)",
+   "why": "no product with the same art, title and event"
+  }
+ ]
+}
