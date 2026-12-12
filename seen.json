@@ -649,6 +649,88 @@
       "checked": "2026-12-11",
       "handled": [],
       "note": "No event prize posts (newest 2026-11-13)"
+    },
+    "https://uvsgames.com/rqlasvegasprizewall/": {
+      "checked": "2026-12-12",
+      "event_added": [
+        "Plated Legend - Kai'Sa",
+        "Plated Legend - Volibear",
+        "Plated Legend - Jinx",
+        "Plated Legend - Darius",
+        "Plated Legend - Ahri",
+        "Plated Legend - Lee Sin",
+        "Plated Legend - Yasuo",
+        "Plated Legend - Leona",
+        "Plated Legend - Teemo",
+        "Plated Legend - Viktor",
+        "Plated Legend - Miss Fortune",
+        "Plated Legend - Sett",
+        "Plated Legend - Annie",
+        "Plated Legend - Master Yi",
+        "Plated Legend - Lux",
+        "Plated Legend - Garen",
+        "Plated Legend - Rumble",
+        "Plated Legend - Lucian",
+        "Plated Legend - Draven",
+        "Plated Legend - Rek'Sai",
+        "Plated Legend - Ornn",
+        "Plated Legend - Jax",
+        "Plated Legend - Irelia",
+        "Plated Legend - Azir",
+        "Plated Legend - Ezreal",
+        "Plated Legend - Renata Glasc",
+        "Plated Legend - Sivir",
+        "Plated Legend - Fiora",
+        "Prize Wall Double-Sized Battleground Card - Treasure Hoard",
+        "Prize Wall Double-Sized Battleground Card - Emperor's Dais",
+        "Sett Unlocked Statue",
+        "Miss Fortune Unlocked",
+        "Jinx Unlocked Statue",
+        "Darius Unlocked",
+        "Spirit Blossom Akana Standees",
+        "Renekton Plush",
+        "Battle Bunny Tibbers Plush",
+        "Tahm Kench Plush"
+      ],
+      "already_on_tracker": [
+        "Riftbound Las Vegas Commemorative Pin"
+      ],
+      "research": [
+        "Corgi Corki Rose Quartz Chroma Plush"
+      ],
+      "skipped_basic": [
+        "Origins and Spiritforged booster packs",
+        "Origins and Spiritforged set art sleeves",
+        "Origins and Spiritforged set playmats",
+        "Origins and Spiritforged Champion Decks"
+      ]
+    },
+    "https://playriftbound.com/en-US/events/117671264015132275": {
+      "checked": "2026-12-12",
+      "note": "RC North America Rebound side event (Las Vegas)",
+      "research": [
+        "RC North America Rebound side event participation promo (not named)"
+      ]
+    },
+    "https://playriftbound.com/fr-fr/news/organizedplay/riftbound-world-showcase": {
+      "checked": "2026-12-12",
+      "note": "Same World Showcase prizes as zh-cn/ko-kr pages (already sent to research 2026-11-27); no named items",
+      "handled": []
+    },
+    "https://playriftbound.com/fr-fr/news/organizedplay/riftbound-organized-play": {
+      "checked": "2026-12-12",
+      "note": "General OP overview, no named prize items",
+      "handled": []
+    },
+    "https://playriftbound.com/ko-kr/news/organizedplay/riftbound-organized-play/": {
+      "checked": "2026-12-12",
+      "note": "General OP overview, no named prize items",
+      "handled": []
+    },
+    "https://www.shonentcg.com/blog/riftbound-las-vegas-regional-championship-guide": {
+      "checked": "2026-12-12",
+      "note": "Fan site, leads only. Points to riftboundop.com/season-5-rcna-prizing/ (fetch not approved 2026-12-12); RC NA items stay on research",
+      "handled": []
     }
   },
   "not_read": {
@@ -664,9 +746,11 @@
     "https://teamfighttactics.leagueoflegends.com/ko-kr/news/esports/convergence-fest-everything-you-need-to-know/": "fetch blocked 2026-12-09",
     "https://riftbound.zone/en/riftbound-regional-championship-las-vegas-complete-guide/": "Fan site, not official. Read 2026-12-11 only for leads; its RC Las Vegas prize wall playmat claim (K'Sante, Riven, Seraphine) sent to research",
     "https://riftboundop.com/": "fetch not approved 2026-12-11",
-    "https://riftboundop.com/events/regional-championship-north-america/": "not fetchable 2026-12-11 (not in search results)"
+    "https://riftboundop.com/events/regional-championship-north-america/": "not fetchable 2026-12-11 (not in search results)",
+    "https://riftboundop.com/season-5-rcna-prizing/": "fetch not approved 2026-12-12 (not in search results); RC North America K'Sante promo tiers"
   },
   "research_sheets": {
-    "2026-12-11": "https://docs.google.com/spreadsheets/d/1C0LTwRLpmR3dIF7tYYfRB2cYeoCKD6u5RRmp1Vd9sks/edit"
+    "2026-12-11": "https://docs.google.com/spreadsheets/d/1C0LTwRLpmR3dIF7tYYfRB2cYeoCKD6u5RRmp1Vd9sks/edit",
+    "2026-12-12": "https://docs.google.com/spreadsheets/d/1P8SOY9TAxpLa8MmBLYUPMWTB23yDxp6EGZT9SPawRUo/edit"
   }
 }
