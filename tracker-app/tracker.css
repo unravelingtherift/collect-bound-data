@@ -2109,6 +2109,16 @@
   .lang-filter-bar button{ margin-left:auto; background:none; border:1px solid var(--gold-dim); color:var(--gold-bright);
     border-radius:20px; padding:5px 12px; font-size:12.5px; cursor:pointer; }
   .lang-filter-bar button:hover{ border-color:var(--gold-bright); }
+  .active-filter-bar{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0 0 14px; padding:10px 14px;
+    border-radius:10px; border:1px solid var(--gold-dim); background:rgba(201,164,76,0.10); font-size:14px; color:var(--text); }
+  .active-filter-bar[hidden]{ display:none; }
+  .active-filter-bar .afb-label{ color:var(--text-dim, #b9b2c4); font-size:13px; }
+  .active-filter-bar .afb-chip{ display:inline-flex; align-items:center; gap:6px; background:#2b2636; color:var(--gold-bright);
+    border:1px solid var(--gold-dim); border-radius:20px; padding:5px 12px; font-size:13px; cursor:pointer; }
+  .active-filter-bar .afb-chip span{ font-size:12px; opacity:.85; }
+  .active-filter-bar .afb-chip:hover{ border-color:var(--gold-bright); }
+  .active-filter-bar .afb-clear{ margin-left:auto; background:none; border:none; color:var(--gold-bright); text-decoration:underline;
+    font-size:12.5px; cursor:pointer; padding:5px 4px; }
 
   /* ===== Clickable set / domain chips ===== */
   button.breakdown-chip.chip-link{ font:inherit; color:inherit; cursor:pointer; text-align:left; width:100%;
