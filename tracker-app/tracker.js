@@ -1887,7 +1887,7 @@ function matches(item){
   if(q){
     if(!promoSearchHay(item).includes(q)) return false;
   }
-  if(state.status && item.status !== state.status) return false;
+  if(state.status && effectiveStatus(item) !== state.status) return false;
   if(state.category && item.category !== state.category) return false;
   if(state.language && item.language !== state.language) return false;
   if(state.rarity && item.rarity !== state.rarity) return false;
@@ -8198,13 +8198,13 @@ function cbShowAppSteps(){
 
 // Active filter chips: show the search and filters chosen in the side menu above the cards, each with an ✕ to clear it
 (function cbActiveFilters(){
-  const TABS = [['searchInput','results'], ['setSearchInput','setResults'], ['productSearchInput','productResults']];
+  const TABS = [['searchInput','results','statusFilter','HAVE','NEED'], ['setSearchInput','setResults','setOwnFilter','have','need'], ['productSearchInput','productResults','productStatusFilter','HAVE','NEED']];
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   function controls(aside){
     return Array.from(aside.querySelectorAll('input, select')).filter(el =>
       el.id && !/language|sort/i.test(el.id) && (el.tagName === 'SELECT' || el.type === 'text' || el.type === 'search' || !el.type || el.type === 'text'));
   }
-  function setup(searchId, resultsId){
+  function setup(searchId, resultsId, ownId, haveVal, needVal){
     const input = document.getElementById(searchId), results = document.getElementById(resultsId);
     if(!input || !results || results.dataset.afb) return !!(input && results);
     const aside = input.closest('.side-panel'); if(!aside) return false;
@@ -8212,12 +8212,31 @@ function cbShowAppSteps(){
     const bar = document.createElement('div');
     bar.className = 'active-filter-bar'; bar.hidden = true;
     results.parentNode.insertBefore(bar, results);
+    // All / Have / Don't have switch right on the page (same as the side menu choice)
+    const own = document.getElementById(ownId);
+    const sw = document.createElement('div');
+    sw.className = 'own-switch'; sw.setAttribute('role', 'group'); sw.setAttribute('aria-label', 'Have or need');
+    sw.innerHTML = [['', 'All'], [haveVal, 'Have'], [needVal, "Don't have"]].map(o =>
+      '<button type="button" data-v="' + o[0] + '">' + o[1] + '</button>').join('');
+    bar.parentNode.insertBefore(sw, bar);
+    function ensureOpt(v, label){
+      if(own && v && !Array.from(own.options).some(o => o.value === v)){ const o = document.createElement('option'); o.value = v; o.textContent = label; own.appendChild(o); }
+    }
+    sw.addEventListener('click', e => {
+      const b = e.target.closest('button'); if(!b || !own) return;
+      ensureOpt(haveVal, 'Have only'); ensureOpt(needVal, "Don't have");
+      own.value = b.dataset.v;
+      own.dispatchEvent(new Event('change', { bubbles:true }));
+      refresh();
+    });
     function clear(el){
       el.value = '';
       el.dispatchEvent(new Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles:true }));
     }
     function refresh(){
-      const active = controls(aside).filter(el => (el.value || '').trim() !== '');
+      const cur = own ? own.value : '';
+      sw.querySelectorAll('button').forEach(b => { const on = b.dataset.v === (cur === haveVal || cur === needVal ? cur : ''); b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      const active = controls(aside).filter(el => el !== own && (el.value || '').trim() !== '');
       if(!active.length){ bar.hidden = true; bar.innerHTML = ''; return; }
       bar.innerHTML = '<span class="afb-label">Filters:</span>' + active.map(el => {
         const text = el.tagName === 'SELECT' ? (el.options[el.selectedIndex] || {}).text || el.value : '“' + el.value.trim() + '”';
@@ -8228,7 +8247,7 @@ function cbShowAppSteps(){
     bar.addEventListener('click', e => {
       const chip = e.target.closest('.afb-chip'), all = e.target.closest('.afb-clear');
       if(chip){ const el = document.getElementById(chip.dataset.id); if(el) clear(el); }
-      else if(all){ controls(aside).filter(el => el.value).forEach(clear); }
+      else if(all){ controls(aside).filter(el => el !== own && el.value).forEach(clear); }
       refresh();
     });
     aside.addEventListener('input', () => setTimeout(refresh, 0));
@@ -8239,6 +8258,6 @@ function cbShowAppSteps(){
     refresh();
     return true;
   }
-  function all(){ return TABS.map(t => setup(t[0], t[1])).every(Boolean); }
+  function all(){ return TABS.map(t => setup.apply(null, t)).every(Boolean); }
   if(!all()){ let n = 0; const t = setInterval(() => { if(all() || ++n > 20) clearInterval(t); }, 500); }
 })();
