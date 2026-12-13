@@ -2112,6 +2112,13 @@
   .active-filter-bar{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0 0 14px; padding:10px 14px;
     border-radius:10px; border:1px solid var(--gold-dim); background:rgba(201,164,76,0.10); font-size:14px; color:var(--text); }
   .active-filter-bar[hidden]{ display:none; }
+  .main-search{ position:relative; display:flex; align-items:center; margin:0 0 10px; }
+  .main-search svg{ position:absolute; left:14px; color:var(--text-dim, #b9b2c4); pointer-events:none; }
+  .main-search input{ width:100%; box-sizing:border-box; padding:11px 40px 11px 38px; border-radius:10px; border:1px solid var(--gold-dim);
+    background:#1a1622; color:var(--text); font-size:16px; }
+  .main-search input::-webkit-search-cancel-button{ display:none; }
+  .main-search-x{ position:absolute; right:8px; background:none; border:none; color:var(--gold-bright); font-size:16px; padding:6px 8px; cursor:pointer; }
+  .main-search-x[hidden]{ display:none; }
   .own-switch{ display:flex; gap:0; margin:0 0 12px; border:1px solid var(--gold-dim); border-radius:22px; overflow:hidden; width:max-content; max-width:100%; }
   .own-switch button{ background:none; border:none; color:var(--text); font-size:14px; padding:8px 16px; cursor:pointer; }
   .own-switch button + button{ border-left:1px solid var(--gold-dim); }
