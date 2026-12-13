@@ -2624,7 +2624,8 @@ function expandCardRecord(r){
     collectorNum: String(v(r.cn)).replace(/^0*(\d+)/, (m, d) => d.padStart(2, '0')),
     img: r.img,
     language: r.la,
-    printings: r.pr,
+    // Rares and Epics only come in Foil (Proving Grounds aside), whatever an older saved card list says
+    printings: (['Rare','Epic'].includes(r.ra) && r.se !== 'OGS' && Array.isArray(r.pr) && r.pr.includes('Foil')) ? ['Foil'] : r.pr,
     id: r.id,
     banned: r.ba
   };
@@ -2681,6 +2682,7 @@ function cbReadCardCache(){
     if(!raw) return null;
     const o = JSON.parse(raw);
     if(!o || !Array.isArray(o.cards) || o.cards.length === 0) return null;
+    o.cards.forEach(c => { if(c && ['Rare','Epic'].includes(c.rarity) && c.setCode !== 'OGS' && Array.isArray(c.printings) && c.printings.includes('Foil')) c.printings = ['Foil']; });
     return o;
   }catch(e){ return null; }
 }
