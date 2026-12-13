@@ -164,6 +164,7 @@ def peek_cardtrader():
         print('PEEK priced blueprints (latest day):', con.execute("select count(distinct blueprint_id), max(day) from ct_price_history where day = (select max(day) from ct_price_history)").fetchone())
         print('PEEK priced by language:', con.execute("select language, count(distinct blueprint_id) from ct_price_history where day = (select max(day) from ct_price_history) group by 1").fetchall())
         print('PEEK cards by set and language:', con.execute("select se, la, count(*), max(r) from cards group by 1, 2 order by 1, 2").fetchall())
+        print('PEEK card samples:', con.execute("select r, se, la, cn, nm, img, ext_id, pr from cards where (se, la) in (('OGN','Korean'),('OGN','English'),('SFD','English'),('SFD','Chinese'),('SFD','French')) and cn in ('001','01','1','150','303') order by se, la, cn").fetchall())
 
 
 def main():
