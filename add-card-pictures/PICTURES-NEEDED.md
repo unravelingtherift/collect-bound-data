@@ -79,3 +79,6 @@ To fix one: drop the picture into this `add-card-pictures/` folder (name the fil
 ## China - Classic series merchandise (Radiance)
 - [ ] Classic Series Card Album - Radiance (Black) — only a small crop from the announcement poster
 - [ ] Classic Series Deck Box - Radiance (Black) — only a small crop from the announcement poster
+
+## Convergence Fest 2026 (Las Vegas)
+- [ ] HEARTSTEEL Playmat (Convergence Fest Goodie Bag) - only photo is angled on a bed with the right edge cut off

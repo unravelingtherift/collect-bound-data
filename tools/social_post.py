@@ -132,7 +132,6 @@ def main():
     names = [n for n in names if os.path.exists(os.path.join(QUEUE, n + '.jpg')) and not log.get(n, {}).get('done')]
     if not names:
         print('The queue is empty. Nothing posted.')
-        write_remaining(0)
         return
     name = names[0]
     img, txt = os.path.join(QUEUE, name + '.jpg'), os.path.join(QUEUE, name + '.txt')
@@ -192,7 +191,8 @@ def main():
         entry.pop('image_url', None)
     with open(LOG, 'w') as f:
         json.dump(log, f, indent=1)
-    write_remaining(len(names) - (1 if entry['done'] else 0))
+    if entry['done']:
+        write_remaining(len(names) - 1)
     if errors:
         print('\n'.join(errors))
         sys.exit(1)
