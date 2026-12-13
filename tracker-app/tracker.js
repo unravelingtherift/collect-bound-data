@@ -2925,7 +2925,8 @@ function matchesCard(card){
   if(setState.printing === 'foilOnly' && !isFoilOnly(card)) return false;
   if(setState.printing === 'normalFoil' && isFoilOnly(card)) return false;
   if(setState.own === 'have' && !cardEffectiveOwned(card)) return false;
-  if(setState.own === 'need' && cardEffectiveOwned(card)) return false;
+  // "Don't have" also lists cards where you're missing one of the printings (e.g. have the Normal, not the Foil)
+  if(setState.own === 'need' && card.printings.every(p => getCardOwned(card.id, p))) return false;
   return true;
 }
 
