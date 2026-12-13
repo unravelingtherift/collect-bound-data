@@ -2741,6 +2741,24 @@ async function loadCardOwnership(){
     setState.qty = qty;
     setState.cond = cond;
   }catch(e){ /* storage unavailable */ }
+  await foldFoilOnlyNormals();
+}
+
+// Rares and Epics only come in Foil. Some were listed with a Normal version by mistake, so a copy
+// marked as Normal on one of those is moved to Foil (count and condition kept) instead of disappearing.
+async function foldFoilOnlyNormals(){
+  for(const card of CARDS){
+    if(!card || !card.id || !(card.printings || []).includes('Foil') || card.printings.includes('Normal')) continue;
+    const o = setState.owned[card.id];
+    if(!o || !o.Normal) continue;
+    const q = setState.qty[card.id] || (setState.qty[card.id] = { Normal:0, Foil:0 });
+    q.Foil = Math.max(o.Foil ? (q.Foil || 1) : 0, 0) + Math.max(q.Normal || 1, 1);
+    q.Normal = 0;
+    o.Foil = true; o.Normal = false;
+    const c = setState.cond[card.id];
+    if(c){ if(!c.Foil) c.Foil = c.Normal || ''; c.Normal = ''; }
+    try{ await saveCardOwnership(card.id); }catch(e){}
+  }
 }
 
 function getCardOwned(id, style){
@@ -6927,6 +6945,7 @@ if(!MEMBERSHIP_ENABLED){
         CARDS = fresh;
         cbWriteCardCache(fresh);
         populateSetFilters();
+        foldFoilOnlyNormals().then(renderSetAll);
         renderSetAll();
         updateAuthUI();
       }
