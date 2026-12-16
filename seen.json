@@ -214,7 +214,8 @@
       ],
       "added": [
         "2 Player Poro - Playmat"
-      ]
+      ],
+      "rechecked": "2026-12-16"
     },
     "https://riftboundop.com/rceu-plated-legends-availability/": {
       "checked": "2026-11-25",
@@ -510,7 +511,8 @@
     "https://playriftbound.com/zh-cn/news/": {
       "checked": "2026-12-09",
       "handled": [],
-      "note": "Index readable now; all prize articles listed there already checked"
+      "note": "Index readable now; all prize articles listed there already checked",
+      "rechecked": "2026-12-16"
     },
     "https://uvsgames.com/rqbolognaprizewall/": {
       "checked": "2026-12-03",
@@ -605,7 +607,8 @@
     "https://riftboundop.com/events/regional-championship-europe/": {
       "checked": "2026-12-09",
       "handled": 0,
-      "note": "Hub page; links to rceu-prize-wall and season-5-rceu-prizing (already checked). No item list."
+      "note": "Hub page; links to rceu-prize-wall and season-5-rceu-prizing (already checked). No item list.",
+      "rechecked": "2026-12-16"
     },
     "https://playriftbound.com/zh-cn/news/organizedplay/riftbound-2027-premier-play": {
       "checked": "2026-12-09",
@@ -731,6 +734,39 @@
       "checked": "2026-12-12",
       "note": "Fan site, leads only. Points to riftboundop.com/season-5-rcna-prizing/ (fetch not approved 2026-12-12); RC NA items stay on research",
       "handled": []
+    },
+    "https://riftboundop.com/season-5-rcna-prizing/": {
+      "checked": "2026-12-16",
+      "event_added": [
+        "K'Sante, Courageous (Base Art) - Participation Promo",
+        "K'Sante, Courageous (Alt Art) - Top 128 Promo",
+        "K'Sante, Courageous (Exclusive Art) - Top 8 Promo"
+      ],
+      "research": [
+        "K'Sante, Courageous (Exclusive Champion Art) - Champion Promo",
+        "K'Sante, Courageous (Exclusive Champion Art) - Champion Playmat",
+        "Day 2 Best-Of Foil Plated Legends"
+      ],
+      "skipped_basic": [
+        "Cash prizes",
+        "Worlds Showcase invites"
+      ]
+    },
+    "https://riftboundop.com/rcna-overnumbered-plated-legends-draft/": {
+      "checked": "2026-12-16",
+      "research": [
+        "58 Overnumbered Foil Plated Legends (RC North America draft)"
+      ]
+    },
+    "https://riftboundop.com/events/regional-championship-north-america/": {
+      "checked": "2026-12-16",
+      "handled": [],
+      "note": "Hub page; links to season-5-rcna-prizing and rcna-overnumbered-plated-legends-draft. Prize wall link goes to TFT Convergence Fest side events page (not fetchable)."
+    },
+    "https://playriftbound.com/ko-kr/news/announcements/": {
+      "checked": "2026-12-16",
+      "handled": [],
+      "note": "Index; no new prize/event articles (latest: Spiritforged KR launch 11-27, already handled in sql)."
     }
   },
   "not_read": {
@@ -746,11 +782,12 @@
     "https://teamfighttactics.leagueoflegends.com/ko-kr/news/esports/convergence-fest-everything-you-need-to-know/": "fetch blocked 2026-12-09",
     "https://riftbound.zone/en/riftbound-regional-championship-las-vegas-complete-guide/": "Fan site, not official. Read 2026-12-11 only for leads; its RC Las Vegas prize wall playmat claim (K'Sante, Riven, Seraphine) sent to research",
     "https://riftboundop.com/": "fetch not approved 2026-12-11",
-    "https://riftboundop.com/events/regional-championship-north-america/": "not fetchable 2026-12-11 (not in search results)",
-    "https://riftboundop.com/season-5-rcna-prizing/": "fetch not approved 2026-12-12 (not in search results); RC North America K'Sante promo tiers"
+    "https://riftboundop.com/eurc-merch/": "RC Europe merch store, site error 2026-12-16",
+    "https://teamfighttactics.leagueoflegends.com/en-us/news/esports/convergence-fest-side-events-and-the-encore-details/": "RC North America prize wall info; fetch not approved 2026-12-16 (not in search results)"
   },
   "research_sheets": {
     "2026-12-11": "https://docs.google.com/spreadsheets/d/1C0LTwRLpmR3dIF7tYYfRB2cYeoCKD6u5RRmp1Vd9sks/edit",
-    "2026-12-12": "https://docs.google.com/spreadsheets/d/1P8SOY9TAxpLa8MmBLYUPMWTB23yDxp6EGZT9SPawRUo/edit"
+    "2026-12-12": "https://docs.google.com/spreadsheets/d/1P8SOY9TAxpLa8MmBLYUPMWTB23yDxp6EGZT9SPawRUo/edit",
+    "2026-12-16": "https://docs.google.com/spreadsheets/d/1qRIrIk5Fde5ahBEvnNv1mz0Z6zLvu0nV0Dbnq6hwMPc/edit"
   }
 }
