@@ -169,6 +169,7 @@ def peek_cardtrader():
           'cards': "select r, se, la, cn, nm, ra, ty from cards where coalesce(img,'') = '' order by se, la, r",
           'promos': "select id, data->>'nm', data->>'ev', data->>'se', data->>'la', data->>'cat', data->>'ty', data->>'st' from promo_items where coalesce(data->>'img','') = '' order by r",
           'products': "select id, data->>'nm', data->>'se', data->>'la', data->>'ty', data->>'st' from product_items where coalesce(data->>'img','') = '' order by r",
+          'prepromos': "select id, data->>'nm', data->>'ev', data->>'se', data->>'la', data->>'img' from promo_items where (data->>'nm' || ' ' || coalesce(data->>'ev','')) ilike any (array['%pre-rift%','%prerelease%','%pre-release%','%pre rift%','%sealed%']) order by r",
           'radsig': "select r, la, cn, nm, img from cards where se = 'RAD' and cn like '%*' order by la, r",
         }
         for k, sql in q.items():
