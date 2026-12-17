@@ -15,9 +15,6 @@ update cards set img = 'https://cdn.jsdelivr.net/gh/unravelingtherift/collect-bo
 update cards set img = 'https://cdn.jsdelivr.net/gh/unravelingtherift/collect-bound-data@main/card-images/rad-en-182s.webp?v=2' where r = 70213 and se = 'RAD' and la = 'English' and cn = '182*';
 update cards set img = 'https://cdn.jsdelivr.net/gh/unravelingtherift/collect-bound-data@main/card-images/rad-en-183s.webp?v=2' where r = 70215 and se = 'RAD' and la = 'English' and cn = '183*';
 
--- Radiance English token cards (front side), from TCGplayer scans.
-update cards set img = 'https://cdn.jsdelivr.net/gh/unravelingtherift/collect-bound-data@main/card-images/rad-en-t01.webp' where r = 70234 and se = 'RAD' and la = 'English' and coalesce(img, '') = '';
-update cards set img = 'https://cdn.jsdelivr.net/gh/unravelingtherift/collect-bound-data@main/card-images/rad-en-t03.webp' where r = 70235 and se = 'RAD' and la = 'English' and coalesce(img, '') = '';
-update cards set img = 'https://cdn.jsdelivr.net/gh/unravelingtherift/collect-bound-data@main/card-images/rad-en-t04.webp' where r = 70236 and se = 'RAD' and la = 'English' and coalesce(img, '') = '';
-update cards set img = 'https://cdn.jsdelivr.net/gh/unravelingtherift/collect-bound-data@main/card-images/rad-en-t05.webp' where r = 70237 and se = 'RAD' and la = 'English' and coalesce(img, '') = '';
-update cards set img = 'https://cdn.jsdelivr.net/gh/unravelingtherift/collect-bound-data@main/card-images/rad-en-t06.webp' where r = 70238 and se = 'RAD' and la = 'English' and coalesce(img, '') = '';
+-- Radiance English double-sided tokens, shown both sides like the other sets' tokens (front card bottom-right).
+update cards set img = 'https://cdn.jsdelivr.net/gh/unravelingtherift/collect-bound-data@main/card-images/rad-en-t01t02.webp' where r = 70234 and se = 'RAD' and la = 'English' and coalesce(img, '') = '';
+update cards set img = 'https://cdn.jsdelivr.net/gh/unravelingtherift/collect-bound-data@main/card-images/rad-en-t05t02.webp' where r = 70237 and se = 'RAD' and la = 'English' and coalesce(img, '') = '';
