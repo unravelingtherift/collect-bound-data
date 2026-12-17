@@ -164,7 +164,18 @@ def peek_cardtrader():
         print('PEEK priced blueprints (latest day):', con.execute("select count(distinct blueprint_id), max(day) from ct_price_history where day = (select max(day) from ct_price_history)").fetchone())
         print('PEEK priced by language:', con.execute("select language, count(distinct blueprint_id) from ct_price_history where day = (select max(day) from ct_price_history) group by 1").fetchall())
         print('PEEK cards by set and language:', con.execute("select se, la, count(*), max(r) from cards group by 1, 2 order by 1, 2").fetchall())
-        print('PEEK none:', con.execute("select r, se, la, cn, nm, ty, ra, pr::text, img from cards where 'None' = any(pr::text[])").fetchall())
+        import json as _j
+        q = {
+          'cards': "select r, se, la, cn, nm, ra, ty from cards where coalesce(img,'') = '' order by se, la, r",
+          'promos': "select id, data->>'nm', data->>'ev', data->>'se', data->>'la', data->>'cat', data->>'ty', data->>'st' from promo_items where coalesce(data->>'img','') = '' order by r",
+          'products': "select id, data->>'nm', data->>'se', data->>'la', data->>'ty', data->>'st' from product_items where coalesce(data->>'img','') = '' order by r",
+          'radsig': "select r, la, cn, nm, img from cards where se = 'RAD' and cn like '%*' order by la, r",
+        }
+        for k, sql in q.items():
+            try:
+                print('MISSINGJSON', k, _j.dumps([list(x) for x in con.execute(sql).fetchall()], default=str))
+            except Exception as e:
+                print('MISSINGJSON', k, 'failed', e); con.rollback()
 
 
 def main():
