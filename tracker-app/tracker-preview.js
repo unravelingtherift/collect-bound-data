@@ -2624,7 +2624,8 @@ function expandCardRecord(r){
     collectorNum: String(v(r.cn)).replace(/^0*(\d+)/, (m, d) => d.padStart(2, '0')),
     img: r.img,
     language: r.la,
-    printings: r.pr,
+    // Rares and Epics only come in Foil (Proving Grounds aside), whatever an older saved card list says
+    printings: (['Rare','Epic'].includes(r.ra) && r.se !== 'OGS' && Array.isArray(r.pr) && r.pr.includes('Foil')) ? ['Foil'] : r.pr,
     id: r.id,
     banned: r.ba
   };
@@ -2681,6 +2682,7 @@ function cbReadCardCache(){
     if(!raw) return null;
     const o = JSON.parse(raw);
     if(!o || !Array.isArray(o.cards) || o.cards.length === 0) return null;
+    o.cards.forEach(c => { if(c && ['Rare','Epic'].includes(c.rarity) && c.setCode !== 'OGS' && Array.isArray(c.printings) && c.printings.includes('Foil')) c.printings = ['Foil']; });
     return o;
   }catch(e){ return null; }
 }
@@ -2741,6 +2743,24 @@ async function loadCardOwnership(){
     setState.qty = qty;
     setState.cond = cond;
   }catch(e){ /* storage unavailable */ }
+  await foldFoilOnlyNormals();
+}
+
+// Rares and Epics only come in Foil. Some were listed with a Normal version by mistake, so a copy
+// marked as Normal on one of those is moved to Foil (count and condition kept) instead of disappearing.
+async function foldFoilOnlyNormals(){
+  for(const card of CARDS){
+    if(!card || !card.id || !(card.printings || []).includes('Foil') || card.printings.includes('Normal')) continue;
+    const o = setState.owned[card.id];
+    if(!o || !o.Normal) continue;
+    const q = setState.qty[card.id] || (setState.qty[card.id] = { Normal:0, Foil:0 });
+    q.Foil = Math.max(o.Foil ? (q.Foil || 1) : 0, 0) + Math.max(q.Normal || 1, 1);
+    q.Normal = 0;
+    o.Foil = true; o.Normal = false;
+    const c = setState.cond[card.id];
+    if(c){ if(!c.Foil) c.Foil = c.Normal || ''; c.Normal = ''; }
+    try{ await saveCardOwnership(card.id); }catch(e){}
+  }
 }
 
 function getCardOwned(id, style){
@@ -2925,7 +2945,8 @@ function matchesCard(card){
   if(setState.printing === 'foilOnly' && !isFoilOnly(card)) return false;
   if(setState.printing === 'normalFoil' && isFoilOnly(card)) return false;
   if(setState.own === 'have' && !cardEffectiveOwned(card)) return false;
-  if(setState.own === 'need' && cardEffectiveOwned(card)) return false;
+  // "Don't have" also lists cards where you're missing one of the printings (e.g. have the Normal, not the Foil)
+  if(setState.own === 'need' && card.printings.every(p => getCardOwned(card.id, p))) return false;
   return true;
 }
 
@@ -6927,6 +6948,7 @@ if(!MEMBERSHIP_ENABLED){
         CARDS = fresh;
         cbWriteCardCache(fresh);
         populateSetFilters();
+        foldFoilOnlyNormals().then(renderSetAll);
         renderSetAll();
         updateAuthUI();
       }
@@ -8219,6 +8241,20 @@ function cbShowAppSteps(){
     sw.innerHTML = [['', 'All'], [haveVal, 'Have'], [needVal, "Don't have"]].map(o =>
       '<button type="button" data-v="' + o[0] + '">' + o[1] + '</button>').join('');
     bar.parentNode.insertBefore(sw, bar);
+    // Search box right on the page too, kept in step with the one in the side menu
+    const sb = document.createElement('div');
+    sb.className = 'search-wrap main-search';
+    sb.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>'
+      + '<input type="search" placeholder="' + esc(input.placeholder || 'Search') + '" aria-label="Search" />'
+      + '<button type="button" class="main-search-x" aria-label="Clear search" hidden>✕</button>';
+    sw.parentNode.insertBefore(sb, sw);
+    const mi = sb.querySelector('input'), mx = sb.querySelector('.main-search-x');
+    mi.addEventListener('input', () => {
+      input.value = mi.value;
+      input.dispatchEvent(new Event('input', { bubbles:true }));
+      mx.hidden = !mi.value;
+    });
+    mx.addEventListener('click', () => { mi.value = ''; mi.dispatchEvent(new Event('input')); mi.focus(); });
     function ensureOpt(v, label){
       if(own && v && !Array.from(own.options).some(o => o.value === v)){ const o = document.createElement('option'); o.value = v; o.textContent = label; own.appendChild(o); }
     }
@@ -8234,9 +8270,11 @@ function cbShowAppSteps(){
       el.dispatchEvent(new Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles:true }));
     }
     function refresh(){
+      if(document.activeElement !== mi && mi.value !== input.value){ mi.value = input.value; }
+      mx.hidden = !mi.value;
       const cur = own ? own.value : '';
       sw.querySelectorAll('button').forEach(b => { const on = b.dataset.v === (cur === haveVal || cur === needVal ? cur : ''); b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
-      const active = controls(aside).filter(el => el !== own && (el.value || '').trim() !== '');
+      const active = controls(aside).filter(el => el !== own && el !== input && (el.value || '').trim() !== '');
       if(!active.length){ bar.hidden = true; bar.innerHTML = ''; return; }
       bar.innerHTML = '<span class="afb-label">Filters:</span>' + active.map(el => {
         const text = el.tagName === 'SELECT' ? (el.options[el.selectedIndex] || {}).text || el.value : '“' + el.value.trim() + '”';
@@ -8247,9 +8285,10 @@ function cbShowAppSteps(){
     bar.addEventListener('click', e => {
       const chip = e.target.closest('.afb-chip'), all = e.target.closest('.afb-clear');
       if(chip){ const el = document.getElementById(chip.dataset.id); if(el) clear(el); }
-      else if(all){ controls(aside).filter(el => el !== own && el.value).forEach(clear); }
+      else if(all){ controls(aside).filter(el => el !== own && el !== input && el.value).forEach(clear); }
       refresh();
     });
+    input.addEventListener('input', () => { if(mi.value !== input.value) mi.value = input.value; mx.hidden = !mi.value; });
     aside.addEventListener('input', () => setTimeout(refresh, 0));
     aside.addEventListener('change', () => setTimeout(refresh, 0));
     aside.addEventListener('click', e => { if(e.target.closest('.reset-btn')) setTimeout(refresh, 0); });
