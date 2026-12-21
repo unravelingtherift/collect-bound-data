@@ -11,6 +11,9 @@ Each post is 2 files in `social/queue` with the same name:
 - `004-something.jpg`: the picture
 - `004-something.txt`: the caption
 
+Want more than one slide? Add `004-something-2.jpg`, `004-something-3.jpg` and so on.
+Facebook and Instagram show them all as one swipeable post (up to 10). X shows the first 4.
+
 Posts go out in number order, one per time slot, and never more than 2 a day.
 Posts that have already gone out stay in the folder. The record of what posted lives on the
 `social-state` branch, so nothing gets posted twice.

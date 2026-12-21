@@ -1,7 +1,8 @@
 """Post the next social post from social/queue to Facebook, Instagram and X.
 
 Runs from the "Social posts" GitHub workflow. Each post is two files with the
-same name in social/queue: a picture (.jpg) and a caption (.txt). Posts go out
+same name in social/queue: a picture (.jpg) and a caption (.txt). Extra slides
+are NAME-2.jpg, NAME-3.jpg ... (a carousel; X shows the first 4). Posts go out
 in file-name order. What has been posted is kept in log.json on the
 social-state branch (main is protected, so the workflow can't write to it).
 
@@ -55,13 +56,14 @@ def check(r, what):
 
 
 # ---------- Facebook ----------
-def post_facebook(img, caption):
-    page, token = os.environ['FB_PAGE_ID'], os.environ['FB_PAGE_TOKEN']
+def fb_upload(img, published, caption=None):
+    data = {'published': 'true' if published else 'false', 'access_token': os.environ['FB_PAGE_TOKEN']}
+    if caption is not None:
+        data['caption'] = caption
     with open(img, 'rb') as f:
-        r = requests.post(f'{GRAPH}/{page}/photos', data={'caption': caption, 'access_token': token},
+        r = requests.post(f"{GRAPH}/{os.environ['FB_PAGE_ID']}/photos", data=data,
                           files={'source': ('post.jpg', f, 'image/jpeg')}, timeout=120)
-    d = check(r, 'Facebook post')
-    return d.get('post_id') or d['id'], d['id']
+    return check(r, 'Facebook picture upload')
 
 
 def facebook_image_url(photo_id):
@@ -70,35 +72,72 @@ def facebook_image_url(photo_id):
     return max(imgs, key=lambda i: i.get('width', 0))['source'] if imgs else None
 
 
+def post_facebook(imgs, caption):
+    """One picture: a normal photo post. Several: one post with all the pictures."""
+    if len(imgs) == 1:
+        d = fb_upload(imgs[0], True, caption)
+        return d.get('post_id') or d['id'], [d['id']]
+    ids = [fb_upload(i, False)['id'] for i in imgs]
+    data = {'message': caption, 'access_token': os.environ['FB_PAGE_TOKEN']}
+    for n, pid in enumerate(ids):
+        data[f'attached_media[{n}]'] = json.dumps({'media_fbid': pid})
+    d = check(requests.post(f"{GRAPH}/{os.environ['FB_PAGE_ID']}/feed", data=data, timeout=120), 'Facebook post')
+    return d['id'], ids
+
+
 # ---------- Instagram ----------
-def post_instagram(image_url, caption):
-    ig, token = os.environ['IG_USER_ID'], os.environ.get('IG_TOKEN') or os.environ['FB_PAGE_TOKEN']
-    d = check(requests.post(f'{GRAPH}/{ig}/media', data={'image_url': image_url, 'caption': caption, 'access_token': token}, timeout=120), 'Instagram upload')
-    cid = d['id']
+def ig_wait(cid, token):
     for _ in range(30):
         s = check(requests.get(f'{GRAPH}/{cid}', params={'fields': 'status_code', 'access_token': token}, timeout=60), 'Instagram status')
         if s.get('status_code') == 'FINISHED':
-            break
+            return
         if s.get('status_code') == 'ERROR':
             raise RuntimeError('Instagram could not process the picture')
         time.sleep(5)
-    d = check(requests.post(f'{GRAPH}/{ig}/media_publish', data={'creation_id': cid, 'access_token': token}, timeout=120), 'Instagram publish')
+
+
+def post_instagram(image_urls, caption):
+    """One picture: a photo post. Several (up to 10): a carousel."""
+    ig, token = os.environ['IG_USER_ID'], os.environ.get('IG_TOKEN') or os.environ['FB_PAGE_TOKEN']
+    if len(image_urls) == 1:
+        d = check(requests.post(f'{GRAPH}/{ig}/media', data={'image_url': image_urls[0], 'caption': caption, 'access_token': token}, timeout=120), 'Instagram upload')
+    else:
+        kids = []
+        for u in image_urls[:10]:
+            k = check(requests.post(f'{GRAPH}/{ig}/media', data={'image_url': u, 'is_carousel_item': 'true', 'access_token': token}, timeout=120), 'Instagram slide upload')
+            ig_wait(k['id'], token)
+            kids.append(k['id'])
+        d = check(requests.post(f'{GRAPH}/{ig}/media', data={'media_type': 'CAROUSEL', 'children': ','.join(kids), 'caption': caption, 'access_token': token}, timeout=120), 'Instagram carousel')
+    ig_wait(d['id'], token)
+    d = check(requests.post(f'{GRAPH}/{ig}/media_publish', data={'creation_id': d['id'], 'access_token': token}, timeout=120), 'Instagram publish')
     return d['id']
 
 
 # ---------- X ----------
-def post_x(img, text):
+def post_x(imgs, text):
     auth = OAuth1(os.environ['X_API_KEY'], os.environ['X_API_SECRET'], os.environ['X_ACCESS_TOKEN'], os.environ['X_ACCESS_SECRET'])
-    data = open(img, 'rb').read()
-    d = check(requests.post('https://api.x.com/2/media/upload/initialize', auth=auth, timeout=60,
-                            json={'media_type': 'image/jpeg', 'total_bytes': len(data), 'media_category': 'tweet_image'}), 'X picture start')
-    mid = d['data']['id']
-    check(requests.post(f'https://api.x.com/2/media/upload/{mid}/append', auth=auth, timeout=120,
-                        data={'segment_index': 0}, files={'media': ('post.jpg', data, 'image/jpeg')}), 'X picture upload')
-    check(requests.post(f'https://api.x.com/2/media/upload/{mid}/finalize', auth=auth, timeout=60), 'X picture finish')
+    mids = []
+    for img in imgs[:4]:
+        data = open(img, 'rb').read()
+        d = check(requests.post('https://api.x.com/2/media/upload/initialize', auth=auth, timeout=60,
+                                json={'media_type': 'image/jpeg', 'total_bytes': len(data), 'media_category': 'tweet_image'}), 'X picture start')
+        mid = d['data']['id']
+        check(requests.post(f'https://api.x.com/2/media/upload/{mid}/append', auth=auth, timeout=120,
+                            data={'segment_index': 0}, files={'media': ('post.jpg', data, 'image/jpeg')}), 'X picture upload')
+        check(requests.post(f'https://api.x.com/2/media/upload/{mid}/finalize', auth=auth, timeout=60), 'X picture finish')
+        mids.append(mid)
     d = check(requests.post('https://api.x.com/2/tweets', auth=auth, timeout=60,
-                            json={'text': text, 'media': {'media_ids': [mid]}}), 'X post')
+                            json={'text': text, 'media': {'media_ids': mids}}), 'X post')
     return d['data']['id']
+
+
+def slides(name):
+    """The post's pictures in order: NAME.jpg, then NAME-2.jpg, NAME-3.jpg ..."""
+    out = [os.path.join(QUEUE, name + '.jpg')]
+    n = 2
+    while os.path.exists(os.path.join(QUEUE, f'{name}-{n}.jpg')):
+        out.append(os.path.join(QUEUE, f'{name}-{n}.jpg')); n += 1
+    return out
 
 
 def check_keys(p):
@@ -149,14 +188,14 @@ def main():
         print('The queue is empty. Nothing posted.')
         return
     name = names[0]
-    img, txt = os.path.join(QUEUE, name + '.jpg'), os.path.join(QUEUE, name + '.txt')
+    imgs, txt = slides(name), os.path.join(QUEUE, name + '.txt')
     caps = captions(open(txt, encoding='utf-8').read())
     entry = log.setdefault(name, {'date': today})
     entry['date'] = today
-    print(f'Posting {name} to: {", ".join(platforms)}')
+    print(f'Posting {name} ({len(imgs)} picture{"s" if len(imgs) > 1 else ""}) to: {", ".join(platforms)}')
 
     errors = []
-    image_url = None
+    image_urls = None
     for p in platforms:
         if entry.get(p):
             print(f'{p}: already posted ({entry[p]})')
@@ -175,23 +214,20 @@ def main():
             continue
         try:
             if p == 'facebook':
-                post_id, photo_id = post_facebook(img, caps[p])
+                post_id, photo_ids = post_facebook(imgs, caps[p])
                 entry['facebook'] = post_id
-                image_url = facebook_image_url(photo_id)
+                image_urls = [facebook_image_url(i) for i in photo_ids]
             elif p == 'instagram':
-                url = image_url or entry.get('image_url')
-                if not url and ready['facebook']:
-                    # Upload a hidden copy to the Page just to give Instagram a link to the picture.
-                    with open(img, 'rb') as f:
-                        r = requests.post(f"{GRAPH}/{os.environ['FB_PAGE_ID']}/photos",
-                                          data={'published': 'false', 'access_token': os.environ['FB_PAGE_TOKEN']},
-                                          files={'source': ('post.jpg', f, 'image/jpeg')}, timeout=120)
-                    url = facebook_image_url(check(r, 'Hidden picture upload')['id'])
-                if not url:
-                    url = f'https://raw.githubusercontent.com/{os.environ.get("GITHUB_REPOSITORY", "unravelingtherift/collect-bound-data")}/main/social/queue/{name}.jpg'
-                entry['instagram'] = post_instagram(url, caps[p])
+                urls = image_urls or entry.get('image_urls')
+                if not urls and ready['facebook']:
+                    # Upload hidden copies to the Page just to give Instagram links to the pictures.
+                    urls = [facebook_image_url(fb_upload(i, False)['id']) for i in imgs]
+                if not urls:
+                    repo = os.environ.get('GITHUB_REPOSITORY', 'unravelingtherift/collect-bound-data')
+                    urls = [f'https://raw.githubusercontent.com/{repo}/main/social/queue/{os.path.basename(i)}' for i in imgs]
+                entry['instagram'] = post_instagram(urls, caps[p])
             elif p == 'x':
-                entry['x'] = post_x(img, caps[p])
+                entry['x'] = post_x(imgs, caps[p])
             print(f'{p}: posted')
         except Exception as e:
             fails = entry.setdefault('fails', {})
@@ -201,8 +237,8 @@ def main():
                 entry[p] = 'failed'
             errors.append(f'{p}: {e}')
             print(f'{p}: FAILED (try {fails[p]} of 3): {e}')
-        if image_url:
-            entry['image_url'] = image_url
+        if image_urls:
+            entry['image_urls'] = image_urls
 
     if DRY:
         if errors:
@@ -210,7 +246,7 @@ def main():
         return
     entry['done'] = all(entry.get(p) for p in platforms)
     if entry['done']:
-        entry.pop('image_url', None)
+        entry.pop('image_urls', None)
     with open(LOG, 'w') as f:
         json.dump(log, f, indent=1)
     if entry['done']:
