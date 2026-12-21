@@ -215,7 +215,8 @@
       "added": [
         "2 Player Poro - Playmat"
       ],
-      "rechecked": "2026-12-16"
+      "rechecked": "2026-12-16",
+      "checked_again": "2026-12-21 (page unchanged since 2026-11-02)"
     },
     "https://riftboundop.com/rceu-plated-legends-availability/": {
       "checked": "2026-11-25",
@@ -793,6 +794,21 @@
       "research": [
         "Foil Plated Legends for Regional Madrid / Philadelphia 2027 - no list yet; recheck when prize walls are posted"
       ]
+    },
+    "https://playriftbound.com/en-us/news/organizedplay/all-eyes-on-barcelona/": {
+      "checked": "2026-12-21",
+      "research": [
+        "Lux, Crownguard (Crystal Rose) Playmat - Top 128",
+        "Jayce, Brilliant Inventor (Alt Art) - Top 128 Promo",
+        "Jayce, Brilliant Inventor (Alt Art) - Top Cut Playmat",
+        "Jayce, Brilliant Inventor (Exclusive Art) - Top 8 Promo",
+        "Jayce, Brilliant Inventor (Exclusive Art) - Winners Playmat",
+        "Jayce, Brilliant Inventor (Exclusive Art) - Winners Promo"
+      ],
+      "skipped_basic": [
+        "Secret Garden Bundle"
+      ],
+      "note": "RQ Barcelona placement prizes; same Season 4 RQ items already sent to research from the Los Angeles and Singapore pages, so no new sheet made"
     }
   },
   "not_read": {
@@ -803,7 +819,7 @@
     "https://playriftbound.com/en-us/news/announcements/eyes-on-bologna-what-to-know/": "fetch blocked 2026-11-28 (Bologna swoogo prize page already checked)",
     "https://playriftbound.com/en-us/news/announcements/eyes-on-sydney-what-to-know/": "fetch blocked 2026-12-09 (placement prizes; prize wall for that event already checked)",
     "https://playriftbound.com/en-us/news/announcements/all-eyes-on-hartford/": "fetch blocked 2026-12-09 (placement prizes; prize wall for that event already checked)",
-    "https://playriftbound.com/en-us/news/announcements/all-eyes-on-utrecht/": "fetch blocked 2026-12-09 (placement prizes; prize wall for that event already checked)",
+    "https://playriftbound.com/en-us/news/announcements/all-eyes-on-utrecht/": "fetch blocked 2026-12-09 (placement prizes; prize wall for that event already checked), 2026-12-21",
     "https://playriftbound.com/en-us/news/announcements/all-eyes-on-vancouver/": "fetch blocked 2026-12-09 (placement prizes; prize wall for that event already checked)",
     "https://teamfighttactics.leagueoflegends.com/ko-kr/news/esports/convergence-fest-everything-you-need-to-know/": "fetch blocked 2026-12-09",
     "https://riftbound.zone/en/riftbound-regional-championship-las-vegas-complete-guide/": "Fan site, not official. Read 2026-12-11 only for leads; its RC Las Vegas prize wall playmat claim (K'Sante, Riven, Seraphine) sent to research",
@@ -811,7 +827,9 @@
     "https://riftboundop.com/eurc-merch/": "RC Europe merch store, site error 2026-12-16",
     "https://teamfighttactics.leagueoflegends.com/en-us/news/esports/convergence-fest-side-events-and-the-encore-details/": "RC North America prize wall info; fetch not approved 2026-12-16 (not in search results)",
     "http://teamfighttactics.leagueoflegends.com/en-us/news/community/convergence-fest-side-events-and-the-encore-details": "RC North America prize wall info; fetch not approved 2026-12-16, 2026-12-20",
-    "https://riftboundop.com/events/regional-championship-north-america/": "fetch not approved 2026-12-20 (checked 2026-12-16)"
+    "https://riftboundop.com/events/regional-championship-north-america/": "fetch not approved 2026-12-20 (checked 2026-12-16)",
+    "https://playriftbound.com/en-us/news/organizedplay/": "fetch not approved 2026-12-21",
+    "https://x.com/riftboundop/status/2133741368380105178": "'December 2026 Premier Play Updates' post; X blocks fetching 2026-12-21"
   },
   "research_sheets": {
     "2026-12-11": "https://docs.google.com/spreadsheets/d/1C0LTwRLpmR3dIF7tYYfRB2cYeoCKD6u5RRmp1Vd9sks/edit",
