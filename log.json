@@ -4,5 +4,13 @@
   "facebook": "1313316741872001_122121363651515155",
   "instagram": "18130308676934256",
   "done": true
+ },
+ "002-rq-prize-wall": {
+  "date": "2026-12-21",
+  "fails": {
+   "facebook": 1,
+   "instagram": 1
+  },
+  "done": false
  }
 }
