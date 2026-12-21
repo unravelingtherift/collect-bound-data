@@ -23,7 +23,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 QUEUE = os.path.join(ROOT, 'social', 'queue')
 LOG = os.environ.get('SOCIAL_LOG') or os.path.join(ROOT, 'social', 'log.json')
 SETTINGS = os.path.join(ROOT, 'social', 'settings.json')
-GRAPH = 'https://graph.facebook.com/v23.0'
+GRAPH = 'https://graph.facebook.com/v27.0'
 DRY = os.environ.get('DRY_RUN', '').lower() in ('1', 'true', 'yes')
 PACIFIC = ZoneInfo('America/Los_Angeles')
 
