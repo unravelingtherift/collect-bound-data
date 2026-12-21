@@ -56,7 +56,7 @@ jobs:
           git -c user.name="github-actions[bot]" -c user.email="41898283+github-actions[bot]@users.noreply.github.com" commit -qm "Social posting log $(date -u +%F)" || exit 0
           git push -q origin social-state
       - name: Email a reminder when the queue is running low
-        if: always() && contains(fromJSON('["5","2","0"]'), steps.post.outputs.remaining)
+        if: always() && steps.post.outputs.remaining != '' && contains(fromJSON('["5","2","0"]'), steps.post.outputs.remaining)
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           REPORT_EMAIL: ${{ secrets.REPORT_EMAIL }}
@@ -64,6 +64,8 @@ jobs:
         run: |
           python3 - <<'EOF'
           import json, os, urllib.request
+          if not os.environ.get('LEFT', '').strip():
+              raise SystemExit(0)
           left = int(os.environ['LEFT'])
           msg = ('The social post queue is empty, so nothing will post until new posts are added.' if left == 0
                  else f'Only {left} social posts are left in the queue (about {(left + 1) // 2} days).')
