@@ -2,7 +2,8 @@
 
 Runs from the "Social posts" GitHub workflow. Each post is two files with the
 same name in social/queue: a picture (.jpg) and a caption (.txt). Extra slides
-are NAME-2.jpg, NAME-3.jpg ... (a carousel; X shows the first 4). Posts go out
+are NAME-2.jpg, NAME-3.jpg ... (a carousel; X shows the first 4). A NAME.mp4
+instead of pictures posts as a video (Facebook video, Instagram Reel, X video). Posts go out
 in file-name order. What has been posted is kept in log.json on the
 social-state branch (main is protected, so the workflow can't write to it).
 
@@ -131,8 +132,72 @@ def post_x(imgs, text):
     return d['data']['id']
 
 
+# ---------- Video (one .mp4 instead of pictures) ----------
+def fb_video(path, caption):
+    with open(path, 'rb') as f:
+        r = requests.post(f"https://graph-video.facebook.com/v27.0/{os.environ['FB_PAGE_ID']}/videos",
+                          data={'description': caption, 'access_token': os.environ['FB_PAGE_TOKEN']},
+                          files={'source': ('video.mp4', f, 'video/mp4')}, timeout=600)
+    return check(r, 'Facebook video upload')['id']
+
+
+def fb_video_hidden(path):
+    with open(path, 'rb') as f:
+        r = requests.post(f"https://graph-video.facebook.com/v27.0/{os.environ['FB_PAGE_ID']}/videos",
+                          data={'published': 'false', 'access_token': os.environ['FB_PAGE_TOKEN']},
+                          files={'source': ('video.mp4', f, 'video/mp4')}, timeout=600)
+    return check(r, 'Hidden video upload')['id']
+
+
+def fb_video_url(video_id):
+    """Wait for Facebook to finish the video, then return a link Instagram can fetch."""
+    for _ in range(60):
+        d = check(requests.get(f'{GRAPH}/{video_id}', params={'fields': 'source,status', 'access_token': os.environ['FB_PAGE_TOKEN']}, timeout=60), 'Facebook video status')
+        if d.get('source') and (d.get('status') or {}).get('video_status') in (None, 'ready'):
+            return d['source']
+        time.sleep(10)
+    return None
+
+
+def ig_reel(video_url, caption):
+    ig, token = os.environ['IG_USER_ID'], os.environ.get('IG_TOKEN') or os.environ['FB_PAGE_TOKEN']
+    d = check(requests.post(f'{GRAPH}/{ig}/media', data={'media_type': 'REELS', 'video_url': video_url, 'caption': caption,
+                                                        'share_to_feed': 'true', 'access_token': token}, timeout=120), 'Instagram video upload')
+    for _ in range(60):
+        st = check(requests.get(f"{GRAPH}/{d['id']}", params={'fields': 'status_code', 'access_token': token}, timeout=60), 'Instagram video status')
+        if st.get('status_code') == 'FINISHED':
+            break
+        if st.get('status_code') == 'ERROR':
+            raise RuntimeError('Instagram could not process the video')
+        time.sleep(10)
+    return check(requests.post(f'{GRAPH}/{ig}/media_publish', data={'creation_id': d['id'], 'access_token': token}, timeout=120), 'Instagram publish')['id']
+
+
+def x_video(path, text):
+    auth = OAuth1(os.environ['X_API_KEY'], os.environ['X_API_SECRET'], os.environ['X_ACCESS_TOKEN'], os.environ['X_ACCESS_SECRET'])
+    data = open(path, 'rb').read()
+    mid = check(requests.post('https://api.x.com/2/media/upload/initialize', auth=auth, timeout=60,
+                              json={'media_type': 'video/mp4', 'total_bytes': len(data), 'media_category': 'tweet_video'}), 'X video start')['data']['id']
+    for n, i in enumerate(range(0, len(data), 4 * 1024 * 1024)):
+        check(requests.post(f'https://api.x.com/2/media/upload/{mid}/append', auth=auth, timeout=300,
+                            data={'segment_index': n}, files={'media': ('video.mp4', data[i:i + 4 * 1024 * 1024], 'video/mp4')}), 'X video upload')
+    info = check(requests.post(f'https://api.x.com/2/media/upload/{mid}/finalize', auth=auth, timeout=60), 'X video finish')
+    for _ in range(60):
+        pi = (info.get('data') or {}).get('processing_info')
+        if not pi or pi.get('state') == 'succeeded':
+            break
+        if pi.get('state') == 'failed':
+            raise RuntimeError('X could not process the video')
+        time.sleep(pi.get('check_after_secs', 5))
+        info = check(requests.get('https://api.x.com/2/media/upload', params={'command': 'STATUS', 'media_id': mid}, auth=auth, timeout=60), 'X video status')
+    return check(requests.post('https://api.x.com/2/tweets', auth=auth, timeout=60,
+                               json={'text': text, 'media': {'media_ids': [mid]}}), 'X post')['data']['id']
+
+
 def slides(name):
     """The post's pictures in order: NAME.jpg, then NAME-2.jpg, NAME-3.jpg ..."""
+    if os.path.exists(os.path.join(QUEUE, name + '.mp4')):
+        return [os.path.join(QUEUE, name + '.mp4')]
     out = [os.path.join(QUEUE, name + '.jpg')]
     n = 2
     while os.path.exists(os.path.join(QUEUE, f'{name}-{n}.jpg')):
@@ -183,16 +248,19 @@ def main():
         return
 
     names = sorted(f[:-4] for f in os.listdir(QUEUE) if f.endswith('.txt'))
-    names = [n for n in names if os.path.exists(os.path.join(QUEUE, n + '.jpg')) and not log.get(n, {}).get('done')]
+    names = [n for n in names if (os.path.exists(os.path.join(QUEUE, n + '.jpg')) or os.path.exists(os.path.join(QUEUE, n + '.mp4')))
+             and not log.get(n, {}).get('done')]
     if not names:
         print('The queue is empty. Nothing posted.')
         return
     name = names[0]
     imgs, txt = slides(name), os.path.join(QUEUE, name + '.txt')
+    video = imgs[0] if imgs[0].endswith('.mp4') else None
     caps = captions(open(txt, encoding='utf-8').read())
     entry = log.setdefault(name, {'date': today})
     entry['date'] = today
-    print(f'Posting {name} ({len(imgs)} picture{"s" if len(imgs) > 1 else ""}) to: {", ".join(platforms)}')
+    what = 'video' if video else f'{len(imgs)} picture{"s" if len(imgs) > 1 else ""}'
+    print(f'Posting {name} ({what}) to: {", ".join(platforms)}')
 
     errors = []
     image_urls = None
@@ -213,7 +281,22 @@ def main():
                 print(f'{p}: KEYS DON\'T WORK: {e}')
             continue
         try:
-            if p == 'facebook':
+            if video:
+                if p == 'facebook':
+                    vid_id = fb_video(video, caps[p])
+                    entry['facebook'] = vid_id
+                    image_urls = [fb_video_url(vid_id)]
+                elif p == 'instagram':
+                    url = (image_urls or entry.get('image_urls') or [None])[0]
+                    if not url and ready['facebook']:
+                        url = fb_video_url(fb_video_hidden(video))
+                    if not url:
+                        repo = os.environ.get('GITHUB_REPOSITORY', 'unravelingtherift/collect-bound-data')
+                        url = f'https://raw.githubusercontent.com/{repo}/main/social/queue/{os.path.basename(video)}'
+                    entry['instagram'] = ig_reel(url, caps[p])
+                elif p == 'x':
+                    entry['x'] = x_video(video, caps[p])
+            elif p == 'facebook':
                 post_id, photo_ids = post_facebook(imgs, caps[p])
                 entry['facebook'] = post_id
                 image_urls = [facebook_image_url(i) for i in photo_ids]

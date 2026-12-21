@@ -14,6 +14,11 @@ Each post is 2 files in `social/queue` with the same name:
 Want more than one slide? Add `004-something-2.jpg`, `004-something-3.jpg` and so on.
 Facebook and Instagram show them all as one swipeable post (up to 10). X shows the first 4.
 
+A `.mp4` with the same name instead of pictures posts as a video (Facebook video, Instagram Reel, X video).
+
+`social/drafts` holds posts that are ready but waiting on something. They never post from there.
+To release one, rename it to the next free number and move it into `social/queue`.
+
 Posts go out in number order, one per time slot, and never more than 2 a day.
 Posts that have already gone out stay in the folder. The record of what posted lives on the
 `social-state` branch, so nothing gets posted twice.
