@@ -19,3 +19,12 @@ The footer (no-tracking note, mailing address, Unsubscribe link, Riot fan-site l
 Emails are always a white card with dark text, so they stay readable when a phone
 mail app is in dark mode. The workflow checks this before every test or send and
 stops if it's missing, so don't remove those colors from `tools/newsletter.py`.
+
+## What goes in an email
+
+Only what a member or visitor would want to know: new features, new sets, cards,
+promos and products, and new Legend Finder data. One short line each.
+
+Leave out how things were fixed or found: corrected mistakes, data moved between
+versions, picture swaps or cleaner scans, re-tagged events, "pictures are small
+for now", "image coming soon", exact counts and any other behind-the-scenes detail.
