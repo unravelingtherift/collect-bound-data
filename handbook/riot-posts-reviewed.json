@@ -1,6 +1,6 @@
 {
   "_about": "Riot posts already reviewed for the Starter Handbook. The weekly update task only considers posts published after checked_through or not listed below, and adds every post it reviews here (including ones it decided not to use).",
-  "checked_through": "2026-12-09",
+  "checked_through": "2026-12-21",
   "posts": [
     {
       "url": "https://teamfighttactics.leagueoflegends.com/en-us/news/esports/convergence-fest-everything-you-need-to-know",
@@ -190,6 +190,24 @@
       "url": "https://playriftbound.com/en-us/news/announcements/from-en-garde-to-en-route-our-french-roadmap/",
       "result": "added",
       "note": "French roadmap and catch-up schedule"
+    },
+    {
+      "url": "https://playriftbound.com/en-us/news/announcements/january-merch-store-update",
+      "published": "2026-12-14",
+      "result": "added",
+      "note": "Legacy Booster Display Riot Merch drawing for NA & EU (sign-up Jan 6-8 2027, selection Jan 11) — drawings note + timeline"
+    },
+    {
+      "url": "https://playriftbound.com/en-us/news/announcements/best-ofs-for-the-north-american-championship",
+      "published": "2026-12-17",
+      "result": "added",
+      "note": "RC North America result (Turtle/Kennen beat Collin K/Sett 2-1), World Showcase qualification (16 locked, last 8 from Shanghai early Jan), Showcase stream during Legacy Pre-Rift weekend; decklists handled by Legend Finder refresh"
+    },
+    {
+      "url": "https://playriftbound.com/en-us/news/announcements/legacy-preview-season",
+      "published": "2026-12-18",
+      "result": "added",
+      "note": "Legacy preview season dates (Dec 13 Convergence Fest, Jan 4 overview/Dev Drop, daily reveals Jan 5-16, Card Gallery 5pm PT) — Booster changes note + timeline"
     }
   ]
 }
