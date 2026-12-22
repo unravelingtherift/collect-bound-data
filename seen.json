@@ -809,6 +809,25 @@
         "Secret Garden Bundle"
       ],
       "note": "RQ Barcelona placement prizes; same Season 4 RQ items already sent to research from the Los Angeles and Singapore pages, so no new sheet made"
+    },
+    "https://playriftbound.com/en-us/news/announcements/eyes-on-bologna-what-to-know/": {
+      "checked": "2026-12-22",
+      "already_on_tracker": [
+        "Prize-Wall Plated Legends (handled via RQ Bologna prize wall)"
+      ],
+      "research": [
+        "Best-Of Metal Legends (already on earlier research sheets)"
+      ],
+      "skipped_basic": [
+        "Origins and Spiritforged boxes and packs"
+      ]
+    },
+    "https://playriftbound.com/fr-fr/news/organizedplay/riftbound-premier-play-early-2027-events/": {
+      "checked": "2026-12-22",
+      "research": [
+        "Légendes plaquées en métal (Madrid/Philadelphia/Dallas, not named; same as English page already on research)"
+      ],
+      "note": "Spectator merch drops not named"
     }
   },
   "not_read": {
@@ -816,7 +835,6 @@
     "https://playriftbound.com/ko-kr/news/": "fetch blocked 2026-11-25, 2026-11-26",
     "https://riftbound.zone/en/convergence-fest-prize-wall-plated-legends-tickets/": "RC North America prize wall catalog, fetch blocked 2026-11-25",
     "https://uvsgames.com/rq-houston-prizewall/": "fetch blocked 2026-11-26, 2026-12-03",
-    "https://playriftbound.com/en-us/news/announcements/eyes-on-bologna-what-to-know/": "fetch blocked 2026-11-28 (Bologna swoogo prize page already checked)",
     "https://playriftbound.com/en-us/news/announcements/eyes-on-sydney-what-to-know/": "fetch blocked 2026-12-09 (placement prizes; prize wall for that event already checked)",
     "https://playriftbound.com/en-us/news/announcements/all-eyes-on-hartford/": "fetch blocked 2026-12-09 (placement prizes; prize wall for that event already checked)",
     "https://playriftbound.com/en-us/news/announcements/all-eyes-on-utrecht/": "fetch blocked 2026-12-09 (placement prizes; prize wall for that event already checked), 2026-12-21",
