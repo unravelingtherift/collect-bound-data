@@ -963,6 +963,9 @@ footer .fbrand{font-family:var(--serif);color:var(--gold);font-size:1.1rem;margi
 .lf-q > b{display:block;color:var(--gold-bright);font-family:var(--serif);font-size:1.02rem;margin-bottom:8px;}
 .lf-q > small{display:block;color:var(--text-dim);margin:-4px 0 8px;font-size:.82rem;}
 .lf-opts{display:flex;gap:8px;flex-wrap:wrap;}
+.lf-riot{margin:-2px 0 20px;padding:14px 16px;border:1px solid var(--panel-border);border-radius:12px;background:rgba(227,193,126,.05);}
+.lf-champs .lf-opt{padding:7px 11px;font-size:.84rem;}
+.lf-mine{color:var(--gold-bright);}
 .lf-opt{font-size:.88rem;padding:9px 14px;border-radius:10px;border:1px solid var(--panel-border);background:rgba(0,0,0,.15);color:var(--text);cursor:pointer;text-align:left;}
 .lf-opt:hover{border-color:var(--gold-dim);}
 .lf-opt.on{border-color:var(--gold);background:rgba(227,193,126,.14);color:var(--gold-bright);}
@@ -3422,15 +3425,48 @@ document.getElementById('chinaProductsNote').textContent = RIFT.chinaProductsNot
     {id:'goal', q:'Where will you play it?', opts:[['Learning or casual games', 'new'],['Store events', 'local'],['Regional Qualifiers and bigger', 'comp']]},
     {id:'pre', q:'Want to start from one of Riot’s ready-made decks?', opts:[['Yes, ready to play out of the box', 'yes'],['No, I’ll build my own', 'no']]}
   ];
-  const ans = { dom: [] };
+  const ans = { dom: [], champs: [] };
+  // Coming from another Riot game: favorite champions (League of Legends or Legends of Runeterra),
+  // and for Runeterra players, the playstyle they loved, which fills in the three playstyle answers below.
+  const CHAMPS = [...new Set(LF.legends.map(l => l.champ))].sort((a, b) => a.localeCompare(b));
+  const LOR = [
+    ['Control: answer their plays and win late', {pace:15, board:15, cx:85}],
+    ['Aggro: win before they can set up', {pace:85, board:85, cx:15}],
+    ['Midrange: strong units that trade well', {pace:50, board:85, cx:50}],
+    ['Ramp: build up to huge late plays', {pace:15, board:50, cx:15}],
+    ['Tricks and combos: clever timing', {pace:50, board:15, cx:85}]
+  ];
+  function riotHtml(){
+    const from = [['League of Legends', 'lol'], ['Legends of Runeterra', 'lor'], ['Both', 'both']];
+    let h = `<div class="lf-riot"><div class="lf-q" style="margin-bottom:${ans.from ? 14 : 0}px;"><b>Coming from another Riot game?</b><small>Optional. Skip it if Riftbound is your first.</small><div class="lf-opts">${from.map(([label, v]) => `<button type="button" class="lf-opt${ans.from === v ? ' on' : ''}" data-riot="from" data-v="${v}">${label}</button>`).join('')}</div></div>`;
+    if(ans.from){
+      h += `<div class="lf-q"><b>Which champions do you love playing? (pick up to three)</b><small>Only champions with a Riftbound Legend are listed. If yours isn’t here, they aren’t a Riftbound Legend yet${ans.from === 'lol' ? '' : ', so pick the playstyle you enjoyed instead'}.</small><div class="lf-opts lf-champs">${CHAMPS.map(c => `<button type="button" class="lf-opt${ans.champs.includes(c) ? ' on' : ''}" data-riot="champ" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div></div>`;
+    }
+    if(ans.from === 'lor' || ans.from === 'both'){
+      h += `<div class="lf-q" style="margin-bottom:0;"><b>Which kind of Runeterra deck did you enjoy most?</b><small>This fills in the playstyle questions below. Change any of them if you like. Riftbound isn’t turn-and-pass like Runeterra, but you still play on your opponent’s turn: Reaction cards can be played any time, and Action cards in showdowns.</small><div class="lf-opts">${LOR.map(([label], i) => `<button type="button" class="lf-opt${ans.lor === i ? ' on' : ''}" data-riot="lor" data-v="${i}">${esc(label)}</button>`).join('')}</div></div>`;
+    }
+    return h + '</div>';
+  }
   function drawQuiz(){
-    quizBox.innerHTML = Q.map(q => `<div class="lf-q"><b>${esc(q.q)}</b><div class="lf-opts">${q.opts.map(([label, v]) => {
+    quizBox.innerHTML = riotHtml() + Q.map(q => `<div class="lf-q"><b>${esc(q.q)}</b><div class="lf-opts">${q.opts.map(([label, v]) => {
       const on = q.multi ? (v === '' ? ans.dom.length === 0 && ans.domSet : ans.dom.includes(v)) : ans[q.id] === v;
       return `<button type="button" class="lf-opt${on ? ' on' : ''}" data-q="${q.id}" data-v="${esc(v)}">${esc(label)}</button>`;
     }).join('')}</div></div>`).join('') +
       `<div class="lf-actions"><button type="button" class="btn btn-gold" id="lfGo">Show my Legends</button><span class="lf-new">Skip any question you don’t mind about.</span></div>`;
   }
   quizBox.addEventListener('click', ev => {
+    const r = ev.target.closest('[data-riot]');
+    if(r){
+      const k = r.dataset.riot, v = r.dataset.v;
+      if(k === 'from'){ ans.from = ans.from === v ? undefined : v; if(!ans.from){ ans.champs = []; } if(ans.from === 'lol' && ans.lor !== undefined){ ans.lor = undefined; } }
+      else if(k === 'champ'){ ans.champs = ans.champs.includes(v) ? ans.champs.filter(x => x !== v) : ans.champs.concat(v).slice(-3); }
+      else if(k === 'lor'){
+        const i = +v;
+        if(ans.lor === i){ ans.lor = undefined; }
+        else { ans.lor = i; Object.assign(ans, LOR[i][1]); }
+      }
+      drawQuiz(); return;
+    }
     const b = ev.target.closest('.lf-opt');
     if(b){
       const q = Q.find(x => x.id === b.dataset.q); let v = b.dataset.v;
@@ -3450,6 +3486,7 @@ document.getElementById('chinaProductsNote').textContent = RIFT.chinaProductsNot
 
   function score(l){
     let s = 0;
+    if(ans.champs.includes(l.champ)) s += 1000;
     const ax = l.axes;
     ['pace', 'board', 'cx'].forEach(a => { if(ans[a] !== undefined) s -= Math.abs(ans[a] - ax[a]); });
     const shared = l.dom.filter(d => ans.dom.includes(d)).length;
@@ -3464,9 +3501,11 @@ document.getElementById('chinaProductsNote').textContent = RIFT.chinaProductsNot
   }
   const champBanned = l => (l.bans || []).some(b => b.champ);
   function runQuiz(){
-    const ranked = LF.legends.filter(l => l.axes).map(l => [score(l), l]).sort((a, b) => b[0] - a[0]).slice(0, 3).map(x => x[1]);
-    const fresh = LF.legends.filter(l => !l.axes && (!ans.dom.length || l.dom.some(d => ans.dom.includes(d))));
-    results.innerHTML = ranked.map((l, i) => legendCard(l, ['Best match', 'Second match', 'Third match'][i])).join('') +
+    const mineN = LF.legends.filter(l => l.axes && ans.champs.includes(l.champ)).length;
+    const ranked = LF.legends.filter(l => l.axes).map(l => [score(l), l]).sort((a, b) => b[0] - a[0]).slice(0, Math.min(5, Math.max(3, mineN + 1))).map(x => x[1]);
+    const fresh = LF.legends.filter(l => !l.axes && (ans.champs.includes(l.champ) || !ans.dom.length || l.dom.some(d => ans.dom.includes(d))));
+    let n = 0;
+    results.innerHTML = ranked.map(l => legendCard(l, ans.champs.includes(l.champ) ? 'Your champion: ' + l.champ : ['Best match', 'Second match', 'Third match', 'Fourth match', 'Fifth match'][n++])).join('') +
       (fresh.length ? `<div class="note-box">Newer Legends without Riot tournament lists yet${ans.dom.length ? ' in your domains' : ''}:<ul class="lf-fresh">${fresh.map(l => `<li><b>${esc(l.name)}</b>${l.precon.length ? ' <small>ready-made deck: ' + esc(l.precon[0]) + '</small>' : ''}</li>`).join('')}</ul>They’ll show up here once Riot posts lists with them.</div>` : '');
     loadPrices();
     results.scrollIntoView({behavior:'smooth', block:'start'});
@@ -3508,6 +3547,11 @@ document.getElementById('chinaProductsNote').textContent = RIFT.chinaProductsNot
     return `<div class="lf-sim-try"><a class="btn btn-ghost btn-sim" href="/riftbound-play-simulator${near ? '#deck=' + SIM[near.name] : ''}" target="_blank" rel="noopener">▶ Try the Play Simulator</a>
       <span class="lf-tip" style="display:block;margin-top:6px;">${esc(l.champ)} isn’t in the simulator yet.${near ? ` ${esc(near.name)} plays a similar way, so try that deck to see if this style suits you before you buy cards.` : ' Try one of its ready-made decks to get a feel for the game before you buy cards.'}</span></div>`;
   }
+  function riotNote(l){ // for players coming from League or Runeterra: how this champion plays in Riftbound
+    if(!ans.from || !ans.champs.includes(l.champ) || !l.axes) return '';
+    const a = l.axes, word = (v, lo, mid, hi) => v >= 62 ? hi : (v <= 38 ? lo : mid);
+    return `<div class="lf-tip lf-mine"><b>${esc(l.champ)} in Riftbound:</b> ${word(a.pace, 'a slow build-up', 'a back-and-forth game', 'a fast, aggressive game')}, ${word(a.board, 'with more spells than units', 'with a mix of units and spells', 'with lots of units')}, and ${word(a.cx, 'simple timing', 'some tricks', 'plenty of tricky timing')}. ${l.dom.length ? 'Domains: ' + l.dom.map(esc).join(' / ') + '. ' : ''}Based on Riot’s posted ${esc(l.champ)} lists, so it may play differently from what you know.</div>`;
+  }
   function legendCard(l, rank, banFirst){
     const t = TIER[l.tier] || TIER.none;
     const doms = l.dom.map(d => `<span class="lf-dom" style="color:${DOM[d] || 'var(--gold)'}">${esc(d)}</span>`).join('');
@@ -3542,7 +3586,7 @@ document.getElementById('chinaProductsNote').textContent = RIFT.chinaProductsNot
     const sim = (l.similar || []).map(k => BY[k]).filter(Boolean);
     const simHtml = sim.length ? `<div><p class="lf-sub">Legends that play the same way</p><div class="lf-sim">${sim.map(s => `<button type="button" data-lf-show="${s.k}">${esc(s.name)}</button>`).join('')}</div></div>` : '';
     return `<div class="lf-card"><div class="lf-head"><div><div class="lf-rank">${esc(rank)}</div><h4>${esc(l.name)}</h4>${l.img ? `<img class="lf-legend-img" src="${esc(l.img)}" alt="${esc(l.name)} Legend card" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<div class="lf-doms">${doms}</div></div></div>
-      <div class="lf-tags">${tags.join('')}</div>
+      <div class="lf-tags">${tags.join('')}</div>${riotNote(l)}
       <div class="lf-grid">${banFirst ? banHtml + comp : play + comp}${banFirst ? play : banHtml}${simHtml}</div>
       <div class="lf-actions lf-deck-actions" style="margin-top:14px;"><div>${trackerDeckLink(l)}</div>${simTry(l)}</div></div>`;
   }
