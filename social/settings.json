@@ -4,6 +4,6 @@
  "platforms": {
   "facebook": true,
   "instagram": true,
-  "x": true
+  "x": false
  }
 }
