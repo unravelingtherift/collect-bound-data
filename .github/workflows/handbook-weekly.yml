@@ -92,7 +92,7 @@ jobs:
           claude_args: >-
             --permission-mode acceptEdits
             --max-turns 80
-            --allowedTools "Read,Edit,Write,Glob,Grep,WebFetch,WebSearch,Bash(node handbook/tools/validate.mjs),Bash(python3 handbook/tools/build_legend_finder.py),Bash(python3 tools/build_deck_suggestions.py)"
+            --allowedTools "Read,Edit,Write,Glob,Grep,WebFetch,WebSearch,Bash(node handbook/tools/validate.mjs),Bash(python3 handbook/tools/build_legend_finder.py),Bash(python3 handbook/tools/build_card_trends.py),Bash(python3 tools/build_deck_suggestions.py)"
 
       - name: Check the page and open or update the pull request
         id: pr
