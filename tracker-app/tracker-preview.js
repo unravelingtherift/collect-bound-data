@@ -4927,15 +4927,16 @@ function applySalePricing(){
 }
 applySalePricing();
 
-// Holiday sale pop-up: every visit, after 30 seconds of looking at the tracker,
+// Holiday sale pop-up: every visit, after 5 seconds of looking at the tracker,
 // then again after each hour someone stays. Only during the sale and only for
-// people who aren't members yet.
+// people who aren't members yet. If the pop-up already showed on another page
+// of the site this visit (shared 'urtrHolidaySeen'), the hour counts from then.
 (function(){
-  const LAST_KEY = 'cbHolidayPopupLast2026';
-  const FIRST_AFTER = 30, AGAIN_AFTER = 3600;   // seconds of viewing
+  const LAST_KEY = 'cbHolidayPopupLast2026', SEEN_KEY = 'urtrHolidaySeen';
+  const FIRST_AFTER = 5, AGAIN_AFTER = 3600;   // seconds of viewing
   if(!saleOn()) return;
   let last = 0;
-  try{ last = Number(sessionStorage.getItem(LAST_KEY)) || 0; }catch(e){}
+  try{ last = Number(sessionStorage.getItem(LAST_KEY)) || Number(sessionStorage.getItem(SEEN_KEY)) || 0; }catch(e){}
 
   const css = document.createElement('style');
   css.textContent = `
@@ -5044,7 +5045,7 @@ applySalePricing();
       mcBilling = 'month';
       if(typeof openMembershipChooser === 'function') openMembershipChooser(b.dataset.tier);
     }));
-    try{ sessionStorage.setItem(LAST_KEY, String(Date.now())); }catch(e){}
+    try{ sessionStorage.setItem(LAST_KEY, String(Date.now())); sessionStorage.setItem(SEEN_KEY, String(Date.now())); }catch(e){}
   }
 
   // Count only time the tracker tab is actually open on screen.
