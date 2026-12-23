@@ -5299,13 +5299,15 @@ function cbInitCardLanguage(){
   cbInitPromoSetFilter();
 
   let saved = '';
-  try{ saved = localStorage.getItem('cb:cardLang') || ''; }catch(e){}
+  // A language picked stays only for this visit; every new visit starts on All languages.
+  try{ localStorage.removeItem('cb:cardLang'); }catch(e){}
+  try{ saved = sessionStorage.getItem('cb:cardLang') || ''; }catch(e){}
   const savedLang = CARD_LANGS.find(l=>l.code===saved);
   if(savedLang){ sel.value = saved; applyCardLanguage(saved); }
 
   sel.addEventListener('change', e=>{
     const code = e.target.value;
-    try{ localStorage.setItem('cb:cardLang', code); }catch(err){}
+    try{ sessionStorage.setItem('cb:cardLang', code); }catch(err){}
     applyCardLanguage(code);
   });
   // If someone uses a tab's own Language filter, keep the top picker in step.
@@ -6754,7 +6756,7 @@ function cbUpdateLangBars(){
 }
 
 function clearLanguageEverywhere(){
-  try{ localStorage.setItem('cb:cardLang', ''); }catch(e){}
+  try{ sessionStorage.setItem('cb:cardLang', ''); }catch(e){}
   const picker = document.getElementById('cardLangSelect');
   if(picker) picker.value = '';
   productState.language = '';
