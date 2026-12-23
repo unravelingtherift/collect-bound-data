@@ -60,7 +60,11 @@ Add each post to the `posts` list at the top of `handbook/riot-posts-reviewed.js
 ## 5. Check your work
 
 Run `node handbook/tools/validate.mjs` and fix any failure. If you changed the Legend Finder's
-inputs (ban list or decks), also run `python3 handbook/tools/build_legend_finder.py`.
+inputs (ban list or decks), also run `python3 handbook/tools/build_legend_finder.py` and
+`python3 handbook/tools/build_card_trends.py` (Meta watch and the rotation staples).
+When Riot announces a new set's English release date, add it to `SEASONS` in
+`handbook/tools/build_card_trends.py`; when a new set's card file is added, add it to `SETS` in that
+script and in `build_legend_finder.py`.
 If Riot posted new tournament decklists, also run `python3 tools/build_deck_suggestions.py`.
 
 ## 6. Write the pull request text
