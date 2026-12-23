@@ -169,7 +169,7 @@ def peek_cardtrader():
           'cards': "select r, se, la, cn, nm, ra, ty from cards where coalesce(img,'') = '' order by se, la, r",
           'promos': "select id, data->>'nm', data->>'ev', data->>'se', data->>'la', data->>'cat', data->>'ty', data->>'st' from promo_items where coalesce(data->>'img','') = '' order by r",
           'products': "select id, data->>'nm', data->>'se', data->>'la', data->>'ty', data->>'st' from product_items where coalesce(data->>'img','') = '' order by r",
-          'prepromos': "select id, r, data from promo_items where data->>'se' = 'OGN' and data->>'nm' ~* '(boss|swift scout|bounty hunter|herald of the arcane|radiant dawn|unforgiven|nine-tailed fox|blind monk|loose cannon|hand of noxus|daughter of the void|relentless storm|sett|teemo|miss fortune|viktor|leona|yasuo|ahri|lee sin|jinx|darius|kai.sa|volibear)' order by r",
+          'prepromos': "select 'P', id, data::text from promo_items where data::text ~* '(lunar|new year|year of the|chinese new|spring festival|10048)' union all select 'R', id, data::text from product_items where data::text ~* '(lunar|new year|year of the|chinese new|spring festival)' union all select 'X', id, count(*)::text from (select 1) z, (select 'x' id) y group by 2",
           'radsig': "select r, la, cn, nm, img from cards where se = 'RAD' and cn like '%*' order by la, r",
         }
         for k, sql in q.items():
