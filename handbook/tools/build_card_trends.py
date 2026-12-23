@@ -28,6 +28,7 @@ import json
 import os
 import re
 import subprocess
+from urllib.parse import urlparse
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 HANDBOOK = os.path.join(ROOT, 'handbook', 'riftbound-starter-handbook.html')
@@ -137,7 +138,7 @@ new_set = seasons[now_i]['code']
 def entry(k, extra=None):
     c = cards[k]
     o = {'n': c['n'], 's': c['s'], 'c': c['c'], 'ty': c['ty'], 'ra': c['ra'], 'en': c['en'],
-         'img': c['img'] + ('?accountingTag=RB&fm=webp&q=80&w=240' if 'rgpub.io' in c['img'] else '')}
+         'img': c['img'] + ('?accountingTag=RB&fm=webp&q=80&w=240' if (urlparse(c['img']).hostname or '').endswith('.rgpub.io') else '')}
     o.update(extra or {})
     return o
 
