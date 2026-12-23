@@ -82,3 +82,10 @@ To fix one: drop the picture into this `add-card-pictures/` folder (name the fil
 
 ## Convergence Fest 2026 (Las Vegas)
 - [ ] HEARTSTEEL Playmat (Convergence Fest Goodie Bag) - only photo is angled on a bed with the right edge cut off
+
+## CN National Championship (Guangzhou, Jan 2-3 2027)
+- [ ] K'Sante - Courageous (CN National Championship Champion Promo) - only a small, soft crop from a prize graphic
+- [ ] K'Sante - Courageous (CN National Championship Top 4 Heartsteel Promo) - only a small, soft crop from a prize graphic
+- [ ] K'Sante - Courageous (CN National Championship Day 2 Promo) - only a small, soft crop from a prize graphic
+- [ ] Seraphine - Inspiring (CN National Championship Loot Promo) - soft crop from a prize graphic
+- [ ] K'Sante Playmat (CN National Championship Top 8) - only a small, soft crop from a prize graphic

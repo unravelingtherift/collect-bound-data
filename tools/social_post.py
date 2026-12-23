@@ -23,7 +23,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 QUEUE = os.path.join(ROOT, 'social', 'queue')
 LOG = os.environ.get('SOCIAL_LOG') or os.path.join(ROOT, 'social', 'log.json')
 SETTINGS = os.path.join(ROOT, 'social', 'settings.json')
-GRAPH = 'https://graph.facebook.com/v23.0'
+GRAPH = 'https://graph.facebook.com/v27.0'
 DRY = os.environ.get('DRY_RUN', '').lower() in ('1', 'true', 'yes')
 PACIFIC = ZoneInfo('America/Los_Angeles')
 
@@ -101,6 +101,21 @@ def post_x(img, text):
     return d['data']['id']
 
 
+def check_keys(p):
+    """Read-only check that a site's keys work. Posts nothing."""
+    if p == 'facebook':
+        d = check(requests.get(f"{GRAPH}/{os.environ['FB_PAGE_ID']}", params={'fields': 'name', 'access_token': os.environ['FB_PAGE_TOKEN']}, timeout=60), 'Facebook key check')
+        return 'Page: ' + d.get('name', '?')
+    if p == 'instagram':
+        token = os.environ.get('IG_TOKEN') or os.environ['FB_PAGE_TOKEN']
+        d = check(requests.get(f"{GRAPH}/{os.environ['IG_USER_ID']}", params={'fields': 'username', 'access_token': token}, timeout=60), 'Instagram key check')
+        return '@' + d.get('username', '?')
+    if p == 'x':
+        auth = OAuth1(os.environ['X_API_KEY'], os.environ['X_API_SECRET'], os.environ['X_ACCESS_TOKEN'], os.environ['X_ACCESS_SECRET'])
+        d = check(requests.get('https://api.x.com/2/users/me', auth=auth, timeout=60), 'X key check')
+        return '@' + d['data']['username']
+
+
 def main():
     settings = load(SETTINGS, {})
     if settings.get('paused'):
@@ -152,6 +167,11 @@ def main():
             continue
         if DRY:
             print(f'--- {p} (test run, not posted) ---\n{caps[p]}\n')
+            try:
+                print(f'{p}: keys work ({check_keys(p)})')
+            except Exception as e:
+                errors.append(f'{p}: {e}')
+                print(f'{p}: KEYS DON\'T WORK: {e}')
             continue
         try:
             if p == 'facebook':
@@ -185,6 +205,8 @@ def main():
             entry['image_url'] = image_url
 
     if DRY:
+        if errors:
+            sys.exit(1)
         return
     entry['done'] = all(entry.get(p) for p in platforms)
     if entry['done']:
