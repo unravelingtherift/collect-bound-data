@@ -1,6 +1,6 @@
 {
   "_about": "Riot posts already reviewed for the Starter Handbook. The weekly update task only considers posts published after checked_through or not listed below, and adds every post it reviews here (including ones it decided not to use).",
-  "checked_through": "2026-12-21",
+  "checked_through": "2026-12-23",
   "posts": [
     {
       "url": "https://teamfighttactics.leagueoflegends.com/en-us/news/esports/convergence-fest-everything-you-need-to-know",
@@ -42,7 +42,7 @@
       "url": "https://playriftbound.com/ko-kr/news/announcements/errata-nov-2026",
       "published": "2026-11-06",
       "result": "added",
-      "note": "Korean edition errata, 21 Origins/Proving Grounds cards (Korean printings flip cards in the Errata section)"
+      "note": "Korean edition errata, 21 Origins/Proving Grounds cards (Korean printings flip cards in the Errata section); page updated in place Dec 11 2026 with 2 Spiritforged cards (Yone, Blademaster promo; Called Shot), added to the Spiritforged errata tab on Dec 23"
     },
     {
       "url": "https://playriftbound.com/en-us/news/announcements/radiance-errata-updates/",
@@ -208,6 +208,12 @@
       "published": "2026-12-18",
       "result": "added",
       "note": "Legacy preview season dates (Dec 13 Convergence Fest, Jan 4 overview/Dev Drop, daily reveals Jan 5-16, Card Gallery 5pm PT) — Booster changes note + timeline"
+    },
+    {
+      "url": "https://playriftbound.com/ko-kr/news/announcements/riftbound-set-2-3-store-qualifier-update",
+      "published": "2026-12-22",
+      "result": "added",
+      "note": "Korea regional: Set 2-3 Store Qualifier Korea Major round-1 bye trial at 10 stores (China, France & Korea spotlight, Korea panel)"
     }
   ]
 }
