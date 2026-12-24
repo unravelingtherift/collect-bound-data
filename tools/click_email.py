@@ -29,11 +29,15 @@ NAMES = {
 WHERE = {
   'membership-popup': 'membership page pop-up', 'membership-table': 'membership page table',
   'tracker-popup': 'tracker pop-up', 'home-banner': 'homepage banner',
+  'home-popup': 'homepage pop-up', 'site-popup': 'pop-up on another page',
   'direct': 'typed in / bookmark', 'external': 'another website', '/': 'homepage',
   '/membership-page': 'membership page',
   'guest': 'not logged in', 'free': 'free member', 'club': 'Club member', 'vip': 'VIP member',
 }
-def where(s): return WHERE.get(s, s or '-')
+def where(s):
+  if s in WHERE: return WHERE[s]
+  if s.startswith('pop/'): return 'pop-up on ' + s[3:]
+  return s or '-'
 
 pacific = datetime.timezone(datetime.timedelta(hours=-8))
 day = (datetime.datetime.now(pacific) - datetime.timedelta(days=1)).strftime('%a %b %d').replace(' 0', ' ')

@@ -884,9 +884,21 @@ html:has(#urtr-home){overflow-x:clip;}
 </div>
 <script>
 (function () {
-  // Holiday sale popup: appears 10 seconds after the home page loads, can be closed,
+  // Holiday sale popup: appears 5 seconds after the home page loads, can be closed,
   // and stays closed for 3 days once closed. Hides itself after the sale ends.
-  var DELAY = 10000, QUIET_DAYS = 3, KEY = 'urtr_holiday_closed';
+  // Shown at most once per visit across the whole site (shared with the
+  // site-wide pop-up and the tracker), and counted in the click counter as "home-popup".
+  var DELAY = 5000, QUIET_DAYS = 3, KEY = 'urtr_holiday_closed', SEEN_KEY = 'urtrHolidaySeen';
+  function count(ev) {
+    var K = 'sb_publishable_cnsyWSOCpek5R1fjhf4o6Q_NP4rWyJI';
+    try {
+      fetch('https://jnxgkasdbzobwzyxiumg.supabase.co/rest/v1/click_events', {
+        method: 'POST', keepalive: true,
+        headers: { 'apikey': K, 'Authorization': 'Bearer ' + K, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+        body: JSON.stringify({ event: ev, source: 'home-popup' })
+      }).catch(function () {});
+    } catch (e) {}
+  }
   var pops = document.querySelectorAll('#urtr-holiday');
   for (var k = 1; k < pops.length; k++) pops[k].parentNode.removeChild(pops[k]);   // ignore a duplicate paste
   var pop = pops[0];
@@ -901,6 +913,7 @@ html:has(#urtr-home){overflow-x:clip;}
   var xBtn = pop.querySelector('.hol-x'), prevOverflow = '', opener = null;
   function esc(e) { if (e.key === 'Escape') close(); }
   function close() {
+    count('popup_close');
     pop.classList.remove('is-in');
     document.removeEventListener('keydown', esc);
     document.documentElement.style.overflow = prevOverflow;
@@ -908,6 +921,8 @@ html:has(#urtr-home){overflow-x:clip;}
     setTimeout(function () { pop.hidden = true; if (opener && opener.focus) { try { opener.focus(); } catch (e) {} } }, 350);
   }
   function open() {
+    try { if (sessionStorage.getItem(SEEN_KEY)) return; sessionStorage.setItem(SEEN_KEY, String(Date.now())); } catch (e) {}
+    count('popup_shown');
     document.body.appendChild(pop);                       // move out of the page layout so nothing can clip it
     opener = document.activeElement;
     prevOverflow = document.documentElement.style.overflow;
