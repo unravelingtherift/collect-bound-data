@@ -158,12 +158,13 @@ section.alt{background:linear-gradient(180deg,transparent,rgba(255,255,255,.015)
   transition:color .15s,background .15s,border-color .15s,transform .15s;
 }
 .side-links a:hover{color:var(--gold-bright);border-color:rgba(227,193,126,.4);background:rgba(227,193,126,.06);transform:translateY(-1px);}
+.side-links a.side-tracker{margin-top:6px;color:var(--gold-bright);border-color:rgba(227,193,126,.45);}
 .side-links a.active{color:var(--gold-bright);border-color:var(--gold);background:rgba(227,193,126,.12);font-weight:600;}
 
 /* Wide screens: side panel docked and always visible, no toggle/backdrop needed */
 /* Docked mode: side panel always visible. Shown from 1150px up, which covers
    virtually all desktop/laptop widths, not just ultra-wide monitors. */
-@media (min-width:1150px){
+@media (min-width:901px){
   .nav-toggle-float{display:none;}
   .side-backdrop{display:none;}
   .side-close{display:none;}
@@ -180,7 +181,7 @@ section.alt{background:linear-gradient(180deg,transparent,rgba(255,255,255,.015)
     /* Fixed to the viewport so it stays visible the whole time you scroll,
        instead of being anchored to one spot in the document and scrolling
        out of view once you pass it. */
-    position:fixed;left:0;top:210px;
+    position:fixed;left:0;top:210px;z-index:2147480000;
     width:44px;max-height:44px;overflow:hidden;
     padding:0;
     cursor:pointer;
@@ -188,27 +189,37 @@ section.alt{background:linear-gradient(180deg,transparent,rgba(255,255,255,.015)
   }
   .side-panel-collapsed-icon{display:flex;}
   .side-panel-head,.side-links{opacity:0;transition:opacity .15s ease;}
-  .side-panel:hover,.side-panel:focus-within{
-    width:210px;max-height:700px;
+  .side-panel:hover,.side-panel:focus-within,.side-panel.open{
+    width:210px;max-height:min(700px,calc(100vh - 230px));overflow-y:auto;overscroll-behavior:contain;
     padding:13px 18px 16px 20px;
   }
   .side-panel:hover .side-panel-collapsed-icon,
-  .side-panel:focus-within .side-panel-collapsed-icon{display:none;}
+  .side-panel:focus-within .side-panel-collapsed-icon,.side-panel.open .side-panel-collapsed-icon{display:none;}
   .side-panel:hover .side-panel-head,.side-panel:hover .side-links,
-  .side-panel:focus-within .side-panel-head,.side-panel:focus-within .side-links{opacity:1;}
+  .side-panel:focus-within .side-panel-head,.side-panel:focus-within .side-links,
+  .side-panel.open .side-panel-head,.side-panel.open .side-links{opacity:1;}
 }
 
 /* Narrower screens (incl. embedded in a host site's own layout): drawer mode */
-@media (max-width:1149px){
+@media (max-width:900px){
   .side-panel{
     position:fixed;left:0;right:auto;top:0;transform:translateX(-100%);
     height:100vh;max-height:100vh;border-radius:0;
     border-top:none;border-bottom:none;border-left:none;
     width:min(85vw,320px);
     transition:transform .25s ease;
-    padding:20px;
-    z-index:101;
+    padding:20px;overflow-y:auto;
+    z-index:2147482600;
   }
+  .side-backdrop{z-index:2147482500;}
+  /* same round gold button as the Collection-Bound tracker, bottom-left, always on screen */
+  .nav-toggle-float{
+    z-index:2147482400;width:52px;height:52px;padding:0;justify-content:center;border-radius:50%;
+    background:linear-gradient(180deg,#f7dc82,#e0a93f);color:#1b1607;border:1px solid var(--gold);
+    box-shadow:0 6px 22px rgba(0,0,0,.55);left:12px;
+  }
+  .nav-toggle-float span{display:none;}
+  .nav-toggle-float svg{width:20px;height:20px;}
   .side-panel.open{transform:translateX(0);}
   .side-close{display:block;}
 }
@@ -1073,6 +1084,8 @@ footer .fbrand{font-family:var(--serif);color:var(--gold);font-size:1.1rem;margi
         <a href="/riftbound-play-simulator" class="btn btn-ghost btn-sim">▶ Try the Play Simulator</a>
         <a href="/membership" class="btn btn-ghost btn-member">★ Track your collection</a>
         <a href="#legendfinder" class="btn btn-ghost btn-member">◆ What Legend fits your game style?</a>
+        <a href="#meta" class="btn btn-ghost btn-member">▲ Cards rising &amp; falling</a>
+        <a href="https://www.unravelingtherift.com/collection-bound/tracker" class="btn btn-ghost btn-member">Collection-Bound Tracker ↗</a>
       </div>
       <div class="hero-jump-label">Or jump straight to a section:</div>
       <div class="hero-jump" id="heroJump"></div>
@@ -1174,6 +1187,7 @@ footer .fbrand{font-family:var(--serif);color:var(--gold);font-size:1.1rem;margi
       <div class="panel mw-col"><h3 class="mw-h down">Falling off</h3><div id="mwDown"></div></div>
     </div>
     <p class="mw-foot" id="mwFoot"></p>
+    <a class="btn btn-gold" style="margin-top:14px;" href="https://www.unravelingtherift.com/collection-bound/tracker">Open the Collection-Bound Tracker ↗</a>
   </div>
 </section>
 
@@ -3143,6 +3157,7 @@ RIFT.sections.forEach(([id,label])=>{
   a.textContent = label;
   sideLinks.appendChild(a);
 });
+{ const t = document.createElement('a'); t.href = 'https://www.unravelingtherift.com/collection-bound/tracker'; t.textContent = 'Collection-Bound Tracker ↗'; t.className = 'side-tracker'; sideLinks.appendChild(t); }
 const sideLinkEls = Array.from(sideLinks.querySelectorAll('a'));
 const sideObserveSections = RIFT.sections
   .map(([id]) => document.getElementById(id))
@@ -3180,6 +3195,7 @@ function openSidePanel(){
   document.body.style.overflow = 'hidden';
 }
 function closeSidePanel(){
+  if (window.matchMedia('(min-width:901px)').matches) return;
   sidePanelEl.classList.remove('open');
   sideBackdrop.classList.remove('open');
   document.body.style.overflow = '';
@@ -3189,6 +3205,14 @@ sideClose.addEventListener('click', closeSidePanel);
 sideBackdrop.addEventListener('click', closeSidePanel);
 document.addEventListener('keydown', (e)=>{ if (e.key === 'Escape') closeSidePanel(); });
 sideLinkEls.forEach(a => a.addEventListener('click', closeSidePanel));
+// docked tab (wider screens): hover opens it; a tap or click also opens/closes it, like the tracker's
+const dockedMQ = window.matchMedia('(min-width:901px)');
+sidePanelEl.addEventListener('click', (e) => {
+  if (!dockedMQ.matches) return;
+  if (e.target.closest('a')) { sidePanelEl.classList.remove('open'); if (document.activeElement) document.activeElement.blur(); return; }
+  sidePanelEl.classList.toggle('open');
+});
+document.addEventListener('click', (e) => { if (dockedMQ.matches && !sidePanelEl.contains(e.target)) sidePanelEl.classList.remove('open'); });
 
 // rarity
 const rarityLadder = document.getElementById('rarityLadder');
