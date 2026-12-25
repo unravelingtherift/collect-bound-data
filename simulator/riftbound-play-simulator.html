@@ -6560,7 +6560,7 @@ function sbHtml() { // the sideboard screen for SB.p
   var d = MATCH.cur[SB.p], reg = MATCH.reg[SB.p], mc = countBy(d.main), sc = countBy(d.sideboard);
   var row = function (n, k, zone) { var on = SB.pick && SB.pick.zone === zone && SB.pick.n === n; return '<div class="rb-sbrow' + (on ? ' on' : '') + '" data-act="sbpick" data-zone="' + zone + '" data-n="' + esc(n) + '"><b>' + k + '</b> ' + esc(n) + '</div>'; };
   var champs = d.main.concat(d.sideboard).filter(function (n, i, a) { return a.indexOf(n) === i && isChampCard(n) && champBase(n) === champBase(d.champion); });
-  var h = '<div class="rb-modal rb-setup rb-sb"><div class="rb-mbox"><div class="rb-step">Best of 3 · before game ' + MATCH.game + '</div><h2>' + esc(MATCH.names[SB.p]) + ': sideboarding</h2>';
+  var h = '<div class="rb-modal rb-setup rb-sb"><div class="rb-mbox"><div class="rb-step">' + (MATCH.bo3 ? 'Best of 3 · before game ' + MATCH.game : 'Before the game') + '</div><h2>' + esc(MATCH.names[SB.p]) + ': sideboarding</h2>';
   if (d.sbSuggested) h += '<p class="rb-why">This deck\'s tournament list didn\'t include a sideboard, so this is a <b>suggested sideboard</b> of tournament staples in its two colours.</p>';
   h += '<p class="rb-why">Swap cards <b>one for one</b> between your Main Deck and your sideboard: click a card on one side, then a card on the other. Your Main Deck stays at 40 cards. Your Legend, runes and battlefields can’t change. ' + (d.sideboard.length ? '' : '<b>This deck has no sideboard</b>, so there is nothing to swap.') + '</p>';
   if (champs.length > 1) h += '<p class="rb-why">Chosen Champion: ' + champs.map(function (n) { return barBtn(esc(n), 'sbchamp', 'small' + (n === d.champion ? '' : ' ghost'), 'data-n="' + esc(n) + '"'); }).join(' ') + '</p>';
@@ -6625,7 +6625,11 @@ function beginGame(first, seed, bfPick) { // start the next game of the match (o
 function deckTiles(act, sel) {
   return (act === 'fdeck0' || setup.mode === 'online-guest' ? myDecksNote() : '') + '<div class="rb-bfpicks rb-decks">' + deckIds().map(function (k) { var d = DECKS[k], lg = DEFS[d.legend]; return '<div class="rb-bfpick' + (sel === k ? ' rec' : '') + '" data-act="' + act + '" data-deck="' + k + '"><div class="art" style="aspect-ratio:auto;height:100px">' + (lg && lg.img ? '<img src="' + esc(lg.img) + '" alt="" referrerpolicy="no-referrer" onerror="this.remove()">' : '') + '<span>' + esc(d.legend) + '</span></div><div class="nm">' + esc(d.label) + '</div><div class="tx">' + esc(d.source ? d.source : d.blurb) + '</div></div>'; }).join('') + '</div>';
 }
-function boChips() { return '<div><span class="rb-lbl">Match</span><div class="rb-chips">' + barBtn('Single game', 'setbo', 'small' + (setup.bo3 ? ' ghost' : ''), 'data-v="1"') + barBtn('Best of 3 (with sideboards)', 'setbo', 'small' + (setup.bo3 ? '' : ' ghost'), 'data-v="3"') + '</div></div>'; }
+function boChips() { return '<div><span class="rb-lbl">Sideboard</span><div class="rb-chips">' + barBtn('Play the deck as it is', 'setsb', 'small' + (setup.sb ? ' ghost' : ''), 'data-v="0"') + barBtn('Swap sideboard cards first', 'setsb', 'small' + (setup.sb ? '' : ' ghost'), 'data-v="1"') + '</div></div>'; }
+function sbFirst(players, go) { // learn sideboarding: swap cards one for one before a single game
+  if (!setup.sb) { go(); return; }
+  var i = 0; var next = function () { if (i >= players.length) { go(); return; } var p = players[i++]; showSideboard(p, next); }; next();
+}
 function nameVal(i, def) { var el = root.querySelector('.rb-pname[data-p="' + i + '"]'); var v = el ? cleanName(el.value) : ''; return v || def; }
 function renderFriendSetup() {
   var h = '<div class="rb-modal rb-setup"><div class="rb-mbox">', m = setup.mode, f = setup.fs;
@@ -6849,7 +6853,7 @@ function finishSetup() {
   var nb = myDeck.battlefields.length;
   var bfPick = lesson && lesson.bfPick ? lesson.bfPick : [setup.bf === 'rnd' ? rnd(nb) : setup.bf, rnd(aiDeck.battlefields.length)];
   var first = lesson && lesson.first != null ? lesson.first : (setup.first === 'rnd' ? rnd(2) : setup.first);
-  if (!lesson) { MODE = 'ai'; ME = 0; newMatch([myDeck, aiDeck], ['You', 'Computer'], setup.bo3); beginGame(first, null, bfPick); return; }
+  if (!lesson) { MODE = 'ai'; ME = 0; newMatch([myDeck, aiDeck], ['You', 'Computer'], false); sbFirst([0], function () { beginGame(first, null, bfPick); }); return; }
   MATCH = null;
   var o = { decks: [myDeck, aiDeck], defs: DEFS, seed: lesson && lesson.seed != null ? lesson.seed : (Date.now() % 100000), first: first, names: ['You', 'Computer'], runeImg: window.RB_RUNEIMG, bfPick: bfPick };
   if (lesson) { o.stacks = lesson.stacks; o.runeStacks = lesson.runeStacks; }
@@ -7369,15 +7373,12 @@ root.addEventListener('click', function (e) {
   if (a === 'setback') { setup.step = Math.max(0, setup.step - 1); renderSetup(); return; }
   // play a friend, best of 3 and sideboarding
   if (a === 'friendlocal') { startGame(null, 'local'); return; }
-  if (a === 'friendonline') { startGame(null, 'online-host'); return; }
-  if (a === 'setbo') { keepNames(); setup.bo3 = el.getAttribute('data-v') === '3'; renderSetup(); return; }
+  if (a === 'setsb') { keepNames(); setup.sb = el.getAttribute('data-v') === '1'; renderSetup(); return; }
   if (a === 'fdeck0' || a === 'fdeck1') { keepNames(); setup[a === 'fdeck0' ? 'd0' : 'd1'] = el.getAttribute('data-deck'); renderSetup(); return; }
   if (a === 'flocalgo') { keepNames(); if (setup.d0 && setup.d1) { setup.fs = 'first'; renderSetup(); } return; }
   if (a === 'fback') { setup.fs = 'deck'; renderSetup(); return; }
-  if (a === 'flfirst') { var lf = el.getAttribute('data-i'); MODE = 'local'; newMatch([DECKS[setup.d0], DECKS[setup.d1]], [setup.n0 || 'Player 1', setup.n1 || 'Player 2'], setup.bo3); beginGame(lf === 'rnd' ? rndInt(2) : +lf); return; }
-  if (a === 'fhostgo') { keepNames(); if (!setup.d0) return; MODE = 'online'; ME = 0; setup.code = newCode(); try { sessionStorage.setItem('rbhost:' + setup.code, '1'); } catch (x) {} NET = makeNet(setup.code, 0); setup.fs = 'wait'; renderSetup(); return; }
-  if (a === 'fcopy') { var lk = inviteLink(setup.code); (navigator.clipboard ? navigator.clipboard.writeText(lk) : Promise.reject()).then(function () { toast('Invite link copied. Send it to your friend.'); }, function () { prompt('Copy this link and send it to your friend', lk); }); return; }
-  if (a === 'fjoingo') { keepNames(); if (!setup.d1) return; MODE = 'online'; ME = 1; var gname = setup.n1 || 'Player 2'; NET = makeNet(setup.code, 1); try { sessionStorage.setItem('rbguest:' + setup.code, JSON.stringify({ d: setup.d1, n: gname, spec: /^my:/.test(setup.d1) ? cloneSpec(DECKS[setup.d1]) : null })); } catch (x) {} NET.join(cloneSpec(DECKS[setup.d1]), gname); setup.fs = 'wait'; renderSetup(); return; }
+  if (a === 'flfirst') { var lf = el.getAttribute('data-i'); MODE = 'local'; newMatch([DECKS[setup.d0], DECKS[setup.d1]], [setup.n0 || 'Player 1', setup.n1 || 'Player 2'], false); sbFirst([0, 1], function () { beginGame(lf === 'rnd' ? rndInt(2) : +lf); }); return; }
+  if (a === 'fhostgo' || a === 'fjoingo' || a === 'fcopy') { toast('Online play isn\'t available. Play a friend on one device instead.'); return; }
   if (a === 'sbpick') { sbClick(el.getAttribute('data-zone'), el.getAttribute('data-n')); redrawSb(); return; }
   if (a === 'sbchamp') { sbChamp(el.getAttribute('data-n')); redrawSb(); return; }
   if (a === 'sbreset') { MATCH.cur[SB.p] = cloneSpec(MATCH.reg[SB.p]); SB.pick = null; redrawSb(); return; }
@@ -7473,7 +7474,7 @@ function homeHtml() {
   });
   h += '<div class="rb-tier tdtier"><span class="rb-badge">Test your deck</span><h3>Bring your own deck</h3><p>For players who already have a deck. Load one saved to your Collection-Bound account (or this browser) or paste a decklist, then draw opening hands, practice your mulligan and step through your first turns.</p><ul><li>Deck check: 40 cards, 12 runes, 3 battlefields</li><li>Energy curve and how often you can play something on turns 1 to 4</li><li>Solo test with any card</li><li>Play it against the Computer when every card is one the simulator knows</li></ul><div class="rb-lessons"><button type="button" class="rb-btn" data-act="tdopen">Test a deck</button></div></div>';
   h += '<div class="rb-tier free"><span class="rb-badge">Free Play</span><h3>Play the Computer</h3><p>A normal 1v1 game. Pick one of fifty-eight decks; the Computer picks a deck at random and plays a simple, legal strategy. You can answer its spells with Reactions, and it can answer yours.</p><p>You can also choose the Computer’s deck (or keep it random) and play on Easy or Normal.</p><ul><li>Random first player</li><li>Full rules as implemented here</li></ul><p><b>New:</b> two Radiance decks, <b>Evelynn</b> and <b>Seraphine</b> (Riot’s Radiance Showdown decks), so you can try Radiance’s new mechanics: hiding cards face down, Show Off, Deploy gear, Predict and Gold tokens.</p><div class="rb-lessons"><button type="button" class="rb-btn" data-act="start">Start a game</button></div></div>';
-  h += '<div class="rb-tier free"><span class="rb-badge">New · Play a friend</span><h3>Play a friend</h3><p>Two people, one game. Play on <b>one device</b>, passing it back and forth (the board hides between turns so nobody sees the other hand), or play <b>online</b>: make a game and send your friend the invite link.</p><ul><li>Single game or best of 3</li><li>Best of 3 uses sideboards between games, like a real tournament</li></ul><div class="rb-lessons"><button type="button" class="rb-btn" data-act="friendlocal">Same device</button><button type="button" class="rb-btn ghost" data-act="friendonline">Online (send a link)</button></div></div>';
+  h += '<div class="rb-tier free"><span class="rb-badge">Play a friend</span><h3>Play a friend</h3><p>Two people, one game, on <b>one device</b>: pass it back and forth (the board hides between turns so nobody sees the other hand). A great way to learn together.</p><ul><li>One game at a time</li><li>You can swap sideboard cards before the game, to learn how sideboarding works</li></ul><div class="rb-lessons"><button type="button" class="rb-btn" data-act="friendlocal">Start</button></div></div>';
   h += '</div><div class="rb-notice">' + (HANDBOOK ? '<a class="rb-btn rb-hb-btn" href="' + esc(HANDBOOK) + '">Read the Starter Handbook</a> for the full guide. ' : '') + 'Fan-made learning tool for practising the rules and trying decks — not an official Riot product, not a game client, and not for competition: there is no ranking or matchmaking, and no results, win rates or play rates are recorded or shown. Unraveling the Rift isn\'t endorsed by Riot Games and doesn\'t reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, Riftbound, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</div><details class="rb-about"><summary>About this simulator</summary><p>Rules follow the Riftbound Core Rules, and cards play as printed (with Riot\'s errata). You make every decision for your own cards — what to play, what to choose, how to assign your combat damage. The help tips only suggest; they never decide for you. One tutorial simplification remains: on the Chain each player gets one chance to answer, then the newest card resolves.</p><p>Decks: one for every Legend in the Starter Handbook\'s Find your Legend quiz, built from Riot\'s published tournament lists where one exists. Decks whose list came without a sideboard get a labelled suggested sideboard. When the Computer plays a Legend whose tournament list it can\'t pilot well, it uses its own legal version of that Legend\'s deck.</p><p>Nothing is recorded: no results, win rates or play rates are kept or shown.</p></details></div>';
   return h;
 }
@@ -7832,6 +7833,7 @@ try {
   if (dm && DECKS[dm[1]]) { startGame(null); setup.deck = dm[1]; setup.step = 1; renderSetup(); }
   // an invite link from a friend: #room=<code> opens the join screen (or rejoins after a reload)
   var rm = (location.hash || '').match(/(?:^|[#&])room=([a-z0-9]{6})/);
+  if (rm) { toast('Online play isn\'t available any more. You can play a friend on one device from the menu.'); rm = null; }
   if (rm) {
     var hostHere = false; try { hostHere = sessionStorage.getItem('rbhost:' + rm[1]) === '1'; } catch (e) {}
     if (!hostHere) {
