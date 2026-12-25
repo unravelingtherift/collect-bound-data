@@ -34,5 +34,4 @@ Open the handbook: https://unravelingtherift.com/starter-handbook
 Spot something wrong? Just reply and let me know.
 
 Happy holidays and see you in the Rift,
-Jessica
 Unraveling the Rift

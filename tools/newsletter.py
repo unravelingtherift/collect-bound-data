@@ -56,6 +56,11 @@ def parse(path):
     for k in ('subject', 'topic'):
         if not meta.get(k):
             fail('Newsletter file format', f'{path} is missing a "{k}:" line.')
+    # Sign-off rule: emails are signed "Unraveling the Rift" only, never a
+    # personal name (Dec 2026).
+    if re.search(r'^\s*Jessica\b', body, re.M | re.I):
+        fail('Sign-off', f'{path}: sign emails "Unraveling the Rift" only, with no personal name. '
+             'Remove the "Jessica" line.')
     return meta, body.strip()
 
 
