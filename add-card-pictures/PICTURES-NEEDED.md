@@ -89,3 +89,8 @@ To fix one: drop the picture into this `add-card-pictures/` folder (name the fil
 - [ ] K'Sante - Courageous (CN National Championship Day 2 Promo) - only a small, soft crop from a prize graphic
 - [ ] Seraphine - Inspiring (CN National Championship Loot Promo) - soft crop from a prize graphic
 - [ ] K'Sante Playmat (CN National Championship Top 8) - only a small, soft crop from a prize graphic
+
+## Poro Cup (China, 2027)
+- [ ] Poro Cup Golden Poro Trophy - only a small crop from a social media post
+- [ ] Singed - Mad Chemist (Poro Cup Plated Legend) - straightened from an angled, soft photo
+- [ ] Lux - Light of Demacia (Poro Cup Plated Legend) - straightened from an angled, soft photo
