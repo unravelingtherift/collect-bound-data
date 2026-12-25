@@ -647,11 +647,11 @@ function effMight(state, c) {
 function hasKw(state, c, kw) { return kwValue(state, c, kw) > 0; }
 
 // ---------- rune pool & payment ----------
-function emptyPool(P) { P.pool = { energy: 0, power: {}, any: 0 }; }
+function emptyPool(P) { P.pool = { energy: 0, power: {}, any: 0 }; P.rpool = []; }
 function poolTotals(P) { var pw = 0; for (var d in P.pool.power) pw += P.pool.power[d]; return { energy: P.pool.energy, power: pw + P.pool.any }; }
 
 // cost: {energy:n, power:[domain|'any', ...]}
-function canAfford(state, p, cost) { return !!planPayment(state, p, cost); }
+function canAfford(state, p, cost) { var mv = rpoolIn(state, p); var ok = !!planPayment(state, p, cost); rpoolOut(state, p, mv); return ok; }
 function planPayment(state, p, cost) {
   var P = state.players[p];
   var needE = cost.energy || 0, needP = (cost.power || []).slice();
@@ -678,7 +678,7 @@ function planPayment(state, p, cost) {
   var ready = runes.filter(function (x) { return !x.ex; }).length;
   var toRecycle = [];
   var golds = P.base.filter(function (g) { return g.token && g.def.name === 'Gold' && !g.exhausted; });
-  var kai = state.paySpell && P.legend.def.name === 'Daughter of the Void' && !P.legend.exhausted;
+  var kai = state.paySpell && P.isAI && P.legend.def.name === 'Daughter of the Void' && !P.legend.exhausted;
   stillP.slice().sort(function (a, b) { return (a === 'any') - (b === 'any'); }).forEach(function (d) {
     if (toRecycle !== null && kai) { kai = false; steps.push({ k: 'kaisa', uid: P.legend.uid }); return; }
     if (toRecycle !== null && golds.length) { steps.push({ k: 'gold', uid: golds.shift().uid }); return; }
@@ -699,8 +699,9 @@ function planPayment(state, p, cost) {
   return { steps: steps, fromPool: true };
 }
 function pay(state, p, cost) {
+  var mvR = rpoolIn(state, p);
   var plan = planPayment(state, p, cost);
-  if (!plan) return false;
+  if (!plan) { rpoolOut(state, p, mvR); return false; }
   var P = state.players[p];
   plan.steps.forEach(function (s) {
     var r = byUid(state, s.uid);
@@ -718,6 +719,7 @@ function pay(state, p, cost) {
     else if (P.pool.any > 0) P.pool.any--;
     else { for (var k in P.pool.power) if (P.pool.power[k] > 0) { P.pool.power[k]--; break; } }
   });
+  rpoolOut(state, p, mvR);
   return true;
 }
 function runeRecycled(state, p) { var L = state.players[p].legend, li = IMPL[L.def.name]; if (li && li.onRuneRecycle) li.onRuneRecycle(state, L, p); }
@@ -905,6 +907,7 @@ function cleanup(state) {
   }
   purgeHidden(state);
   maybeBeginShowdown(state);
+  processLater(state);
 }
 
 function maybeBeginShowdown(state) {
@@ -997,10 +1000,11 @@ function closeShowdown(state) {
     if (atk.length && def.length) {
       var aDmg = atk.reduce(function (s, u) { return s + (noCombatDamage(state, u) ? 0 : effMight(state, u)); }, 0);
       var dDmg = def.reduce(function (s, u) { return s + (noCombatDamage(state, u) ? 0 : effMight(state, u)); }, 0);
+      if (!sd.plans) { humanAssign(state, X, def, aDmg, function (ap) { humanAssign(state, other(X), atk, dDmg, function (dp) { sd.plans = { a: ap, d: dp }; closeShowdown(state); }); }); return; }
       atk.concat(def).forEach(function (u) { if (hasKw(state, u, 'stun')) log(state, u.def.name + ' is Stunned and deals no combat damage.'); else if (noCombatDamage(state, u)) log(state, u.def.name + ' deals no combat damage (' + noCombatDamage(state, u) + ').'); });
       log(state, 'Combat damage: ' + state.players[X].name + "'s attackers have " + aDmg + ' Might; defenders have ' + dDmg + '.');
       state.flags['excess' + X] = aDmg - def.reduce(function (s, u) { return s + Math.max(0, effMight(state, u) - u.damage); }, 0);
-      var aPlan = assignDamage(state, def, aDmg), dPlan = assignDamage(state, atk, dDmg);
+      var aPlan = sd.plans.a, dPlan = sd.plans.d;
       aPlan.concat(dPlan).forEach(function (a) { dealDamage(state, a.u, a.n); log(state, a.u.def.name + ' takes ' + a.n + ' damage.'); });
       emit(state, { t: 'combat-damage', bf: sd.bf });
     }
@@ -1355,11 +1359,12 @@ function playable(state, p, c, to) {
   else if (chainOk) {
     if (!react) return { ok: false, why: 'A spell is waiting on the chain (a Closed State), so only Reaction cards can be played right now. Cards without the word Reaction have to wait until the chain is finished.' };
   } else if (isSpell(c) && isAction(c)) { if (!sdOk && !mainOk) return { ok: false, why: 'You can play this Action spell on your turn or in a showdown.' }; }
+  else if (isGear(c) && isDeploy(c) && friendlyUnits(state, p).some(function (u) { return u.def.name === 'Jarvan IV, Martial Paragon'; })) { if (!sdOk && !mainOk) return { ok: false, why: 'Jarvan IV, Martial Paragon gives your Deploy gear Action: play it on your turn or in a showdown.' }; }
   else if (isGear(c) && react) { if (!sdOk && !mainOk) return { ok: false, why: 'Quick-Draw gear can be played on your turn, in a showdown, or as a Reaction.' }; }
   else if (!mainOk) return { ok: false, why: isSpell(c) ? 'This spell has no Action or Reaction: only play it on your own turn, when nothing else is happening.' : 'You can only play units and gear on your own turn, when nothing else is happening.' };
   if (to != null && (isUnit(c) || isGear(c)) && playDests(state, p, c).indexOf(to) < 0) return { ok: false, why: to === 'base' ? (isDeploy(c) ? 'Deploy: this gear is played to a battlefield, not your base.' : 'This card can\'t be played to your base.') : (typeof to === 'number' && state.bf[to] && state.bf[to].card.def.name === 'Rockfall Path' && isUnit(c) ? 'Rockfall Path: units can\'t be played here.' : 'You can only play units to a battlefield you control.') };
   var cost = (inTrash) ? flowCost(c) : playCost(state, c, p), disc = false;
-  state.paySpell = isSpell(c); var aff = canAfford(state, p, cost); state.paySpell = false;
+  state.paySpell = isSpell(c); state.payKind = isSpell(c) ? 'spell' : (isUnit(c) ? 'unit' : 'gear'); var aff = canAfford(state, p, cost); state.paySpell = false; state.payKind = null;
   if (!aff) {
     var ds = inTrash ? [] : discountsFor(state, p, c), cut = ds.reduce(function (s, d) { return s + d.n; }, 0);
     if (cut && canAfford(state, p, { energy: Math.max(0, cost.energy - cut), power: cost.power })) disc = true;
@@ -1418,7 +1423,7 @@ function playCard(state, p, uid, to) {
   };
   // 3. Accelerate
   var stepAccel = function (next) {
-    var ac = isUnit(c) && !fd ? accelCost(c) : null;
+    var ac = isUnit(c) && !fd ? (accelCost(c) || (P.hand.indexOf(c) < 0 && friendlyUnits(state, p).some(function (u) { return u.def.name === "Rek'Sai, Breacher"; }) ? { energy: 1, power: [(c.def.domains || ['any'])[0]] } : null)) : null;
     if (!ac || !canAfford(state, p, addCost(ctx.cost, ac))) { next(); return; }
     var yes = function () { ctx.cost = addCost(ctx.cost, ac); ctx.accel = true; next(); };
     if (P.isAI) { yes(); return; }
@@ -1469,9 +1474,9 @@ function playCard(state, p, uid, to) {
     if (hcB && ctx.cost.energy > 0 && !fd) { state.flags['hc' + p] = true; ctx.cost.energy--; log(state, "Hunters' Circle: the first unit or gear " + P.name + ' plays here this turn costs 1 less.'); }
     var sw = ctx.choice && typeof ctx.choice === 'object' && isUnit(ctx.choice) && ctx.choice.controller === p && ctx.choice.bf != null && state.bf[ctx.choice.bf].card.def.name === 'Sandswept Tomb';
     if (isSpell(c) && sw && ctx.cost.power.length) { ctx.cost = { energy: ctx.cost.energy, power: ctx.cost.power.slice(1) }; log(state, 'Sandswept Tomb: the spell chooses a friendly unit here, so it costs 1 Power less.'); }
-    if (im.beforePay && !fromTrash) im.beforePay(state, p, c);
-    state.paySpell = isSpell(c);
-    var paid = pay(state, p, ctx.cost); state.paySpell = false;
+    if (im.beforePay && !fromTrash) im.beforePay(state, p, c, ctx);
+    state.paySpell = isSpell(c); state.payKind = isSpell(c) ? 'spell' : (isUnit(c) ? 'unit' : 'gear');
+    var paid = pay(state, p, ctx.cost); state.paySpell = false; state.payKind = null;
     if (!paid) { log(state, 'Payment failed.'); return; }
     c.spentE = ctx.cost.energy || 0; if (isSpell(c) && c.spentE >= 4) state.flags['bigSpell' + p] = true;
     var fromHand = P.hand.indexOf(c) >= 0;
@@ -1529,7 +1534,8 @@ function playCard(state, p, uid, to) {
       playTriggers(state, p, c, ctx, function () { if (state.winner == null) chainPriority(state, other(p), 0); });
     }
   };
-  runSeq([stepDest, stepDisc, stepAccel, stepShow, stepTarget], finish);
+  var stepExtra = function (next) { if (!im.extraCost || fromTrash) { next(); return; } ask(); im.extraCost(state, p, c, ctx, function () { if (!canAfford(state, p, ctx.cost)) { log(state, (P.name === 'You' ? 'You can\'t' : P.name + ' can\'t') + ' pay ' + costText(ctx.cost) + ' for ' + c.def.name + ', so it isn\'t played.'); state.aiSkip = state.aiSkip || {}; state.aiSkip[c.uid] = state.turn; state.pending = null; return; } next(); }); };
+  runSeq([stepDest, stepDisc, stepAccel, stepShow, stepTarget, stepExtra], finish);
   return anyPending ? { ok: true, pending: true } : { ok: true };
 }
 // "when you play a card" triggers
@@ -1545,10 +1551,11 @@ function playTriggers(state, p, c, ctx, done) {
   if (isGear(c)) fns.push(function (n) { gearPlayed(state, p, c); n(); });
   if (isEquip(c)) state.flags['eqPlayed' + p] = true;
   if (isGear(c) && !isUnit(c) && isDeploy(c) && c.bf != null) fns.push(function (n) { var DL = P.legend, dli = IMPL[DL.def.name]; if (dli && dli.onDeploy && c.loc === 'bfgear') dli.onDeploy(state, DL, c, p); n(); });
+  if (isUnit(c) && hasWeaponmaster(state, c)) fns.push(function (n) { weaponmaster(state, c, n); });
   if (isUnit(c) && hasTag(c, 'Mech') && friendlyUnits(state, p).some(function (u) { return u.def.name === 'Forecaster'; })) fns.push(function (n) { log(state, 'Forecaster — Vision for ' + c.def.name + ':'); predict(state, p, 1, n); });
   if ((isUnit(c) || isGear(c)) && (c.def.energy || 0) >= 7) fns.push(function (n) { bigCostPlayed(state, p, c.def.energy); n(); });
   if (isSpell(c) && P.legend.def.name === 'Lady of Luminosity' && (c.def.energy || 0) >= 5) fns.push(function (n) { log(state, 'Lady of Luminosity: ' + P.name + ' played a spell costing 5 or more and draws 1.'); drawCard(state, p); n(); });
-  if (isSpell(c)) state.bf.forEach(function (b) { if (b.card.def.name === 'Abandoned Hall') { var mh = playerUnitsAt(state, b.idx, p); if (mh.length) fns.push(function (n) { var at = playerUnitsAt(state, b.idx, p); if (at.length) pump(state, strongest(state, at), 1, 'Abandoned Hall (a spell was played)'); n(); }); } });
+  if (isSpell(c)) state.bf.forEach(function (b) { if (b.card.def.name === 'Abandoned Hall' && playerUnitsAt(state, b.idx, p).length) fns.push(function (n) { abandonedHall(state, p, b, n); }); });
   if (isUnit(c)) allUnitsOnBoard(state).forEach(function (u) { var iu = IMPL[u.def.name]; if (u.controller !== p && iu && iu.onOppUnitPlayed) fns.push(function (n) { iu.onOppUnitPlayed(state, u, c); n(); }); });
   if (isUnit(c) && state.flags.fanfare && state.flags.fanfare.p === p && state.flags.fanfare.n > 0) fns.push(function (n) { state.flags.fanfare.n--; log(state, 'Fanfare: ' + P.name + ' draws 1.'); drawCard(state, p); n(); });
   if ((c.def.energy || 0) >= 7) P.trash.filter(function (x) { return x.def.name === 'Meticulous Restorationist'; }).slice(0, 1).forEach(function (r) { fns.push(function (n) { restorationist(state, p, r, n); }); });
@@ -1617,7 +1624,9 @@ function useAbility(state, p, uid, abIdx) {
   var abs = abilitiesFor(state, p, c); var ab = abs[abIdx]; if (!ab) return { ok: false, why: 'No ability.' };
   if (!ab.ok) return { ok: false, why: ab.why || 'Cannot use now.' };
   var run = function (choice) {
-    if (ab.cost && !pay(state, p, ab.cost)) return;
+    state.payKind = isUnit(c) ? 'unitab' : (isGear(c) ? 'gearab' : null);
+    if (ab.cost && !pay(state, p, ab.cost)) { state.payKind = null; return; }
+    state.payKind = null;
     if (ab.cost && (ab.cost.energy || 0) >= 7) bigCostPlayed(state, p, ab.cost.energy);
     if (isUnit(c) && choice != null) choseEnemy(state, p, typeof choice === 'number' ? byUid(state, choice) : null);
     if (ab.exhaust) { c.exhausted = true; emit(state, { t: 'exhaust', uid: c.uid }); }
@@ -1671,6 +1680,7 @@ function chainResolveTop(state) {
     else if (it.recycle) { c.loc = 'deck'; P.deck.push(c); log(state, c.def.name + ' is recycled to the bottom of the Main Deck (Fizz, Trickster).'); }
     else if (it.fromTrash) { c.loc = 'banish'; P.banish.push(c); banished(state, c); log(state, c.def.name + ' is banished (Flow).'); }
     else if (it.back) { c.loc = 'hand'; P.hand.push(c); }
+    else if (P.legend.def.name === 'Virtuoso' && c.owner === it.p && (c.spentE || 0) >= 4 && !P.isAI) { virtuosoMay(state, it.p, c); }
     else if (P.legend.def.name === 'Virtuoso' && c.owner === it.p && (c.spentE || 0) >= 4) {
       c.loc = 'banish'; c.jhin = true; P.banish.push(c); var jb = P.banish.filter(function (x) { return x.jhin; });
       log(state, 'Virtuoso: ' + c.def.name + ' is banished with Jhin (' + jb.length + ' of 4).');
@@ -1896,7 +1906,7 @@ TOKENS['Shadow Clone'] = { name: 'Shadow Clone', type: 'Unit', labels: ['Unit', 
 
 function leaveToHand(state, c) { // return a card to its owner's hand (tokens just vanish)
   if (c.def.name === 'Akshan, Mischievous') akshanLeft(state, c);
-  if (isUnit(c) && c.bf != null && state.bf[c.bf].card.def.name === "Ripper's Bay" && canAfford(state, c.owner, { energy: 1, power: [] }) && state.players[c.owner].runeDeck.length) { pay(state, c.owner, { energy: 1, power: [] }); log(state, "Ripper's Bay: " + state.players[c.owner].name + ' pays 1 to channel 1 rune exhausted.'); channelExhausted(state, c.owner, 1); }
+  if (isUnit(c) && c.bf != null && state.bf[c.bf].card.def.name === "Ripper's Bay") rippersBay(state, c);
   if (c.origDef && !c.token) uncopy(state, c);
   if (c.attachedTo) { var h1 = byUid(state, c.attachedTo); if (h1 && h1.copyBy === c.uid) uncopy(state, h1); }
   var att = c.attached.slice();
@@ -1920,7 +1930,7 @@ function destroyUnit(state, u) {
 function cardNameOptions(cards) { return cards.map(function (c) { return c.def.name; }); }
 function pickFromList(state, p, prompt, cards, cb) { // choose one card from a list by name (the Computer takes the first)
   if (!cards.length) { cb(null); return; }
-  if (state.players[p].isAI || cards.length === 1) { cb(cards[0]); return; }
+  if (state.players[p].isAI) { cb(cards[0]); return; }
   askOption(state, p, prompt, cardNameOptions(cards), function (name) { cb(cards.filter(function (c) { return c.def.name === name; })[0]); });
 }
 function discardOne(state, p, cb) { // discard 1 of your choice
@@ -1930,7 +1940,7 @@ function discardOne(state, p, cb) { // discard 1 of your choice
   if (P.isAI) sorted.sort(function (a, b) { return (a.def.energy || 0) - (b.def.energy || 0); });
   pickFromList(state, p, 'Discard 1 card from your hand — choose which:', P.isAI ? sorted.slice().reverse().slice(0, 1) : P.hand.slice(), function (c) {
     if (!c) { cb(null); return; }
-    removeFrom(P.hand, c); c.loc = 'trash'; P.trash.push(c); log(state, P.name + ' discards ' + c.def.name + '.'); emit(state, { t: 'discard', uid: c.uid, p: p });
+    removeFrom(P.hand, c); log(state, P.name + ' discards ' + c.def.name + '.'); trashOrBanish(state, c); emit(state, { t: 'discard', uid: c.uid, p: p });
     cb(c);
   });
 }
@@ -2249,7 +2259,7 @@ IMPL["Siren's Song"] = {
   resolve: function (state, p, c, t, done) {
     var dests = ['base'].concat(state.bf.map(function (b) { return b.idx; })).filter(function (d) { return d === 'base' ? t.bf != null : t.bf !== d; });
     var go = function (d) { moveUnitTo(state, t, d, "Siren's Song"); done(); };
-    if (state.players[p].isAI || dests.length === 1) { go(dests[0]); return; }
+    if (state.players[p].isAI) { go(dests[0]); return; }
     askOption(state, p, "Siren's Song — move " + t.def.name + ' where?', dests.map(function (d) { return d === 'base' ? 'Its base' : bfName(state, d); }), function (a) { go(a === 'Its base' ? 'base' : dests.filter(function (d) { return d !== 'base' && bfName(state, d) === a; })[0]); });
   },
   aiChain: function () { return false; }
@@ -2314,7 +2324,7 @@ IMPL['Encore'] = { resolve: function (state, p, c, t, done) {
       if (P.isAI) give(uids(mine.slice(0, 2))); else askMulti(state, p, 'Encore — choose up to two units to give +1 Might this turn.', uids(allUnitsOnBoard(state)), 2, give); return; }
     var top = P.deck.slice(0, 2); if (!top.length) { next(); return; }
     var take = function (c1) { removeFrom(P.deck, c1); c1.loc = 'hand'; P.hand.push(c1); top.filter(function (x) { return x !== c1; }).forEach(function (x) { removeFrom(P.deck, x); P.deck.push(x); }); log(state, 'Encore: ' + P.name + ' draws 1 of the top 2 cards and recycles the other.'); next(); };
-    if (P.isAI || top.length === 1) take(top[0]); else askOption(state, p, 'Encore — the top 2 cards are ' + top[0].def.name + ' and ' + top[1].def.name + '. Draw which? (The other is recycled.)', [top[0].def.name, top[1].def.name], function (a) { take(top.filter(function (x) { return x.def.name === a; })[0]); });
+    if (P.isAI) take(top[0]); else askOption(state, p, 'Encore — the top 2 cards are ' + top[0].def.name + ' and ' + top[1].def.name + '. Draw which? (The other is recycled.)', [top[0].def.name, top[1].def.name], function (a) { take(top.filter(function (x) { return x.def.name === a; })[0]); });
   };
   if (P.isAI) { var hasFoe = allUnitsOnBoard(state).some(function (u) { return u.controller !== p; }); var pick = hasFoe ? [modes[0], modes[1]] : [modes[1], modes[3]]; run(pick[0], function () { run(pick[1], done); }); return; }
   askOption(state, p, 'Encore — choose the first of two modes.', modes, function (a) { var rest = modes.filter(function (m) { return m !== a; }); run(a, function () { askOption(state, p, 'Encore — choose the second mode.', rest, function (b) { run(b, done); }); }); });
@@ -2852,7 +2862,6 @@ IMPL['Baron Nashor'] = { untargetable: true, mightAura: function (state, src, t)
 
 // ---------- scenarios (tutorial lessons start from prepared positions) ----------
 // ---------- Tournament decks, batch A: Kennen (Order / Chaos), Kai'Sa (Fury / Mind), Riven (Calm / Chaos) ----------
-function lookTop(state, p, n) { return state.players[p].deck.slice(0, n); }
 function recycleCards(state, p, cards) { // put cards on the bottom of their owners' Main Decks
   cards.forEach(function (x) { var O = state.players[x.owner]; removeFrom(O.deck, x); removeFrom(O.trash, x); x.loc = 'deck'; O.deck.push(x); });
 }
@@ -3217,7 +3226,7 @@ IMPL['Edge of Night'] = Object.assign(equipAbility(), { onEnter: function (state
   var p = c.controller, here = playerUnitsAt(state, c.bf, p).filter(function (u) { return !isGear(u); });
   if (!here.length) { log(state, 'Edge of Night: you control no unit here to attach it to.'); done(); return; }
   var att = function (id) { attachTo(state, p, c, byUid(state, id)); done(); };
-  if (state.players[p].isAI || here.length === 1) { att(strongest(state, here).uid); return; }
+  if (state.players[p].isAI) { att(strongest(state, here).uid); return; }
   askTarget(state, p, 'Edge of Night — choose a unit you control here to attach it to.', uids(here), att);
 } });
 IMPL['Switcheroo'] = {
@@ -3332,7 +3341,7 @@ IMPL['Sunken Temple'] = { onConquer: function (state, p, b) {
 IMPL['Gem Jammer'] = { onEnter: function (state, c, done) {
   var p = c.controller, opts = uids(friendlyUnits(state, p));
   var go = function (id) { var u = byUid(state, id); u.grants.push({ kw: 'ganking', v: 1, until: 'turn' }); log(state, 'Gem Jammer gives ' + u.def.name + ' Ganking this turn.'); done(); };
-  if (state.players[p].isAI || opts.length === 1) { var at = friendlyUnits(state, p).filter(function (u) { return u.bf != null && !u.exhausted; }); go((at.length ? strongest(state, at) : c).uid); return; }
+  if (state.players[p].isAI) { var at = friendlyUnits(state, p).filter(function (u) { return u.bf != null && !u.exhausted; }); go((at.length ? strongest(state, at) : c).uid); return; }
   askTarget(state, p, 'Gem Jammer — give a unit Ganking this turn (it can move from battlefield to battlefield).', choosable(state, p, uids(allUnitsOnBoard(state))), go);
 } };
 IMPL['Inferna'] = {};
@@ -3346,7 +3355,7 @@ IMPL['Pit Rookie'] = { onEnter: function (state, c, done) {
   var p = c.controller, f = friendlyUnits(state, p).filter(function (u) { return u !== c; });
   if (!f.length) { done(); return; }
   var go = function (id) { buff(state, byUid(state, id), 'Pit Rookie'); done(); };
-  if (state.players[p].isAI || f.length === 1) { var nb = f.filter(function (u) { return !u.buffed; }); go(strongest(state, nb.length ? nb : f).uid); return; }
+  if (state.players[p].isAI) { var nb = f.filter(function (u) { return !u.buffed; }); go(strongest(state, nb.length ? nb : f).uid); return; }
   askTarget(state, p, 'Pit Rookie — buff another friendly unit (+1 Might buff if it has none).', uids(f), go);
 } };
 IMPL['First Mate'] = { onEnter: function (state, c, done) {
@@ -3392,7 +3401,7 @@ IMPL['Rampage'] = {
     if (!mine.length || !foes.length) { done(); return; }
     var fight = function (a, b, extra) { if (extra) pump(state, a, 2, 'Rampage'); var ma = effMight(state, a), mb = effMight(state, b); log(state, 'Rampage: ' + a.def.name + ' (' + ma + ') and ' + b.def.name + ' (' + mb + ') deal damage to each other.'); abilityDamage(state, b, ma, 'Rampage'); abilityDamage(state, a, mb, 'Rampage'); done(); };
     var extraCost = { energy: 0, power: ['Body'] };
-    var withExtra = function (a, b) { if (!canAfford(state, p, extraCost)) { fight(a, b, false); return; }
+    var withExtra = function (a, b) { fight(a, b, !!c.rampPaid); }, withExtraOld = function (a, b) { if (!canAfford(state, p, extraCost)) { fight(a, b, false); return; }
       if (state.players[p].isAI) { var need = effMight(state, a) <= effMight(state, b) || effMight(state, b) >= effMight(state, a) - a.damage; if (need) { pay(state, p, extraCost); fight(a, b, true); } else fight(a, b, false); return; }
       askYesNo(state, p, 'Rampage — pay the extra 1 Body Power to give ' + a.def.name + ' +2 Might first?', function (y) { if (y) pay(state, p, extraCost); fight(a, b, y); }); };
     if (state.players[p].isAI) { var a = strongest(state, friendlyUnits(state, p)), cand = foes.map(function (id) { return byUid(state, id); }).filter(function (u) { return effMight(state, u) <= effMight(state, a) + 2; }); var b = cand.length ? strongest(state, cand) : byUid(state, foes[0]); withExtra(a, b); return; }
@@ -3536,7 +3545,7 @@ IMPL['Twilight Reveler'] = { onAttack: function (state, u, next) {
   var p = u.controller, ex = friendlyUnits(state, p).filter(function (x) { return x !== u && x.exhausted; });
   if (!ex.length) { next(); return; }
   var go = function (id) { var x = byUid(state, id); readyCard(state, x); log(state, 'Twilight Reveler attacks: ' + x.def.name + ' is readied.'); next(); };
-  if (state.players[p].isAI || ex.length === 1) { go(strongest(state, ex).uid); return; }
+  if (state.players[p].isAI) { go(strongest(state, ex).uid); return; }
   askTarget(state, p, 'Twilight Reveler attacks — ready another friendly unit.', uids(ex), go);
 } };
 IMPL['Jhin, Murderous Artist'] = { onMoved: function (state, u) { addToPool(state, u.controller, 1, 1, 'Jhin, Murderous Artist moved'); } };
@@ -3558,7 +3567,7 @@ IMPL['Mordekaiser, Twice Slain'] = { onWouldDie: function (state, u) {
 IMPL['Whiteflame Protector'] = { onEnter: function (state, c, done) {
   var p = c.controller, opts = choosable(state, p, uids(allUnitsOnBoard(state)));
   var go = function (id) { pump(state, byUid(state, id), 8, 'Whiteflame Protector'); done(); };
-  if (state.players[p].isAI || opts.length === 1) { var at = friendlyUnits(state, p).filter(function (u) { return u.bf != null; }); go((at.length ? strongest(state, at) : c).uid); return; }
+  if (state.players[p].isAI) { var at = friendlyUnits(state, p).filter(function (u) { return u.bf != null; }); go((at.length ? strongest(state, at) : c).uid); return; }
   askTarget(state, p, 'Whiteflame Protector — give a unit +8 Might this turn.', opts, go);
 } };
 IMPL['En Garde'] = Object.assign(pumpSpell('En Garde', 1, { friendly: true, after: function (state, p, t) { if (friendlyUnits(state, p).filter(function (u) { return locOf(u) === locOf(t); }).length === 1) pump(state, t, 1, 'En Garde (it is your only unit there)'); } }), {
@@ -3719,7 +3728,7 @@ IMPL['Vi, Peacekeeper'] = { onAttack: function (state, u, next) {
   var foes = choosable(state, u.controller, uids(playerUnitsAt(state, u.bf, other(u.controller)))).map(function (id) { return byUid(state, id); });
   if (!foes.length) { next(); return; }
   var go = function (x) { if (x) stunIt(state, x, 'Vi, Peacekeeper'); next(); };
-  if (state.players[u.controller].isAI || foes.length === 1) { go(strongest(state, foes)); return; }
+  if (state.players[u.controller].isAI) { go(strongest(state, foes)); return; }
   chooseCard(state, u.controller, 'Vi, Peacekeeper attacks — Stun an enemy unit here.', foes, go);
 } };
 function mordDominate(state, u, next) {
@@ -3749,7 +3758,7 @@ IMPL['Atakhan'] = {
     var q = other(u.controller), mine = playerUnitsAt(state, u.bf, q);
     if (!mine.length) { next(); return; }
     var kill = function (id) { var x = byUid(state, id); if (x) { log(state, 'Atakhan attacks: ' + state.players[q].name + ' must kill one of their units here and chooses ' + x.def.name + '.'); destroyUnit(state, x); } next(); };
-    if (state.players[q].isAI || mine.length === 1) { kill(mine.slice().sort(function (a, b) { return (a.token ? 0 : 1) - (b.token ? 0 : 1) || effMight(state, a) - effMight(state, b); })[0].uid); return; }
+    if (state.players[q].isAI) { kill(mine.slice().sort(function (a, b) { return (a.token ? 0 : 1) - (b.token ? 0 : 1) || effMight(state, a) - effMight(state, b); })[0].uid); return; }
     askTarget(state, q, 'Atakhan attacks — you must kill one of your units here.', uids(mine), kill);
   }
 };
@@ -3767,7 +3776,7 @@ IMPL['Shady Spectacles'] = {
       attachTo(state, p, c2, host);
       var srcs = friendlyUnits(state, p).filter(function (u) { return u !== host; });
       var go = function (s) { if (s) { becomeCopy(state, host, s, 'Shady Spectacles'); host.copyBy = c2.uid; } done(); };
-      if (state.players[p].isAI || srcs.length === 1) { go(strongest(state, srcs)); return; }
+      if (state.players[p].isAI) { go(strongest(state, srcs)); return; }
       chooseCard(state, p, 'Shady Spectacles — choose another friendly unit. The wearer becomes a copy of it while they are attached.', srcs, go);
     } }];
 } };
@@ -3778,7 +3787,7 @@ IMPL['Sacrifice'] = {
     var fin = function () { drawCard(state, p); drawCard(state, p); channelExhausted(state, p, 1); done(); };
     if (!big.length) { log(state, 'Sacrifice: there is no Mighty unit to kill any more.'); fin(); return; }
     var go = function (id) { var u = byUid(state, id); log(state, 'Sacrifice: ' + state.players[p].name + ' kills ' + u.def.name + '.'); destroyUnit(state, u); fin(); };
-    if (state.players[p].isAI || big.length === 1) { var top = state.chain[state.chain.length - 1]; go((threatToMine(state, p, top) && big.indexOf(top.choice) >= 0 ? top.choice : big.sort(function (a, b) { return effMight(state, a) - effMight(state, b); })[0]).uid); return; }
+    if (state.players[p].isAI) { var top = state.chain[state.chain.length - 1]; go((threatToMine(state, p, top) && big.indexOf(top.choice) >= 0 ? top.choice : big.sort(function (a, b) { return effMight(state, a) - effMight(state, b); })[0]).uid); return; }
     askTarget(state, p, 'Sacrifice — kill a friendly Mighty unit (the additional cost).', uids(big), go);
   },
   aiChain: function (state, p, top) { return threatToMine(state, p, top) && effMight(state, top.choice) >= 5; }
@@ -3791,7 +3800,7 @@ IMPL['Deathgrip'] = {
     var fin = function () { drawCard(state, p); done(); };
     if (!rest.length) { fin(); return; }
     var go = function (id) { pump(state, byUid(state, id), m, 'Deathgrip'); fin(); };
-    if (state.players[p].isAI || rest.length === 1) { var at = state.showdown ? playerUnitsAt(state, state.showdown.bf, p) : []; go(strongest(state, at.length ? at : rest).uid); return; }
+    if (state.players[p].isAI) { var at = state.showdown ? playerUnitsAt(state, state.showdown.bf, p) : []; go(strongest(state, at.length ? at : rest).uid); return; }
     askTarget(state, p, 'Deathgrip — give another friendly unit +' + m + ' Might this turn.', uids(rest), go);
   },
   aiChain: function (state, p, top) { return threatToMine(state, p, top) && friendlyUnits(state, p).length >= 2; },
@@ -3833,7 +3842,7 @@ function fightGood(state, p, f, e) { return effMight(state, f) >= effMight(state
 function enemyHereChoices(state, p) { return choosable(state, p, uids(unitsAtBattlefields(state).filter(function (u) { return u.controller !== p; }))).map(function (id) { return byUid(state, id); }); }
 function pickBf(state, p, prompt, list, aiPick, cb) { // choose a battlefield (list of indexes)
   if (!list.length) { cb(null); return; }
-  if (state.players[p].isAI || list.length === 1) { cb(state.players[p].isAI ? aiPick : list[0]); return; }
+  if (state.players[p].isAI) { cb(state.players[p].isAI ? aiPick : list[0]); return; }
   askTarget(state, p, prompt, list.map(function (i) { return 'bf' + i; }), function (a) { cb(parseInt(String(a).slice(2), 10)); });
 }
 function killSpellAt(name, test) { // "Kill a unit at a battlefield" style spells
@@ -4000,7 +4009,7 @@ IMPL['Harnessed Dragon'] = { onEnter: function (state, c, done) {
   var p = c.controller, foes = choosable(state, p, uids(foeUnits(state, p))).map(function (id) { return byUid(state, id); });
   if (!foes.length) { done(); return; }
   var go = function (x) { if (x) { log(state, 'Harnessed Dragon kills ' + x.def.name + '.'); destroyUnit(state, x); } done(); };
-  if (state.players[p].isAI || foes.length === 1) { go(strongest(state, foes)); return; }
+  if (state.players[p].isAI) { go(strongest(state, foes)); return; }
   chooseCard(state, p, 'Harnessed Dragon — kill an enemy unit.', foes, go);
 } };
 IMPL['Vanguard Armory'] = { abilities: function (state, p, c) {
@@ -4092,7 +4101,7 @@ IMPL['Flash'] = {
     var go = function (list) { list.forEach(function (u) { if (u.bf != null) moveUnitTo(state, u, 'base', 'Flash'); }); done(); };
     if (state.players[p].isAI) { var top = state.chain[state.chain.length - 1]; go(top && top.choice && at.indexOf(top.choice) >= 0 ? [top.choice] : at.sort(function (a, b) { return effMight(state, b) - effMight(state, a); }).slice(0, 2)); return; }
     if (at.length <= 1) { go(at); return; }
-    askMulti(state, p, 'Flash — choose up to 2 friendly units to move to base.', at.map(function (u, k) { return u.def.name + ' (' + whereText(state, u) + ') #' + (k + 1); }), 2, function (a) { go((a || []).map(function (l) { return at[parseInt(l.split('#').pop(), 10) - 1]; }).filter(Boolean).slice(0, 2)); });
+    askMulti(state, p, 'Flash — choose up to 2 friendly units to move to base.', uids(at), 2, function (a) { go((a || []).map(function (id) { return byUid(state, +id); }).filter(Boolean).slice(0, 2)); });
   },
   aiChain: function (state, p, top) { return threatToMine(state, p, top) && top.choice.bf != null && (top.choice.def.energy || 0) >= 3; }
 };
@@ -4211,7 +4220,7 @@ function vexMod(state, c, p) { // Vex, Cheerless in combat: friendly spells cost
 function shrinkPick(state, p, list, n, src, next) { // give an enemy unit -n Might (min 1); Computer picks the strongest
   if (!list.length) { next(); return; }
   var go = function (x) { if (x) shrink(state, x, n, src); next(); };
-  if (state.players[p].isAI || list.length === 1) { go(strongest(state, list)); return; }
+  if (state.players[p].isAI) { go(strongest(state, list)); return; }
   chooseCard(state, p, src + ' — give an enemy unit −' + n + ' Might this turn.', list, go);
 }
 function bigCostPlayed(state, p, energy) { // Curator of the Sands
@@ -4255,7 +4264,7 @@ IMPL["Dragon's Rage"] = {
       var others = foeUnits(state, p).filter(function (e) { return e !== t && locOf(e) === locOf(t); });
       if (!others.length) { done(); return; }
       var go = function (e) { if (e) mutualFight(state, t, e, "Dragon's Rage"); done(); };
-      if (state.players[p].isAI || others.length === 1) { go(plan && others.indexOf(plan.e) >= 0 ? plan.e : strongest(state, others)); return; }
+      if (state.players[p].isAI) { go(plan && others.indexOf(plan.e) >= 0 ? plan.e : strongest(state, others)); return; }
       chooseCard(state, p, "Dragon's Rage — choose another enemy unit there. They deal damage equal to their Mights to each other.", others, go);
     };
     if (state.players[p].isAI) { after(plan && plan.a === t ? plan.d : 'base'); return; }
@@ -4346,7 +4355,7 @@ IMPL['Gloomist'] = { onScoreBf: function (state, L, b, how, p) { if (how === 'ho
 IMPL['Fortified Position'] = { onDefendHere: function (state, p, b, next) {
   var mine = playerUnitsAt(state, b.idx, p); if (!mine.length) { next(); return; }
   var go = function (x) { if (x) { x.grants.push({ kw: 'shield', v: 2, until: 'turn' }); log(state, 'Fortified Position: ' + x.def.name + ' gains Shield 2 this combat.'); } next(); };
-  if (state.players[p].isAI || mine.length === 1) { go(strongest(state, mine)); return; }
+  if (state.players[p].isAI) { go(strongest(state, mine)); return; }
   chooseCard(state, p, 'Fortified Position — choose a unit to gain Shield 2 this combat.', mine, go);
 } };
 IMPL['Forbidding Waste'] = {};
@@ -4505,7 +4514,7 @@ IMPL['Teemo, Strategist'] = { onDefend: function (state, u, next) {
     if (n && x) abilityDamage(state, x, n, 'Teemo, Strategist');
     next();
   };
-  if (state.players[p].isAI || foes.length === 1) { go(strongest(state, foes)); return; }
+  if (state.players[p].isAI) { go(strongest(state, foes)); return; }
   chooseCard(state, p, 'Teemo, Strategist defends — choose an enemy unit here.', foes, go);
 } };
 IMPL['Consult the Past'] = { resolve: function (state, p, c, t, done) { drawCard(state, p); drawCard(state, p); done(); }, aiMain: function () { return true; } };
@@ -4522,7 +4531,7 @@ IMPL['Guerilla Warfare'] = { resolve: function (state, p, c, t, done) {
   var P = state.players[p], h = P.trash.filter(function (x) { return hasHidden(x) && x !== c; }).sort(function (a, b) { return (b.def.energy || 0) - (a.def.energy || 0); });
   var take = function (list) { list.forEach(function (x) { removeFrom(P.trash, x); x.loc = 'hand'; P.hand.push(x); }); log(state, 'Guerilla Warfare returns ' + (list.length ? list.map(function (x) { return x.def.name; }).join(' and ') : 'nothing') + ' to ' + P.name + '\'s hand. Hiding is free this turn.'); state.flags['freehide' + p] = true; done(); };
   if (P.isAI || h.length <= 2) { take(h.slice(0, 2)); return; }
-  askMulti(state, p, 'Guerilla Warfare — choose up to two cards with Hidden to return from your trash.', h.map(function (x, k) { return x.def.name + ' #' + (k + 1); }), 2, function (a) { take((a || []).map(function (l) { return h[parseInt(l.split('#').pop(), 10) - 1]; }).filter(Boolean).slice(0, 2)); });
+  askMulti(state, p, 'Guerilla Warfare — choose up to two cards with Hidden to return from your trash.', uids(h), 2, function (a) { take((a || []).map(function (id) { return byUid(state, +id); }).filter(Boolean).slice(0, 2)); });
 }, aiMain: function (state, p) { return state.players[p].trash.filter(hasHidden).length >= 1; } };
 IMPL['Nocturne, Horrifying'] = {};
 IMPL['Sneaky Deckhand'] = {};
@@ -4591,7 +4600,7 @@ IMPL['Public Execution'] = {
     var foes = choosable(state, p, uids(foeUnits(state, p))).map(function (id) { return byUid(state, id); }).filter(function (e) { return effMight(state, e) < effMight(state, t); });
     if (!foes.length) { log(state, 'Public Execution: no enemy unit has less Might than ' + t.def.name + '.'); done(); return; }
     var go = function (e) { log(state, 'Public Execution kills ' + e.def.name + '.'); destroyUnit(state, e); done(); };
-    if (state.players[p].isAI || foes.length === 1) { go(strongest(state, foes)); return; }
+    if (state.players[p].isAI) { go(strongest(state, foes)); return; }
     chooseCard(state, p, 'Public Execution — kill an enemy unit with less Might than ' + t.def.name + '.', foes, go);
   },
   aiMain: function (state, p) { var pl = execPlan(state, p); return !!pl && !pl.e.token && effMight(state, pl.e) >= 2; },
@@ -4832,7 +4841,7 @@ IMPL['Safety Inspector'] = { onEnter: function (state, c, done) {
       if (!mine.length) { step(i + 1); return; }
       var go = function (x) { x = x || mine[0]; log(state, 'Safety Inspector: ' + state.players[q].name + ' kills ' + x.def.name + '.'); destroyUnit(state, x); step(i + 1); };
       mine.sort(function (a, b) { return (a.token ? 0 : 1) - (b.token ? 0 : 1) || effMight(state, a) - effMight(state, b); });
-      if (state.players[q].isAI || mine.length === 1) { go(mine[0]); return; }
+      if (state.players[q].isAI) { go(mine[0]); return; }
       chooseCard(state, q, 'Safety Inspector — you must kill one of your units.', mine, go);
     };
     step(0);
@@ -4874,7 +4883,7 @@ IMPL['Realm of Death'] = {
   resolve: function (state, p, c, t, done) {
     var mine = friendlyUnits(state, p); if (!mine.length) { done(); return; }
     var go = function (f) { shrink(state, t, 2, 'Realm of Death'); pump(state, f, 2, 'Realm of Death'); mutualFight(state, f, t, 'Realm of Death'); done(); };
-    if (state.players[p].isAI || mine.length === 1) { go(strongest(state, mine)); return; }
+    if (state.players[p].isAI) { go(strongest(state, mine)); return; }
     chooseCard(state, p, 'Realm of Death — choose a friendly unit (+2 Might). They then deal damage equal to their Mights to each other.', mine, go);
   },
   aiMain: function (state, p) { var m = friendlyUnits(state, p); if (!m.length) return false; var s = effMight(state, strongest(state, m)) + 2; return choosable(state, p, uids(foeUnits(state, p))).some(function (id) { var e = byUid(state, id); return e && !e.token && Math.max(1, effMight(state, e) - 2) - e.damage <= s && effMight(state, e) >= 3; }); },
@@ -4915,7 +4924,7 @@ function melBanish(state, c) {
   var p = c.controller, l = choosable(state, p, uids(enemyUnitsAtBf(state, p).filter(function (u) { return effMight(state, u) <= 3; }))).map(function (id) { return byUid(state, id); });
   if (!l.length) return;
   var go = function (x) { if (x) banishFromBoard(state, x, 'Mel, Defiant Soul'); };
-  if (state.players[p].isAI || l.length === 1) { go(strongest(state, l)); return; }
+  if (state.players[p].isAI) { go(strongest(state, l)); return; }
   chooseCard(state, p, 'Mel, Defiant Soul is Empowered — banish an enemy unit at a battlefield with 3 Might or less.', l, go);
 }
 IMPL['Mel, Defiant Soul'] = { abilities: function (state, p, c) {
@@ -4989,7 +4998,7 @@ IMPL['Mischievous Marai'] = { onEnter: function (state, c, done) {
   var p = c.controller, foes = choosable(state, p, uids(playerUnitsAt(state, c.bf, other(p)))).map(function (id) { return byUid(state, id); });
   if (!foes.length) { done(); return; }
   var go = function (x) { if (x) abilityDamage(state, x, 2, 'Mischievous Marai'); done(); };
-  if (state.players[p].isAI || foes.length === 1) { go(bestDamageTarget(state, p, foes, 2) || strongest(state, foes)); return; }
+  if (state.players[p].isAI) { go(bestDamageTarget(state, p, foes, 2) || strongest(state, foes)); return; }
   chooseCard(state, p, 'Mischievous Marai — deal 2 to an enemy unit here.', foes, go);
 } };
 IMPL['Undertitan'] = { onEnter: function (state, c, done) { friendlyUnits(state, c.controller).forEach(function (u) { if (u !== c) pump(state, u, 2, 'Undertitan'); }); done(); } };
@@ -5014,7 +5023,7 @@ function attachAbility(label, cost, attachedState, src) { // "Attach an (attache
         var g = byUid(state, t), hosts = friendlyUnits(state, p).filter(function (u) { return u.uid !== g.attachedTo; });
         if (!hosts.length) { done(); return; }
         var go = function (u) { attachTo(state, p, g, u); done(); };
-        if (state.players[p].isAI || hosts.length === 1) { go(strongest(state, hosts)); return; }
+        if (state.players[p].isAI) { go(strongest(state, hosts)); return; }
         chooseCard(state, p, src + ' — choose a unit you control to attach ' + g.def.name + ' to.', hosts, go);
       } };
   };
@@ -5053,7 +5062,7 @@ IMPL['Aphelios, Exalted'] = { onAttached: function (state, u, g) {
   if (!u.aph.channel) modes.push({ k: 'channel', l: 'Channel 1 rune exhausted' });
   if (!u.aph.buff) modes.push({ k: 'buff', l: 'Buff a friendly unit' });
   if (!modes.length) return;
-  var go = function (k) { u.aph[k] = true; if (k === 'ready') readyRunes(state, p, 2, 'Aphelios, Exalted'); else if (k === 'channel') { log(state, 'Aphelios, Exalted:'); channelExhausted(state, p, 1); } else { var f = friendlyUnits(state, p).filter(function (x) { return !x.buffed; }); if (f.length) buff(state, strongest(state, f), 'Aphelios, Exalted'); } };
+  var go = function (k) { u.aph[k] = true; if (k === 'ready') readyRunes(state, p, 2, 'Aphelios, Exalted'); else if (k === 'channel') { log(state, 'Aphelios, Exalted:'); channelExhausted(state, p, 1); } else buffBest(state, p, 'Aphelios, Exalted'); };
   if (state.players[p].isAI) { var ex = state.players[p].runes.filter(function (r) { return r.exhausted; }).length; go(modes.filter(function (m) { return m.k === 'ready'; }).length && ex >= 2 ? 'ready' : (modes.filter(function (m) { return m.k === 'channel'; }).length ? 'channel' : modes[0].k)); return; }
   askOption(state, p, 'Aphelios, Exalted — an Equipment was attached to him. Choose one you haven\'t chosen this turn:', modes.map(function (m) { return m.l; }), function (a) { go((modes.filter(function (m) { return m.l === a; })[0] || modes[0]).k); });
 } };
@@ -5155,7 +5164,7 @@ function mightyPoll(state) { // Grand Duelist: when one of your units becomes Mi
     });
   });
 }
-function sandSoldier(state, p, where, ready) { var t = createToken(state, p, 'Sand Soldier', where || 'base', { ready: !!ready }); return t; }
+function sandSoldier(state, p, where, ready) { var t = createToken(state, p, 'Sand Soldier', where || 'base', { ready: !!ready }); if (t && hasWeaponmaster(state, t)) later(state, p, function (fin) { weaponmaster(state, t, fin); }); return t; }
 function moveFriendsHome(state, p, list, src) { list.forEach(function (u) { if (u.bf != null) moveUnitTo(state, u, 'base', src); }); }
 
 // ----- Sett -----
@@ -5210,7 +5219,7 @@ IMPL['Riposte'] = Object.assign({}, counterSpell('Riposte'), {
     var mine = friendlyUnits(state, p), n = t.def.energy || 0;
     if (!mine.length || !n) { done(); return; }
     var go = function (u) { pump(state, u, n, 'Riposte'); done(); };
-    if (state.players[p].isAI || mine.length === 1) { var sd = state.showdown, at = sd ? mine.filter(function (u) { return u.bf === sd.bf; }) : []; go(strongest(state, at.length ? at : mine)); return; }
+    if (state.players[p].isAI) { var sd = state.showdown, at = sd ? mine.filter(function (u) { return u.bf === sd.bf; }) : []; go(strongest(state, at.length ? at : mine)); return; }
     chooseCard(state, p, 'Riposte — choose a friendly unit to give +' + n + ' Might this turn.', mine, go);
   }
 });
@@ -5305,8 +5314,8 @@ IMPL["Emperor's Divide"] = {
     var sd = state.showdown;
     pickBf(state, p, "Emperor's Divide — choose a battlefield where you have units.", list, sd && list.indexOf(sd.bf) >= 0 ? sd.bf : list[0], function (i) {
       var mine = playerUnitsAt(state, i, p).filter(function (u) { return state.bf[i].card.def.name !== "Vilemaw's Lair"; });
-      if (state.players[p].isAI || mine.length <= 1) { moveFriendsHome(state, p, mine, "Emperor's Divide"); done(); return; }
-      askMulti(state, p, "Emperor's Divide — choose any number of your units there to move to base.", mine.map(function (u, k) { return u.def.name + ' #' + (k + 1); }), mine.length, function (a) { moveFriendsHome(state, p, (a || []).map(function (l) { return mine[parseInt(l.split('#').pop(), 10) - 1]; }).filter(Boolean), "Emperor's Divide"); done(); });
+      if (state.players[p].isAI) { moveFriendsHome(state, p, mine, "Emperor's Divide"); done(); return; }
+      askMulti(state, p, "Emperor's Divide — choose any number of your units there to move to base.", uids(mine), mine.length, function (a) { moveFriendsHome(state, p, (a || []).map(function (id) { return byUid(state, +id); }).filter(Boolean), "Emperor's Divide"); done(); });
     });
   },
   aiTrick: function (state, p) { var sd = state.showdown, m = showdownBfUnits(state, p, true), e = showdownBfUnits(state, p, false); return sd && sd.combat && m.length && sumMight(state, e) > sumMight(state, m) + 3 && m.some(function (u) { return !u.token; }); }
@@ -5406,7 +5415,7 @@ IMPL['Hostile Takeover'] = {
     done();
   },
   aiMain: function (state, p) { return choosable(state, p, uids(enemyUnitsAtBf(state, p))).some(function (id) { var u = byUid(state, id); return u && effMight(state, u) >= 4; }); },
-  aiTarget: function (state, p, opts) { var f = opts.map(function (id) { return byUid(state, id); }).filter(Boolean); var alone = f.filter(function (u) { return playerUnitsAt(state, u.bf, u.controller).length === 1; }); return strongest(state, alone.length ? alone : f).uid; }
+  aiTarget: function (state, p, opts) { var f = opts.map(function (id) { return byUid(state, id); }).filter(Boolean); var alone = f.filter(function (u) { return u.bf != null && playerUnitsAt(state, u.bf, u.controller).length === 1; }); return strongest(state, alone.length ? alone : f).uid; }
 };
 IMPL['Portal Rescue'] = {
   targets: function (state, p) { return uids(friendlyUnits(state, p)); }, noTargetMsg: 'Portal Rescue needs a friendly unit.', prompt: 'Portal Rescue — choose a friendly unit to banish; its owner plays it to their base.',
@@ -5418,7 +5427,7 @@ IMPL['The Zero Drive'] = equipAbility();
 IMPL['Zaun Punk'] = { onEnter: function (state, c, done) {
   var p = c.controller, mine = boardGear(state, p).filter(function (g) { return g.controller === p && !isUnit(g); }), theirs = choosable(state, p, uids(boardGear(state, other(p)).filter(function (g) { return g.controller !== p; }))).map(function (id) { return byUid(state, id); }).filter(Boolean);
   if (!mine.length || !theirs.length) { done(); return; }
-  var kill2 = function () { theirs.sort(function (a, b) { return (b.def.energy || 0) - (a.def.energy || 0); }); var go = function (g) { if (g) { log(state, 'Zaun Punk kills ' + g.def.name + '.'); killAny(state, g); } done(); }; if (state.players[p].isAI || theirs.length === 1) { go(theirs[0]); return; } chooseCard(state, p, 'Zaun Punk — kill a gear.', theirs, go); };
+  var kill2 = function () { theirs.sort(function (a, b) { return (b.def.energy || 0) - (a.def.energy || 0); }); var go = function (g) { if (g) { log(state, 'Zaun Punk kills ' + g.def.name + '.'); killAny(state, g); } done(); }; if (state.players[p].isAI) { go(theirs[0]); return; } chooseCard(state, p, 'Zaun Punk — kill a gear.', theirs, go); };
   mine.sort(function (a, b) { return (a.token ? 0 : 1) - (b.token ? 0 : 1) || (a.def.energy || 0) - (b.def.energy || 0); });
   if (state.players[p].isAI) { if (mine[0].token && (theirs[0].def.energy || 0) >= 2) { log(state, 'Zaun Punk: ' + state.players[p].name + ' kills ' + mine[0].def.name + ' as an additional cost.'); killAny(state, mine[0]); kill2(); } else done(); return; }
   chooseCard(state, p, 'Zaun Punk — you may kill one of your gear to kill a gear.', mine, function (g) { if (!g) { done(); return; } log(state, 'Zaun Punk: ' + state.players[p].name + ' kills ' + g.def.name + ' as an additional cost.'); killAny(state, g); kill2(); }, 'Don\'t');
@@ -5508,7 +5517,7 @@ IMPL['Pride of Nazumah'] = {
 IMPL['Durand Memorial'] = { onDefendHere: function (state, p, b, next) {
   var mine = playerUnitsAt(state, b.idx, p); if (!mine.length) { next(); return; }
   var go = function (x) { if (x) { x.grants.push({ kw: 'tank', v: 1, until: 'turn' }); log(state, 'Durand Memorial: ' + x.def.name + ' has Tank this combat.'); } next(); };
-  if (state.players[p].isAI || mine.length === 1) { go(strongest(state, mine)); return; }
+  if (state.players[p].isAI) { go(strongest(state, mine)); return; }
   chooseCard(state, p, 'Durand Memorial — choose a unit you control here to give Tank this combat.', mine, go);
 } };
 IMPL["K'Sante, Courageous"] = { onHold: function (state, u) { log(state, "K'Sante, Courageous held:"); channelReady(state, u.controller, 1); } };
@@ -5591,7 +5600,7 @@ IMPL['Dockside Lock-Up'] = {
     var p = c.controller, l = choosable(state, p, uids(state.bf[c.bf].units.slice())).map(function (id) { return byUid(state, id); });
     if (!l.length) { done(); return; }
     var go = function (x) { x = x || l[0]; if (!x.token) c.lockup = x.uid; banishCard(state, x, 'Dockside Lock-Up'); done(); };
-    if (state.players[p].isAI || l.length === 1) { var e = l.filter(function (u) { return u.controller !== p; }); go(e.length ? strongest(state, e) : l[0]); return; }
+    if (state.players[p].isAI) { var e = l.filter(function (u) { return u.controller !== p; }); go(e.length ? strongest(state, e) : l[0]); return; }
     chooseCard(state, p, 'Dockside Lock-Up — banish a unit here.', l, go);
   },
   onHoldHere: function (state, g, b) {
@@ -5610,8 +5619,8 @@ IMPL['Decree of Discord'] = {
     var back = function (list) { list.forEach(function (u) { log(state, 'Decree of Discord returns ' + u.def.name + ' to its owner\'s hand.'); leaveToHand(state, u); }); done(); };
     if (state.players[p].isAI) { var tot = 0, pick = []; l.sort(function (a, b) { return effMight(state, b) - effMight(state, a); }).forEach(function (u) { if (tot + effMight(state, u) <= 5) { pick.push(u); tot += effMight(state, u); } }); back(pick); return; }
     if (!l.length) { done(); return; }
-    askMulti(state, p, 'Decree of Discord — choose any number of enemy Order units with total Might 5 or less to return to their owners\' hands.', l.map(function (u, k) { return u.def.name + ' (' + effMight(state, u) + ' Might) #' + (k + 1); }), l.length, function (a) {
-      var pick = (a || []).map(function (x) { return l[parseInt(x.split('#').pop(), 10) - 1]; }).filter(Boolean), tot = 0, ok = [];
+    askMulti(state, p, 'Decree of Discord — choose any number of enemy Order units with total Might 5 or less to return to their owners\' hands.', uids(l), l.length, function (a) {
+      var pick = (a || []).map(function (id) { return byUid(state, +id); }).filter(Boolean), tot = 0, ok = [];
       pick.forEach(function (u) { if (tot + effMight(state, u) <= 5) { ok.push(u); tot += effMight(state, u); } });
       if (ok.length < pick.length) log(state, 'Decree of Discord: the chosen units add up to more than 5 Might, so only the first ones that fit return.');
       back(ok);
@@ -5625,6 +5634,399 @@ IMPL["An Offer You Can't Refuse"] = {
   aiMain: function (state, p) { return boardGear(state, other(p)).some(function (g) { return !isUnit(g) && !g.token && g.controller !== p && (g.def.energy || 0) >= 2; }); },
   aiTarget: function (state, p, opts) { var f = opts.map(function (id) { return byUid(state, id); }).filter(function (g) { return g && g.controller !== p && !g.token; }).sort(function (a, b) { return (b.def.energy || 0) - (a.def.energy || 0); }); return f.length ? f[0].uid : opts[0]; }
 };
+
+// ---------- The player makes every decision (cards play as printed) ----------
+// "Later" decisions: optional triggers that happen in the middle of something else are asked as soon as nothing else is waiting.
+function later(state, p, run) { if (state.players[p].isAI) { run(function () {}); return; } (state.later = state.later || []).push({ p: p, run: run }); }
+function laterYesNo(state, p, prompt, yes, no) { later(state, p, function (fin) { if (state.players[p].isAI) { yes(); fin(); return; } askYesNo(state, p, prompt, function (y) { if (y) yes(); else if (no) no(); fin(); }); }); }
+function processLater(state) {
+  if (state.pending || state.winner != null || !state.later || !state.later.length) return;
+  var it = state.later.shift();
+  it.run(function () { if (!state.pending) cleanup(state); });
+}
+function chooseBuff(state, p, src, cb) { // "Buff a friendly unit": the player chooses which
+  cb = cb || function () {};
+  var f = friendlyUnits(state, p); if (!f.length) { cb(); return; }
+  if (state.players[p].isAI) { var nb = f.filter(function (u) { return !u.buffed; }); if (nb.length) buff(state, strongest(state, nb), src); cb(); return; }
+  chooseCard(state, p, src + ' — choose a friendly unit to buff (+1 Might buff if it doesn\'t have one).', f, function (x) { if (x) buff(state, x, src); cb(); });
+}
+function buffBest(state, p, src) { later(state, p, function (fin) { chooseBuff(state, p, src, fin); }); }
+function exhaustLegend(state, L) { L.exhausted = true; emit(state, { t: 'exhaust', uid: L.uid }); }
+
+// Combat damage: each player assigns their own damage (Tank first, lethal before moving on)
+function humanAssign(state, p, targets, total, cb) {
+  if (state.players[p].isAI || total <= 0) { cb(assignDamage(state, targets, total)); return; }
+  var left = total, out = [], rest = targets.slice();
+  var last = function (x) { return hasKw(state, x, 'backline') || !!(IMPL[x.def.name] || {}).damageLast; };
+  var step = function () {
+    if (left <= 0 || !rest.length) { cb(out); return; }
+    var tanks = rest.filter(function (u) { return hasKw(state, u, 'tank'); }), mid = rest.filter(function (u) { return !hasKw(state, u, 'tank') && !last(u); });
+    var elig = tanks.length ? tanks : (mid.length ? mid : rest);
+    var give = function (u) { var need = Math.max(1, effMight(state, u) - u.damage), n = rest.length === 1 ? left : Math.min(need, left); out.push({ u: u, n: n }); left -= n; removeFrom(rest, u); step(); };
+    if (elig.length === 1) { give(elig[0]); return; }
+    chooseCard(state, p, 'Assign your combat damage (' + left + ' left) — choose the next unit. It takes lethal damage before you move on' + (tanks.length ? ' (Tank units first)' : '') + '.', elig, function (u) { give(u || elig[0]); });
+  };
+  step();
+}
+
+// Resources that can only be spent on some things (Lux, Crownguard; Daughter of the Void; Butcher of the Sands; Iron Revenant; Fire Below the Mountain)
+function addRestricted(state, p, e, a, dom, kinds, src) {
+  var P = state.players[p]; (P.rpool = P.rpool || []).push({ e: e, a: a, dom: dom || null, kinds: kinds });
+  log(state, src + ': ' + P.name + ' adds ' + (e ? e + ' Energy' : '') + (e && a ? ' and ' : '') + (a ? a + ' ' + (dom || 'any-Domain') + ' Power' : '') + ' (only to ' + kinds.map(function (k) { return { spell: 'play spells', unit: 'play units', gear: 'play gear', unitab: 'use units\' abilities', gearab: 'use gear abilities' }[k]; }).join(' or ') + ').');
+}
+function rpoolIn(state, p) { // move matching restricted resources into the pool before paying; returns what was moved
+  var P = state.players[p], k = state.payKind, moved = [];
+  if (!k || !P.rpool || !P.rpool.length) return moved;
+  P.rpool = P.rpool.filter(function (r) { if (r.kinds.indexOf(k) < 0) return true; P.pool.energy += r.e; if (r.a) { if (r.dom) P.pool.power[r.dom] = (P.pool.power[r.dom] || 0) + r.a; else P.pool.any += r.a; } moved.push(r); return false; });
+  return moved;
+}
+function rpoolOut(state, p, moved) { // give back whatever of it wasn't spent
+  var P = state.players[p];
+  moved.forEach(function (r) {
+    var e = Math.min(r.e, P.pool.energy); P.pool.energy -= e;
+    var a = 0; if (r.a) { if (r.dom) { a = Math.min(r.a, P.pool.power[r.dom] || 0); P.pool.power[r.dom] -= a; } else { a = Math.min(r.a, P.pool.any); P.pool.any -= a; } }
+    if (e || a) P.rpool.push({ e: e, a: a, dom: r.dom, kinds: r.kinds });
+  });
+}
+
+// ----- Legends and cards whose "you may" / "choose" is now the player's decision -----
+IMPL['Battle Mistress'].onRuneRecycle = function (state, L, p) {
+  if (L.exhausted || L.bmAsk) return; L.bmAsk = true;
+  laterYesNo(state, p, 'Battle Mistress — you recycled a rune. Exhaust your Legend to play a Gold token exhausted?', function () { L.bmAsk = false; if (L.exhausted) return; exhaustLegend(state, L); log(state, 'Battle Mistress: ' + state.players[p].name + ' exhausts the Legend to play a Gold token.'); goldToken(state, p, false); }, function () { L.bmAsk = false; });
+};
+IMPL['Curator of the Sands'].onBigCost = function (state, L, p) {
+  if (L.exhausted || !state.players[p].runes.some(function (r) { return r.exhausted; })) return;
+  laterYesNo(state, p, 'Curator of the Sands — you played or used something costing 7+ Energy. Exhaust your Legend to ready up to 2 runes?', function () { if (L.exhausted) return; exhaustLegend(state, L); readyRunes(state, p, 2, 'Curator of the Sands'); });
+};
+var mightyPoll0 = mightyPoll;
+mightyPoll = function (state) {
+  allUnitsOnBoard(state).forEach(function (u) { if (u.def.name === 'Master Yi, Unstoppable') u.yiLevel16 = (state.players[u.controller].xp || 0) >= 16; });
+  [0, 1].forEach(function (p) {
+    var L = state.players[p].legend, gd = L.def.name === 'Grand Duelist';
+    friendlyUnits(state, p).forEach(function (u) {
+      var m = effMight(state, u) >= 5;
+      if (m && !u.mighty) { u.mighty = true; if (gd && !L.exhausted && state.players[p].runeDeck.length) laterYesNo(state, p, 'Grand Duelist — ' + u.def.name + ' became Mighty. Exhaust your Legend to channel 1 rune exhausted?', function () { if (L.exhausted) return; exhaustLegend(state, L); channelExhausted(state, p, 1); }); }
+      else if (!m) u.mighty = false;
+    });
+  });
+};
+IMPL['Radiant Dawn'].onStun = function (state, L, p) { later(state, p, function (fin) { chooseBuff(state, p, 'Radiant Dawn (you stunned an enemy unit)', fin); }); };
+IMPL['Relentless Storm'].onUnitPlayed = function (state, L, c, next) {
+  var p = L.controller;
+  if (L.exhausted || effMight(state, c) < 5 || !state.players[p].runeDeck.length) { next(); return; }
+  var go = function () { exhaustLegend(state, L); log(state, 'Relentless Storm: ' + state.players[p].name + ' exhausts the Legend to channel 1 rune exhausted.'); channelExhausted(state, p, 1); next(); };
+  if (state.players[p].isAI) { go(); return; }
+  askYesNo(state, p, 'Relentless Storm — you played a Mighty unit (' + c.def.name + '). Exhaust your Legend to channel 1 rune exhausted?', function (y) { if (y) go(); else next(); });
+};
+IMPL['Chem-Baroness'].onScoreBf = function (state, L, b, how, p) { if (how !== 'hold' || L.exhausted) return; laterYesNo(state, p, 'Chem-Baroness — you held. Exhaust your Legend to play a Gold token exhausted?', function () { if (L.exhausted) return; exhaustLegend(state, L); goldToken(state, p, false); }); };
+IMPL['Gloomist'].onScoreBf = function (state, L, b, how, p) { if (how !== 'hold' || L.exhausted) return; laterYesNo(state, p, 'Gloomist — you held. Exhaust your Legend to draw 1?', function () { if (L.exhausted) return; exhaustLegend(state, L); drawCard(state, p); }); };
+IMPL['Blade Dancer'].onScoreBf = function (state, L, b, how, p) { var cost = { energy: 1, power: [] }; if (how !== 'conquer' || !L.exhausted || !canAfford(state, p, cost)) return; laterYesNo(state, p, 'Blade Dancer — you conquered. Pay 1 to ready your Legend?', function () { if (!L.exhausted || !canAfford(state, p, cost)) return; pay(state, p, cost); readyCard(state, L); }); };
+IMPL['Protective Sands'].onConquer = function (state, p, b) { var cost = { energy: 1, power: [] }; if (state.players[p].runes.length > 4 || !canAfford(state, p, cost)) return; laterYesNo(state, p, 'Protective Sands — you conquered here with 4 or fewer runes. Pay 1 to draw 1?', function () { if (!canAfford(state, p, cost)) return; pay(state, p, cost); drawCard(state, p); }); };
+IMPL['Hall of Legends'].onConquer = function (state, p, b) { var L = state.players[p].legend, cost = { energy: 1, power: [] }; if (!L.exhausted || !canAfford(state, p, cost)) return; laterYesNo(state, p, 'Hall of Legends — you conquered here. Pay 1 to ready your Legend?', function () { if (!L.exhausted || !canAfford(state, p, cost)) return; pay(state, p, cost); readyCard(state, L); }); };
+function rippersBay(state, c) { // a unit here returned to its owner's hand
+  var q = c.owner, cost = { energy: 1, power: [] };
+  if (!canAfford(state, q, cost) || !state.players[q].runeDeck.length) return;
+  laterYesNo(state, q, "Ripper's Bay — " + c.def.name + ' returned to your hand. Pay 1 to channel 1 rune exhausted?', function () { if (!canAfford(state, q, cost)) return; pay(state, q, cost); channelExhausted(state, q, 1); });
+}
+IMPL['Elder Dragon'].onEnter = function (state, c, done) {
+  var p = c.controller, locs = ['base'].concat(state.bf.map(function (b) { return b.idx; }));
+  var step = function (i) {
+    if (i >= locs.length) { done(); return; }
+    var l = locs[i], here = choosable(state, p, uids(foeUnits(state, p).filter(function (u) { return l === 'base' ? u.bf == null : u.bf === l; }))).map(function (id) { return byUid(state, id); });
+    if (!here.length) { step(i + 1); return; }
+    if (state.players[p].isAI) { abilityDamage(state, strongest(state, here), 1, 'Elder Dragon'); step(i + 1); return; }
+    chooseCard(state, p, 'Elder Dragon — choose up to one enemy unit ' + (l === 'base' ? 'in their base' : 'at ' + bfName(state, l)) + ' to deal 1 to.', here, function (x) { if (x) abilityDamage(state, x, 1, 'Elder Dragon'); step(i + 1); }, 'None here');
+  };
+  step(0);
+};
+IMPL['Bubble Bot'].onEnter = function (state, c, done) {
+  var m = friendlyUnits(state, c.controller).filter(function (u) { return u !== c && hasTag(u, 'Mech'); });
+  if (!m.length) { done(); return; }
+  var go = function (x) { if (x) { readyCard(state, x); log(state, 'Bubble Bot readies ' + x.def.name + '.'); } done(); };
+  if (state.players[c.controller].isAI) { var ex = m.filter(function (u) { return u.exhausted; }); go(ex.length ? strongest(state, ex) : null); return; }
+  chooseCard(state, c.controller, 'Bubble Bot — ready another friendly Mech.', m, go);
+};
+IMPL['Arise!'].resolve = function (state, p, c, t, done) {
+  var n = myEquipment(state, p).length, made = [];
+  for (var i = 0; i < n; i++) { var s = sandSoldier(state, p, 'base'); if (s) made.push(s); }
+  log(state, 'Arise!: ' + made.length + ' Sand Soldier' + (made.length === 1 ? '' : 's') + '.');
+  if (!made.length) { done(); return; }
+  var ready = function (list) { list.slice(0, 2).forEach(function (s) { readyCard(state, s); }); done(); };
+  if (state.players[p].isAI) { ready(made); return; }
+  askMulti(state, p, 'Arise! — ready up to two of the new Sand Soldiers.', uids(made), Math.min(2, made.length), function (arr) { ready((arr || []).map(function (id) { return byUid(state, typeof id === 'number' ? id : parseInt(id, 10)); }).filter(Boolean)); });
+};
+IMPL['Azir, Sovereign'].onAttack = function (state, u, next) {
+  var p = u.controller, tk = friendlyUnits(state, p).filter(function (x) { return x.token && x.bf !== u.bf && !(x.bf != null && state.bf[x.bf].card.def.name === "Vilemaw's Lair"); });
+  if (!tk.length) { next(); return; }
+  var go = function (list) { list.forEach(function (x) { moveUnitTo(state, x, u.bf, 'Azir, Sovereign'); if (state.showdown && state.showdown.combat) { x.designation = 'attacker'; x.inCombat = true; } }); next(); };
+  if (state.players[p].isAI) { go(tk); return; }
+  askMulti(state, p, 'Azir, Sovereign attacks — choose any number of your token units to move to this battlefield.', uids(tk), tk.length, function (arr) { go((arr || []).map(function (id) { return byUid(state, typeof id === 'number' ? id : parseInt(id, 10)); }).filter(Boolean)); });
+};
+IMPL['Daisy!'].onAttack = function (state, u, next) {
+  var p = u.controller; if (critterTags(state, p) < 4) { next(); return; }
+  var foes = choosable(state, p, uids(playerUnitsAt(state, u.bf, other(p)))).map(function (id) { return byUid(state, id); });
+  if (!foes.length) { next(); return; }
+  var go = function (x) { if (x) stunIt(state, x, 'Daisy!'); next(); };
+  if (state.players[p].isAI) { go(strongest(state, foes)); return; }
+  chooseCard(state, p, 'Daisy! — your units have all four tags. Stun an enemy unit here.', foes, go);
+};
+IMPL['Abandoned Hall'] = {};
+function abandonedHall(state, p, b, n) {
+  var at = playerUnitsAt(state, b.idx, p); if (!at.length) { n(); return; }
+  if (state.players[p].isAI) { pump(state, strongest(state, at), 1, 'Abandoned Hall'); n(); return; }
+  chooseCard(state, p, 'Abandoned Hall — you played a spell. You may give a unit you control here +1 Might this turn.', at, function (x) { if (x) pump(state, x, 1, 'Abandoned Hall'); n(); }, 'Don\'t');
+}
+IMPL['Iron Revenant'].abilities = function (state, p, c) {
+  var P = state.players[p], fodder = function () { return P.trash.filter(function (x) { return isUnit(x) || isGear(x); }); };
+  var why = c.exhausted ? 'Legend is exhausted.' : (!fodder().length ? 'You need a unit or gear in your trash to banish.' : '');
+  return [{ label: 'Reaction — banish a unit or gear from your trash, Exhaust: add 1 Power (only to play units or gear)', ok: !why, why: why, exhaust: true, noPass: true, aiUse: mainOpen(state, p) && addHelps(state, p, 0, 1, function (x) { return isUnit(x) || isGear(x); }),
+    run: function (state, p, c2, t, done) {
+      var l = fodder().sort(function (x, y) { return (x.def.energy || 0) - (y.def.energy || 0); });
+      chooseCard(state, p, 'Iron Revenant — choose a unit or gear in your trash to banish.', l, function (f) { f = f || l[0]; removeFrom(P.trash, f); f.loc = 'banish'; P.banish.push(f); log(state, 'Iron Revenant banishes ' + f.def.name + ' from the trash.'); addRestricted(state, p, 0, 1, null, ['unit', 'gear'], 'Iron Revenant'); done(); });
+    } }];
+};
+IMPL['Lux, Crownguard'].abilities = function (state, p, c) {
+  var why = c.exhausted ? 'It is exhausted.' : '';
+  return [{ label: 'Reaction — Exhaust: add 2 Energy (only to play spells)', ok: (c.loc === 'base' || c.loc === 'bf') && !why, why: why || 'Not available.', exhaust: true, noPass: true, aiUse: mainOpen(state, p) && addHelps(state, p, 2, 0, isSpell),
+    aiCombat: function (state, p) { return state.players[p].hand.some(function (x) { if (!isSpell(x) || !IMPL[x.def.name] || !IMPL[x.def.name].aiTrick) return false; var cst = playCost(state, x, p); return !canAfford(state, p, cst) && canAfford(state, p, { energy: Math.max(0, cst.energy - 2), power: cst.power }); }); },
+    run: function (state, p, c2, t, done) { addRestricted(state, p, 2, 0, null, ['spell'], 'Lux, Crownguard'); done(); } }];
+};
+IMPL['Butcher of the Sands'].abilities = function (state, p, c) {
+  var cost = { energy: 0, power: ['any', 'any'] }, why = c.exhausted ? 'Legend is exhausted.' : (!canAfford(state, p, cost) ? 'You need 2 Power.' : '');
+  return [{ label: 'Reaction — pay 2 Power, Exhaust: add 2 Energy (only to play units or use units\' abilities)', cost: cost, ok: !why, why: why, exhaust: true, aiUse: true, noPass: true, run: function (state, p, c2, t, done) { addRestricted(state, p, 2, 0, null, ['unit', 'unitab'], 'Butcher of the Sands'); done(); } }];
+};
+IMPL['Fire Below the Mountain'].abilities = function (state, p, c) {
+  var why = c.exhausted ? 'Legend is exhausted.' : '';
+  return [{ label: 'Reaction — Exhaust: add 1 Power (only to play gear or use gear abilities)', ok: !why, why: why, exhaust: true, noPass: true, aiUse: mainOpen(state, p) && addHelps(state, p, 0, 1, isGear), run: function (state, p, c2, t, done) { addRestricted(state, p, 0, 1, null, ['gear', 'gearab'], 'Fire Below the Mountain'); done(); } }];
+};
+IMPL['Daughter of the Void'] = { abilities: function (state, p, c) {
+  var why = c.exhausted ? 'Legend is exhausted.' : '';
+  return [{ label: 'Reaction — Exhaust: add 1 Fury or Mind Power (only to play spells)', ok: !why, why: why, exhaust: true, noPass: true, aiUse: false,
+    run: function (state, p, c2, t, done) { var go = function (d) { addRestricted(state, p, 0, 1, d, ['spell'], 'Daughter of the Void'); done(); }; if (state.players[p].isAI) { go('Mind'); return; } askOption(state, p, 'Daughter of the Void — which Power do you add?', ['Fury', 'Mind'], go); } }];
+} };
+IMPL['Mordekaiser, Twice Slain'].onWouldDie = function (state, u) {
+  if (u.mordTurn === state.turn) return false;
+  var p = u.controller, others = friendlyUnits(state, p).filter(function (x) { return x !== u && !(x.damage > 0 && x.damage >= effMight(state, x)); });
+  if (!others.length) return false;
+  u.mordTurn = state.turn;
+  log(state, 'Mordekaiser, Twice Slain would die: he is healed, exhausted and recalled to base, and ' + state.players[p].name + ' kills another friendly unit instead.');
+  u.damage = 0; u.exhausted = true; if (u.bf != null) moveUnitTo(state, u, 'base', 'Mordekaiser, Twice Slain');
+  var pick = function (x) { if (x && (x.loc === 'base' || x.loc === 'bf')) { log(state, 'Mordekaiser, Twice Slain: ' + x.def.name + ' is killed instead.'); destroyUnit(state, x); } };
+  if (state.players[p].isAI) { pick(others.sort(function (a, b) { return (a.token ? 0 : 1) - (b.token ? 0 : 1) || effMight(state, a) - effMight(state, b); })[0]); return true; }
+  later(state, p, function (fin) { var l = friendlyUnits(state, p).filter(function (x) { return x !== u; }); if (!l.length) { fin(); return; } chooseCard(state, p, 'Mordekaiser, Twice Slain — choose another friendly unit to kill instead of him.', l, function (x) { pick(x || l[0]); fin(); }); });
+  return true;
+};
+function bossSave(state, u) {
+  if (!isUnit(u) || !u.buffed || u.bossNo === state.turn) return false;
+  var p = u.controller, L = state.players[p].legend, cost = { energy: 0, power: ['any'] };
+  if (L.def.name !== 'The Boss' || L.exhausted || !canAfford(state, p, cost)) return false;
+  var save = function () { pay(state, p, cost); exhaustLegend(state, L); u.buffed = false; recallSave(state, u, 'The Boss (pays 1 Power, exhausts and spends the buff)'); };
+  if (state.players[p].isAI) { save(); return true; }
+  // the unit waits safely in base while the player decides
+  var at = u.bf; u.damage = 0; if (u.bf != null) { removeFrom(state.bf[u.bf].units, u); u.bf = null; u.loc = 'base'; u.designation = null; state.players[p].base.push(u); }
+  later(state, p, function (fin) {
+    askYesNo(state, p, 'The Boss — ' + u.def.name + ' would die. Pay 1 Power, exhaust your Legend and spend its buff to heal it, exhaust it and recall it instead?', function (y) {
+      if (y && canAfford(state, p, cost) && !L.exhausted) { pay(state, p, cost); exhaustLegend(state, L); u.buffed = false; u.exhausted = true; log(state, 'The Boss: ' + u.def.name + ' is healed, exhausted and recalled to base.'); }
+      else { u.bossNo = state.turn; log(state, 'The Boss: ' + state.players[p].name + ' lets ' + u.def.name + ' die.'); destroyUnit(state, u); }
+      fin();
+    });
+  });
+  return true;
+}
+// Virtuoso: "you may banish it"
+function virtuosoMay(state, p, c) {
+  var P = state.players[p];
+  var banish = function () { if (P.trash.indexOf(c) < 0) return; removeFrom(P.trash, c); c.loc = 'banish'; c.jhin = true; P.banish.push(c); var jb = P.banish.filter(function (x) { return x.jhin; }); log(state, 'Virtuoso: ' + c.def.name + ' is banished with Jhin (' + jb.length + ' of 4).'); if (jb.length >= 4) { jb.forEach(function (x) { x.jhin = false; removeFrom(P.banish, x); x.loc = 'trash'; P.trash.push(x); }); log(state, 'Virtuoso: four spells! They go to the trash, ' + P.name + ' channels 4 runes and draws 1.'); channelReady(state, p, 4); drawCard(state, p); } };
+  c.loc = 'trash'; P.trash.push(c);
+  laterYesNo(state, p, 'Virtuoso — you spent 4+ on ' + c.def.name + '. Banish it with Jhin?', banish);
+}
+// Divine Judgment: every player chooses what they keep
+IMPL['Divine Judgment'].resolve = function (state, p, c, t, done) {
+  var keepTop = function (arr, n, val) { return arr.slice().sort(function (a, b) { return val(b) - val(a); }).slice(0, n); };
+  var gearOf = function (q) { return boardGear(state, q).filter(function (g) { return !isUnit(g) && g.controller === q; }); };
+  var picks = {};
+  var pickN = function (q, label, list, val, cb) {
+    if (list.length <= 2) { cb(list.slice()); return; }
+    if (state.players[q].isAI) { cb(keepTop(list, 2, val)); return; }
+    askMulti(state, q, 'Divine Judgment — choose 2 ' + label + ' to keep. The rest are recycled.', uids(list), 2, function (arr) { var got = (arr || []).map(function (id) { return byUid(state, typeof id === 'number' ? id : parseInt(id, 10)); }).filter(Boolean); if (got.length !== 2) { pickN(q, label, list, val, cb); return; } cb(got); });
+  };
+  var doPlayer = function (q) {
+    var Q = state.players[q], pk = picks[q];
+    friendlyUnits(state, q).filter(function (u) { return pk.u.indexOf(u) < 0; }).forEach(function (u) { leaveToDeckBottom(state, u); });
+    gearOf(q).filter(function (g) { return pk.g.indexOf(g) < 0; }).forEach(function (g) { leaveToDeckBottom(state, g); });
+    Q.runes.filter(function (r) { return pk.r.indexOf(r) < 0; }).forEach(function (r) { removeFrom(Q.runes, r); r.exhausted = false; r.loc = 'runeDeck'; Q.runeDeck.push(r); });
+    Q.hand.filter(function (x) { return pk.h.indexOf(x) < 0; }).forEach(function (x) { removeFrom(Q.hand, x); x.loc = 'deck'; Q.deck.push(x); });
+    log(state, 'Divine Judgment: ' + Q.name + ' keeps 2 units, 2 gear, 2 runes and 2 cards in hand (where they had them) and recycles the rest.');
+  };
+  var order = [p, other(p)];
+  var each = function (i) {
+    if (i >= order.length) { order.forEach(doPlayer); done(); return; }
+    var q = order[i], Q = state.players[q]; picks[q] = {};
+    pickN(q, 'units', friendlyUnits(state, q), function (u) { return effMight(state, u); }, function (u) { picks[q].u = u;
+      pickN(q, 'gear', gearOf(q), function (g) { return g.def.energy || 0; }, function (g) { picks[q].g = g;
+        pickN(q, 'runes', Q.runes.slice(), function (r) { return r.exhausted ? 0 : 1; }, function (r) { picks[q].r = r;
+          pickN(q, 'cards in your hand', Q.hand.slice(), function (x) { return (x.def.energy || 0) + (x.def.power || 0); }, function (h) { picks[q].h = h; each(i + 1); });
+        });
+      });
+    });
+  };
+  each(0);
+};
+
+// ----- Additional costs chosen by the player as they play the card (step "extra" in playCard) -----
+// AI keeps its automatic pick; a person chooses (or declines an optional one, which puts the discount back).
+function extraUnitChoice(opt) { // opt: { label, list(state,p,c), optional, discount(state,c,u)->{e,a}, apply(state,p,c,u) }
+  return function (state, p, c, ctx, next) {
+    var l = opt.list(state, p, c);
+    if (state.players[p].isAI) { ctx.extra = opt.aiPick ? opt.aiPick(state, p, c, l) : (l[0] || null); next(); return; }
+    var finish = function (u) {
+      if (!u && opt.discount) { var d = opt.discount(state, c, opt.aiPick ? opt.aiPick(state, p, c, l) : null); if (d) { ctx.cost = { energy: ctx.cost.energy + (d.e || 0), power: ctx.cost.power.concat(d.a || []) }; } }
+      ctx.extra = u || null; next();
+    };
+    if (!l.length) { finish(null); return; }
+    chooseCard(state, p, opt.label, l, finish, opt.optional ? 'Don\'t' : null);
+  };
+}
+IMPL['Atakhan'].extraCost = extraUnitChoice({ label: 'Atakhan — you may kill a friendly unit as an additional cost. He costs less by that unit\'s Energy and Power costs.', optional: true,
+  list: function (state, p, c) { return friendlyUnits(state, p).filter(function (u) { return u !== c && u.def.name !== 'Atakhan'; }); },
+  aiPick: function (state, p, c) { return atakhanSac(state, p, c); },
+  discount: function (state, c, u) { return u ? { e: u.def.energy || 0, a: Array(Math.min(u.def.power || 0, 9)).fill('Order') } : null; } });
+IMPL['Atakhan'].costMod = function (state, c, p) { var l = friendlyUnits(state, p).filter(function (u) { return u !== c && u.def.name !== 'Atakhan'; }); var s = state.players[p].isAI ? atakhanSac(state, p, c) : l.sort(function (a, b) { return (b.def.energy || 0) - (a.def.energy || 0); })[0]; return s ? -(s.def.energy || 0) : 0; };
+IMPL['Atakhan'].powerMod = function (state, c, p) { var l = friendlyUnits(state, p).filter(function (u) { return u !== c && u.def.name !== 'Atakhan'; }); var s = state.players[p].isAI ? atakhanSac(state, p, c) : l.sort(function (a, b) { return (b.def.power || 0) - (a.def.power || 0); })[0]; return s ? (s.def.power || 0) : 0; };
+IMPL['Atakhan'].beforePay = function (state, p, c, ctx) {
+  var s = ctx ? ctx.extra : atakhanSac(state, p, c);
+  if (!s) return;
+  if (!state.players[p].isAI) { // recompute the exact discount for the unit the player chose
+    var full = { energy: c.def.energy || 0, power: cardPowerCost(c) };
+    ctx.cost = { energy: Math.max(0, full.energy - (s.def.energy || 0)), power: full.power.slice(Math.min(full.power.length, s.def.power || 0)) };
+  }
+  log(state, 'Atakhan: ' + state.players[p].name + ' kills ' + s.def.name + ' as an additional cost.'); destroyUnit(state, s);
+};
+IMPL['Ekko, Ingenious'].extraCost = extraUnitChoice({ label: 'Ekko, Ingenious — as an additional cost, choose a friendly unit to return to its owner\'s hand.', list: function (state, p, c) { return friendlyUnits(state, p).filter(function (u) { return u !== c; }); }, aiPick: function (state, p, c) { return ekkoReturnPick(state, p, c); } });
+IMPL['Ekko, Ingenious'].beforePay = function (state, p, c, ctx) { var u = ctx && ctx.extra; if (u) { log(state, 'Ekko, Ingenious: ' + state.players[p].name + ' returns ' + u.def.name + ' to hand as an additional cost.'); leaveToHand(state, u); } };
+IMPL['Skystrike Squadron'].extraCost = function (state, p, c, ctx, next) {
+  var l = boardGear(state, p).filter(function (x) { return x.controller === p && !isUnit(x) && !x.token; });
+  if (state.players[p].isAI) { ctx.extra = skystrikeGear(state, p); next(); return; }
+  if (!l.length) { next(); return; }
+  chooseCard(state, p, 'Skystrike Squadron — you may return a friendly gear to its owner\'s hand as an additional cost. If you do, it costs 2 less.', l, function (g) { if (!g) ctx.cost = { energy: ctx.cost.energy + 2, power: ctx.cost.power }; ctx.extra = g || null; next(); }, 'Don\'t');
+};
+IMPL['Skystrike Squadron'].beforePay = function (state, p, c, ctx) { var g = ctx && ctx.extra; if (!g) return; if (g.attachedTo) { var h = byUid(state, g.attachedTo); if (h) removeFrom(h.attached, g); g.attachedTo = null; } removeFrom(state.players[g.controller].base, g); if (g.bf != null) removeFrom(state.bf[g.bf].gear, g); g.bf = null; g.loc = 'hand'; g.exhausted = false; state.players[g.owner].hand.push(g); log(state, 'Skystrike Squadron: ' + state.players[p].name + ' returns ' + g.def.name + ' to hand, so it costs 2 less.'); };
+IMPL['Call to Glory'].extraCost = function (state, p, c, ctx, next) {
+  var l = friendlyUnits(state, p).filter(function (u) { return u.buffed; });
+  if (state.players[p].isAI) { ctx.extra = l.sort(function (a, d) { return effMight(state, a) - effMight(state, d); })[0] || null; next(); return; }
+  if (!l.length) { next(); return; }
+  chooseCard(state, p, 'Call to Glory — you may spend a buff as an additional cost. If you do, ignore its cost.', l, function (u) { if (!u) ctx.cost = { energy: c.def.energy || 0, power: cardPowerCost(c) }; ctx.extra = u || null; next(); }, 'Pay the cost instead');
+};
+IMPL['Call to Glory'].beforePay = function (state, p, c, ctx) { var b = ctx && ctx.extra; if (b) { b.buffed = false; log(state, 'Call to Glory: ' + state.players[p].name + ' spends ' + b.def.name + '\'s buff, so the spell costs nothing.'); } };
+IMPL['Jhin, Meticulous Killer'].extraCost = function (state, p, c, ctx, next) {
+  if (!spentBig(state, p) || state.players[p].isAI) { next(); return; }
+  var normal = { energy: c.def.energy || 0, power: cardPowerCost(c) };
+  if (!canAfford(state, p, normal)) { next(); return; }
+  askYesNo(state, p, 'Jhin, Meticulous Killer — you spent 4+ on a spell this turn. Pay 1 Mind Power instead of his normal cost (' + costText(normal) + ')?', function (y) { if (!y) ctx.cost = normal; next(); });
+};
+IMPL['Sacrifice'].extraCost = function (state, p, c, ctx, next) {
+  var big = friendlyUnits(state, p).filter(function (u) { return effMight(state, u) >= 5; });
+  if (state.players[p].isAI) { ctx.extra = big.sort(function (a, b) { return effMight(state, a) - effMight(state, b); })[0] || null; next(); return; }
+  chooseCard(state, p, 'Sacrifice — as an additional cost, kill a friendly Mighty unit (5+ Might).', big, function (u) { ctx.extra = u || big[0]; next(); });
+};
+IMPL['Sacrifice'].beforePay = function (state, p, c, ctx) { var u = ctx && ctx.extra; if (u) { log(state, 'Sacrifice: ' + state.players[p].name + ' kills ' + u.def.name + ' as an additional cost.'); destroyUnit(state, u); } };
+IMPL['Sacrifice'].resolve = function (state, p, c, t, done) { drawCard(state, p); drawCard(state, p); channelExhausted(state, p, 1); done(); };
+IMPL['Rampage'].extraCost = function (state, p, c, ctx, next) {
+  var extra = { energy: 0, power: ['Body'] };
+  if (!canAfford(state, p, { energy: ctx.cost.energy, power: ctx.cost.power.concat(['Body']) })) { next(); return; }
+  var yes = function () { ctx.cost = { energy: ctx.cost.energy, power: ctx.cost.power.concat(['Body']) }; c.rampPaid = true; next(); };
+  c.rampPaid = false;
+  if (state.players[p].isAI) { yes(); return; }
+  askYesNo(state, p, 'Rampage — pay 1 Body Power more as an additional cost (your unit gets +2 Might)?', function (y) { if (y) yes(); else next(); });
+};
+
+// ----- Missing printed text, now added -----
+function weaponmaster(state, u, done) { // When you play me, you may Equip one of your Equipment to me for [A] less, even if it's already attached
+  var p = u.controller, eqs = myEquipment(state, p).filter(function (g) { return g.attachedTo !== u.uid; });
+  var costOf = function (g) { var c0 = equipCost(g), pw = c0.power.slice(); if (pw.length) pw.splice(pw.indexOf('any') >= 0 ? pw.indexOf('any') : 0, 1); return { energy: c0.energy, power: pw }; };
+  var ok = eqs.filter(function (g) { return canAfford(state, p, costOf(g)); });
+  if (!ok.length || (u.loc !== 'base' && u.loc !== 'bf')) { done(); return; }
+  var go = function (g) { if (g) { pay(state, p, costOf(g)); log(state, 'Weaponmaster: ' + u.def.name + ' equips ' + g.def.name + ' for 1 Power less.'); attachTo(state, p, g, u); } done(); };
+  if (state.players[p].isAI) { go(ok.sort(function (a, b) { return (b.def.might || 0) - (a.def.might || 0); })[0]); return; }
+  chooseCard(state, p, 'Weaponmaster — you may Equip one of your Equipment to ' + u.def.name + ' for 1 Power less (even if it is already attached).', ok, go, 'Don\'t');
+}
+function hasWeaponmaster(state, c) { return /\[Weaponmaster\]/.test(c.def.text || '') || (c.def.name === 'Sand Soldier' && state.players[c.controller].legend.def.name === 'Emperor of the Sands'); }
+function nocturneCheck(state, p, cards) { // Nocturne, Horrifying: as you look at or reveal me from the top of your deck, you may banish me and play me for [A]
+  cards.forEach(function (x) {
+    if (x.def.name !== 'Nocturne, Horrifying' || x.owner !== p || x.nocAsked === state.turn) return;
+    x.nocAsked = state.turn;
+    var cost = { energy: 0, power: ['any'] };
+    laterYesNo(state, p, 'Nocturne, Horrifying was looked at or revealed from the top of your deck. Banish him' + (canAfford(state, p, cost) ? ' and play him for 1 Power?' : '? (You can\'t pay the 1 Power to play him right now.)'), function () {
+      var P = state.players[p]; if (P.deck.indexOf(x) < 0) return;
+      removeFrom(P.deck, x); x.loc = 'banish'; P.banish.push(x); log(state, 'Nocturne, Horrifying is banished from the top of the deck.');
+      if (canAfford(state, p, cost)) { pay(state, p, cost); removeFrom(P.banish, x); placeUnitAt(state, x, p, 'base', 'Nocturne, Horrifying (played for 1 Power)'); }
+    });
+  });
+}
+function lookTop(state, p, n) { var l = state.players[p].deck.slice(0, n); nocturneCheck(state, p, l); return l; }
+function trashOrBanish(state, c) { var O = state.players[c.owner]; if (richesOn(state, c.owner)) { c.loc = 'banish'; O.banish.push(c); log(state, 'Endless Riches: ' + c.def.name + ' is banished instead of going to the trash.'); } else { c.loc = 'trash'; O.trash.push(c); } }
+IMPL['Rebuttal'] = Object.assign({}, counterSpell('Rebuttal', function (c) { return (c.def.energy || 0) <= 4; }), {
+  resolve: function (state, p, c, t, done) {
+    var it = state.chain.filter(function (i) { return i.c === t; })[0];
+    if (!it) { done(); return; }
+    var cost = { energy: 0, power: ['any'] };
+    var counter = function () { it.countered = true; log(state, 'Rebuttal counters ' + t.def.name + '.'); done(); };
+    var steal = function () {
+      pay(state, p, cost); it.p = p; log(state, 'Rebuttal: ' + state.players[p].name + ' pays 1 Power and gains control of ' + t.def.name + '.');
+      var im2 = IMPL[t.def.name] || {};
+      if (!im2.targets) { done(); return; }
+      var opts = choosable(state, p, im2.targets(state, p, t));
+      if (!opts.length) { done(); return; }
+      if (state.players[p].isAI) { it.choice = byUid(state, (im2.aiTarget && im2.aiTarget(state, p, opts)) || opts[0]) || it.choice; done(); return; }
+      askYesNo(state, p, 'Rebuttal — make new choices for ' + t.def.name + '?', function (y) { if (!y) { done(); return; } askTarget(state, p, im2.prompt || ('Choose a new target for ' + t.def.name + '.'), opts, function (a) { var x = byUid(state, a); if (x) it.choice = x; done(); }); });
+    };
+    if (!canAfford(state, p, cost)) { counter(); return; }
+    if (state.players[p].isAI) { counter(); return; }
+    askOption(state, p, 'Rebuttal — counter ' + t.def.name + ', or pay 1 Power to gain control of it (and make new choices)?', ['Counter it', 'Pay 1 Power and take control'], function (a) { if (/^Pay/.test(a)) steal(); else counter(); });
+  }
+});
+IMPL['Promising Future'].resolve = function (state, p, c, t, done) {
+  var picks = {};
+  var choose = function (q, next) {
+    var Q = state.players[q], top = lookTop(state, q, 5), ok = top.filter(function (x) { return canAfford(state, q, { energy: 0, power: cardPowerCost(x) }); });
+    log(state, 'Promising Future: ' + Q.name + ' looks at the top ' + top.length + ' cards.');
+    var fin = function (x) { if (x) { removeFrom(Q.deck, x); x.loc = 'banish'; Q.banish.push(x); picks[q] = x; log(state, Q.name + ' banishes ' + x.def.name + '.'); } recycleCards(state, q, top.filter(function (y) { return y !== x; })); next(); };
+    var aiOk = ok.filter(function (x) { return isUnit(x) || isGear(x); }).sort(function (a, b) { return (b.def.energy || 0) - (a.def.energy || 0); });
+    if (state.players[q].isAI) { fin(aiOk[0] || null); return; }
+    chooseCard(state, q, 'Promising Future — banish one of these to play it ignoring its Energy cost (you still pay its Power). The rest go to the bottom of your deck.', top, function (x) { if (x && ok.indexOf(x) < 0) { log(state, 'You can\'t pay the Power for ' + x.def.name + '.'); x = null; } fin(x); }, 'None');
+  };
+  var playIt = function (q, next) {
+    var x = picks[q]; if (!x) { next(); return; }
+    var Q = state.players[q], pw = { energy: 0, power: cardPowerCost(x) };
+    if (pw.power.length && !pay(state, q, pw)) { next(); return; }
+    removeFrom(Q.banish, x);
+    if (isUnit(x)) { placeUnitAt(state, x, q, 'base', 'Promising Future'); next(); return; }
+    if (isGear(x)) { x.loc = 'base'; x.controller = q; x.exhausted = false; Q.base.push(x); log(state, 'Promising Future: ' + Q.name + ' plays ' + x.def.name + '.'); next(); return; }
+    var im2 = IMPL[x.def.name] || {}; x.controller = q; log(state, 'Promising Future: ' + Q.name + ' plays ' + x.def.name + '.');
+    var fin = function () { trashOrBanish(state, x); next(); };
+    var run = function (tg) { if (im2.resolve) im2.resolve(state, q, x, tg, fin, { p: q, c: x, choice: tg }); else fin(); };
+    if (!im2.targets) { run(null); return; }
+    var opts = choosable(state, q, im2.targets(state, q, x)); if (!opts.length) { log(state, x.def.name + ': nothing legal to choose.'); fin(); return; }
+    if (Q.isAI) { run(byUid(state, (im2.aiTarget && im2.aiTarget(state, q, opts)) || opts[0])); return; }
+    askTarget(state, q, im2.prompt || ('Choose a target for ' + x.def.name + '.'), opts, function (a) { run(byUid(state, a)); });
+  };
+  choose(p, function () { choose(other(p), function () { playIt(other(p), function () { playIt(p, done); }); }); });
+};
+IMPL['The Zero Drive'] = Object.assign(equipAbility(), {});
+IMPL['The Zero Drive'].abilities = (function (eqA) { return function (state, p, c) {
+  var l = eqA(state, p, c), cost = { energy: 3, power: ['Mind'] }, mine = function () { return state.players[p].banish.filter(function (x) { return x.zeroWith === c.uid && isUnit(x); }); };
+  var why = c.attachedTo ? 'Use only if unattached.' : (!canAfford(state, p, cost) ? 'You need 3 Energy + 1 Mind Power.' : '');
+  l.push({ label: 'Pay 3 + 1 Mind, banish this: play all units banished with this, ignoring their costs (' + mine().length + ')', cost: cost, ok: state.players[p].base.indexOf(c) >= 0 && !why, why: why || 'Not available.', run: function (state, p, c2, t, done) { var u = mine(); removeFrom(state.players[p].base, c2); c2.loc = 'banish'; state.players[p].banish.push(c2); log(state, 'The Zero Drive is banished.'); u.forEach(function (x) { removeFrom(state.players[x.owner].banish, x); placeUnitAt(state, x, p, 'base', 'The Zero Drive'); }); done(); } });
+  return l;
+}; })(IMPL['The Zero Drive'].abilities);
+IMPL['Fallen Feline'].onEnter = function (state, c, done) {
+  var p = c.controller, Q = state.players[other(p)];
+  var all = Object.keys(DEFS_ALL()).filter(function (n) { var d = DEFS_ALL()[n]; return d.type === 'Spell' && !d.token; }).sort();
+  var go = function (n) { if (n && n !== 'Name none') { c.feline = n; log(state, 'Fallen Feline names ' + n + '. While it is at a battlefield, ' + Q.name + ' can\'t play spells with that name.'); } done(); };
+  if (state.players[p].isAI) { var seen = Q.trash.filter(isSpell).sort(function (a, b) { return (b.def.energy || 0) - (a.def.energy || 0); }); go(seen.length ? seen[0].def.name : null); return; }
+  askOption(state, p, 'Fallen Feline — name a spell:', all, go);
+};
+function DEFS_ALL() { return (typeof window !== 'undefined' && window.RB_DEFS) || {}; }
 
 function findOrMake(state, p, name, zones) {
   var P = state.players[p], i, c;
@@ -5691,7 +6093,7 @@ function aiAct(state, p) {
       if (easy) { chainPass(state, p); return 'pass'; }
       var topIt = state.chain[state.chain.length - 1];
       var rc = P.hand.filter(function (c) { return isReactionCard(c) && playable(state, p, c).ok; });
-      for (var ri = 0; ri < rc.length; ri++) { var rim = IMPL[rc[ri].def.name]; if (rim && rim.aiChain && rim.aiChain(state, p, topIt)) { var rr = playCard(state, p, rc[ri].uid); if (rr.ok) return 'react'; } }
+      for (var ri = 0; ri < rc.length; ri++) { var rim = IMPL[rc[ri].def.name]; if (rim && rim.aiChain && !(state.aiSkip && state.aiSkip[rc[ri].uid] === state.turn) && rim.aiChain(state, p, topIt)) { var rr = playCard(state, p, rc[ri].uid); if (rr.ok) return 'react'; } }
       chainPass(state, p); return 'pass';
     }
     if (pend.type === 'showdown') {
@@ -5708,7 +6110,7 @@ function aiAct(state, p) {
       for (var ci = 0; ci < cab.length; ci++) { var cl = abilitiesFor(state, p, cab[ci]); for (var cj = 0; cj < cl.length; cj++) if (cl[cj].ok && cl[cj].aiCombat && cl[cj].aiCombat(state, p) && !(state.aiSkip && state.aiSkip['ab' + cab[ci].uid] === state.turn)) { state.aiSkip = state.aiSkip || {}; state.aiSkip['ab' + cab[ci].uid] = state.turn; var cr = useAbility(state, p, cab[ci].uid, cj); if (cr && cr.ok) return 'ability'; } }
       // play a useful trick (Reaction/Action with an aiTrick hint) in combat, else a damage spell, else pass
       var trickers = P.hand.filter(function (c) { return isSpell(c) && !(state.aiSkip && state.aiSkip[c.uid] === state.turn) && IMPL[c.def.name] && IMPL[c.def.name].aiTrick && playable(state, p, c).ok; });
-      for (var ti = 0; ti < trickers.length; ti++) { if (state.showdown.combat && IMPL[trickers[ti].def.name].aiTrick(state, p)) { var tr = playCard(state, p, trickers[ti].uid); if (tr.ok) return 'play'; } }
+      for (var ti = 0; ti < trickers.length; ti++) { if (state.showdown.combat && !(state.aiSkip && state.aiSkip[trickers[ti].uid] === state.turn) && IMPL[trickers[ti].def.name].aiTrick(state, p)) { var tr = playCard(state, p, trickers[ti].uid); if (tr.ok) return 'play'; } }
       var best = null;
       P.hand.forEach(function (c) { if (isSpell(c) && isAction(c) && !(state.aiSkip && state.aiSkip[c.uid] === state.turn) && playable(state, p, c).ok && !best) best = c; });
       if (best && state.showdown.combat && /Shock Blast|Falling Comet|Hextech Ray|Void Seeker/.test(best.def.name)) {
@@ -7071,7 +7473,7 @@ function homeHtml() {
   h += '<div class="rb-tier tdtier"><span class="rb-badge">Test your deck</span><h3>Bring your own deck</h3><p>For players who already have a deck. Load one saved to your Collection-Bound account (or this browser) or paste a decklist, then draw opening hands, practice your mulligan and step through your first turns.</p><ul><li>Deck check: 40 cards, 12 runes, 3 battlefields</li><li>Energy curve and how often you can play something on turns 1 to 4</li><li>Solo test with any card</li><li>Play it against the Computer when every card is one the simulator knows</li></ul><div class="rb-lessons"><button type="button" class="rb-btn" data-act="tdopen">Test a deck</button></div></div>';
   h += '<div class="rb-tier free"><span class="rb-badge">Free Play</span><h3>Play the Computer</h3><p>A normal 1v1 game. Pick one of fifty-eight decks; the Computer picks a deck at random and plays a simple, legal strategy. You can answer its spells with Reactions, and it can answer yours.</p><p>You can also choose the Computer’s deck (or keep it random) and play on Easy or Normal.</p><ul><li>Random first player</li><li>Full rules as implemented here</li></ul><p><b>New:</b> two Radiance decks, <b>Evelynn</b> and <b>Seraphine</b> (Riot’s Radiance Showdown decks), so you can try Radiance’s new mechanics: hiding cards face down, Show Off, Deploy gear, Predict and Gold tokens.</p><div class="rb-lessons"><button type="button" class="rb-btn" data-act="start">Start a game</button></div></div>';
   h += '<div class="rb-tier free"><span class="rb-badge">New · Play a friend</span><h3>Play a friend</h3><p>Two people, one game. Play on <b>one device</b>, passing it back and forth (the board hides between turns so nobody sees the other hand), or play <b>online</b>: make a game and send your friend the invite link.</p><ul><li>Single game or best of 3</li><li>Best of 3 uses sideboards between games, like a real tournament</li></ul><div class="rb-lessons"><button type="button" class="rb-btn" data-act="friendlocal">Same device</button><button type="button" class="rb-btn ghost" data-act="friendonline">Online (send a link)</button></div></div>';
-  h += '</div><div class="rb-notice">' + (HANDBOOK ? '<a class="rb-btn rb-hb-btn" href="' + esc(HANDBOOK) + '">Read the Starter Handbook</a> for the full guide. ' : '') + 'Fan-made learning tool. Not affiliated with or endorsed by Riot Games. Card names and artwork belong to Riot Games.</div><details class="rb-about"><summary>About this simulator</summary><p>Rules follow the Riftbound Core Rules updated October 9, 2026, with these tutorial simplifications: the Chain is simplified (each player gets one chance to answer, then the newest card resolves), combat damage is assigned automatically, and Repeat is not in yet.</p><p>Only the cards in the Jayce, Zed, Shen, Viktor, Lillia, Evelynn and Seraphine decks are implemented. More decks are on the way.</p></details></div>';
+  h += '</div><div class="rb-notice">' + (HANDBOOK ? '<a class="rb-btn rb-hb-btn" href="' + esc(HANDBOOK) + '">Read the Starter Handbook</a> for the full guide. ' : '') + 'Fan-made learning tool for practising the rules and trying decks — not an official Riot product, not a game client, and not for competition: there is no ranking or matchmaking, and no results, win rates or play rates are recorded or shown. Unraveling the Rift isn\'t endorsed by Riot Games and doesn\'t reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, Riftbound, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</div><details class="rb-about"><summary>About this simulator</summary><p>Rules follow the Riftbound Core Rules, and cards play as printed (with Riot\'s errata). You make every decision for your own cards — what to play, what to choose, how to assign your combat damage. The help tips only suggest; they never decide for you. One tutorial simplification remains: on the Chain each player gets one chance to answer, then the newest card resolves.</p><p>Decks: one for every Legend in the Starter Handbook\'s Find your Legend quiz, built from Riot\'s published tournament lists where one exists. Decks whose list came without a sideboard get a labelled suggested sideboard. When the Computer plays a Legend whose tournament list it can\'t pilot well, it uses its own legal version of that Legend\'s deck.</p><p>Nothing is recorded: no results, win rates or play rates are kept or shown.</p></details></div>';
   return h;
 }
 
