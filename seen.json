@@ -505,12 +505,12 @@
       "note": "Season 3 RQ prize ladder; Top 8 and Champion promos not named. Events already covered by the Sydney/Vancouver/Utrecht/Hartford prize wall pages."
     },
     "https://playriftbound.com/ko-kr/news/organizedplay/": {
-      "checked": "2026-12-09",
+      "checked": "2026-12-25",
       "handled": [],
       "note": "Index readable now; all prize articles listed there already checked"
     },
     "https://playriftbound.com/zh-cn/news/": {
-      "checked": "2026-12-09",
+      "checked": "2026-12-25",
       "handled": [],
       "note": "Index readable now; all prize articles listed there already checked",
       "rechecked": "2026-12-16"
@@ -828,6 +828,61 @@
         "Légendes plaquées en métal (Madrid/Philadelphia/Dallas, not named; same as English page already on research)"
       ],
       "note": "Spectator merch drops not named"
+    },
+    "https://uvsgames.com/rq-atlanta-prize-wall/": {
+      "checked": "2026-12-25",
+      "added": [],
+      "event_added": [
+        "Plated Legend - Dark Child Annie",
+        "Plated Legend - Wuju Bladesman Master Yi",
+        "Plated Legend - Lady of Luminosity Lux",
+        "Plated Legend - Might of Demacia Garen",
+        "Plated Legend - Daughter of the Void Kai'Sa",
+        "Plated Legend - Relentless Storm Volibear",
+        "Plated Legend - Loose Cannon Jinx",
+        "Plated Legend - Hand of Noxus Darius",
+        "Plated Legend - Nine Tailed Fox Ahri",
+        "Plated Legend - Blind Monk Lee Sin",
+        "Plated Legend - Unforgiven Yasuo",
+        "Plated Legend - Radiant Dawn Leona",
+        "Plated Legend - Swift Scout Teemo",
+        "Plated Legend - Herald of the Arcane Viktor",
+        "Plated Legend - Bounty Hunter Miss Fortune",
+        "Plated Legend - The Boss Sett",
+        "Plated Legend - Rumble Mechanized Menace",
+        "Plated Legend - Lucian Purifier",
+        "Plated Legend - Draven Glorious Executioner",
+        "Plated Legend - Rek'Sai Void Burrower",
+        "Plated Legend - Ornn Fire Below the Mountain",
+        "Plated Legend - Jax Grandmaster at Arms",
+        "Plated Legend - Irelia Blade Dancer",
+        "Plated Legend - Azir Emperor of Sands",
+        "Plated Legend - Ezreal Prodigal Explorer",
+        "Plated Legend - Renata Glasc Chem-Baroness",
+        "Plated Legend - Sivir Battle Mistress",
+        "Plated Legend - Fiora Grand Duelist",
+        "Treasure Hoard (Double-Tall Borderless Battlefield)",
+        "Emperor's Dais (Double-Tall Borderless Battlefield)",
+        "Atlanta Commemorative Pin"
+      ],
+      "research": [],
+      "skipped_basic": [
+        "Origins Booster Pack",
+        "Spiritforged Booster Pack",
+        "Origins Art Sleeves (Jinx, Volibear, Miss Fortune, Ahri)",
+        "Spiritforged Art Sleeves (Spirit Blossom Teemo, Darius, Ahri, Irelia)",
+        "Origins Playmats (Jinx, Volibear, Miss Fortune, Ahri)",
+        "Spiritforged Playmats (Spirit Blossom Teemo, Darius, Ahri, Irelia)",
+        "Spiritforged Champion Deck: Rumble",
+        "Spiritforged Champion Deck: Fiora"
+      ]
+    },
+    "https://playriftbound.com/fr-fr/news/organizedplay": {
+      "checked": "2026-12-25",
+      "added": [],
+      "event_added": [],
+      "research": [],
+      "skipped_basic": []
     }
   },
   "not_read": {
