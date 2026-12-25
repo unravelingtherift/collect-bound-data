@@ -40,6 +40,7 @@ jobs:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           REPORT_EMAIL: ${{ secrets.REPORT_EMAIL }}
           RESEND_SEGMENT_ID: ${{ secrets.RESEND_SEGMENT_ID }}
+          IMG_REF: ${{ github.head_ref || 'main' }}
         run: |
           pick() { grep -E '^newsletter/[^/]+\.md$' | grep -vE '^newsletter/(_|README)' || true; }
           if [ "$EVENT" = "workflow_dispatch" ]; then
