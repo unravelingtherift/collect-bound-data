@@ -7777,7 +7777,7 @@ let DECK_SUGG = null, DECK_SUGG_LOADING = false;
 function deckLoadSuggestions(){
   if(DECK_SUGG || DECK_SUGG_LOADING) return;
   DECK_SUGG_LOADING = true;
-  fetch(ghUrl('tracker-data/deck-suggestions.json')).then(r => r.ok ? r.json() : null).then(j => { DECK_SUGG = (j && j.legends) || {}; renderDecks(); })
+  fetch(ghUrl('tracker-data/deck-card-ideas.json')).then(r => r.ok ? r.json() : null).then(j => { DECK_SUGG = (j && j.legends) || {}; renderDecks(); })
     .catch(() => { DECK_SUGG = {}; });
 }
 function deckSplit(list){ return String(list || '').split(',').map(s => s.trim()).filter(Boolean); }
@@ -7851,14 +7851,14 @@ function deckSuggestions(d, R, want){ // cards Riot's lists for this Legend play
   const e = DECK_SUGG[deckNorm(R.leg.name).replace(/\s+aa$/, '')]; if(!e) return null;
   const have = {}; Object.keys(d.cards).forEach(k => { const c = deckCard(k); if(c) have[deckNorm(c.name)] = (have[deckNorm(c.name)] || 0) + d.cards[k]; });
   const out = []; let left = want;
-  for(const [name, lists, copies] of e.cards){
+  for(const [name, copies] of e.cards){
     if(left <= 0) break;
     const k = deckPlainKeyFor(name); const c = k && deckCard(k); if(!c || deckKind(c) !== 'main' || deckBannedCard(c) || !R.inDoms(c)) continue;
     const room = Math.min(copies, DECK_RULES.copies) - (have[deckNorm(name)] || 0); if(room <= 0) continue;
     const n = Math.min(room, left); left -= n;
-    out.push({ k, c, n, why: e.source === 'tournament' ? 'in ' + lists + ' of ' + e.lists + ' Riot tournament list' + (e.lists === 1 ? '' : 's') : 'in Riot’s ' + e.champion + ' preconstructed deck' });
+    out.push({ k, c, n, why: e.source === 'tournament' ? 'seen in Riot tournament lists' : 'in Riot’s ' + e.champion + ' preconstructed deck' });
   }
-  return { list: out, lists: e.lists, source: e.source };
+  return { list: out, source: e.source };
 }
 function deckAddMany(pairs){ // [[key, n], ...]
   const d = deckCur(); if(!d) return;
@@ -7887,11 +7887,11 @@ function deckRulesHtml(d, ro){
       const need = DECK_RULES.runes - R.runeCount, split = R.doms.map((dm, i) => [deckRuneKey(dm), Math.floor(need / R.doms.length) + (i < need % R.doms.length ? 1 : 0)]).filter(p => p[0] && p[1]);
       if(split.length) help += `<div class="dk-sugg"><b>Runes:</b><button class="dk-btn" data-pairs="${escapeHtml(JSON.stringify(split))}" onclick="deckAddMany(JSON.parse(this.dataset.pairs))">+ ${split.map(p => p[1] + ' ' + escapeHtml(deckCard(p[0]).name)).join(' + ')}</button><span class="dk-dim">Change the split later with the &minus; / + buttons.</span></div>`;
     }
-    // Battlefields: the ones Riot's lists for this Legend use most (not banned, not already in the deck)
+    // Battlefields: ones Riot's lists for this Legend use (not banned, not already in the deck)
     if(R.bfCount < DECK_RULES.battlefields && DECK_SUGG){
       const e = DECK_SUGG[deckNorm(R.leg.name).replace(/\s+aa$/, '')], haveBf = new Set(R.byKind.battlefield.map(x => deckNorm(x.c.name)));
-      const bfs = ((e && e.battlefields) || []).map(([nm, k]) => ({ k: deckPlainKeyFor(nm), nm, n: k })).filter(x => x.k && deckCard(x.k) && deckKind(deckCard(x.k)) === 'battlefield' && !deckBannedCard(deckCard(x.k)) && !haveBf.has(deckNorm(x.nm))).slice(0, 5);
-      if(bfs.length) help += `<div class="dk-sugg"><b>Battlefields Riot’s ${escapeHtml(R.champ)} lists use:</b>${bfs.map(x => `<button class="dk-btn" data-k="${escapeHtml(x.k)}" onclick="deckAdd(this.dataset.k,1,this)">+ ${escapeHtml(x.nm)} <small class="dk-dim">(${x.n} list${x.n === 1 ? '' : 's'})</small></button>`).join('')}</div>`;
+      const bfs = ((e && e.battlefields) || []).map(nm => ({ k: deckPlainKeyFor(nm), nm })).filter(x => x.k && deckCard(x.k) && deckKind(deckCard(x.k)) === 'battlefield' && !deckBannedCard(deckCard(x.k)) && !haveBf.has(deckNorm(x.nm))).slice(0, 5);
+      if(bfs.length) help += `<div class="dk-sugg"><b>Battlefields Riot’s ${escapeHtml(R.champ)} lists use:</b>${bfs.map(x => `<button class="dk-btn" data-k="${escapeHtml(x.k)}" onclick="deckAdd(this.dataset.k,1,this)">+ ${escapeHtml(x.nm)}</button>`).join('')}</div>`;
     }
     // Short of 40 or banned cards: what Riot's lists for this Legend play
     // Banned or off-domain cards: one tap to take them out
@@ -7903,7 +7903,7 @@ function deckRulesHtml(d, ro){
       const S = deckSuggestions(d, R, want);
       if(!DECK_SUGG) help += '<div class="dk-sugg dk-dim">Finding cards that could help&hellip;</div>';
       else if(S && S.list.length){
-        help += `<div class="dk-sugg"><b>Cards that might help</b> <span class="dk-dim">${S.source === 'tournament' ? 'From Riot’s ' + S.lists + ' tournament list' + (S.lists === 1 ? '' : 's') + ' for ' + escapeHtml(R.leg.name) : 'From Riot’s preconstructed ' + escapeHtml(R.champ) + ' deck'}, skipping banned cards and cards you already have 3 of. They’re a starting point, not a guaranteed winner.</span>
+        help += `<div class="dk-sugg"><b>Cards that might help</b> <span class="dk-dim">${S.source === 'tournament' ? 'From Riot’s tournament lists for ' + escapeHtml(R.leg.name) : 'From Riot’s preconstructed ' + escapeHtml(R.champ) + ' deck'}, skipping banned cards and cards you already have 3 of. They’re a starting point, not a guaranteed winner.</span>
           <div class="dk-sugg-list">${S.list.map(x => `<button class="dk-hit" data-k="${escapeHtml(x.k)}" data-n="${x.n}" onclick="deckAddMany([[this.dataset.k, +this.dataset.n]])">${x.c.img ? `<img src="${escapeHtml(x.c.img)}" alt="" loading="lazy">` : ''}<span>+${x.n} ${escapeHtml(deckDisplayName(x.c))}<small>${escapeHtml(x.why)}</small></span></button>`).join('')}</div>
           ${S.list.length > 1 ? `<button class="dk-btn dk-primary" data-pairs="${escapeHtml(JSON.stringify(S.list.map(x => [x.k, x.n])))}" onclick="deckAddMany(JSON.parse(this.dataset.pairs))">Add all ${S.list.reduce((t, x) => t + x.n, 0)}</button>` : ''}</div>`;
       } else help += `<div class="dk-sugg dk-dim">Riot hasn’t posted lists for this Legend yet. Search above for ${escapeHtml(R.doms.join(' or '))} cards to fill the deck.</div>`;
@@ -8202,7 +8202,8 @@ function cbShowAppSteps(){
 (function cbFooter(){
   // Short footer: Riot notice and credit up front, privacy details folded away.
   // Done here so the website's pasted page updates without re-pasting.
-  const html = `<p class="cbf-line">Made under Riot Games&rsquo; &ldquo;Legal Jibber Jabber&rdquo; policy using assets owned by Riot Games. Not endorsed or sponsored by Riot Games.</p>
+  const html = `<p class="cbf-line">Collection-Bound was created under Riot Games&rsquo; &ldquo;Legal Jibber Jabber&rdquo; policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.</p>
+    <p class="cbf-line">Collection-Bound isn&rsquo;t endorsed by Riot Games and doesn&rsquo;t reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
     <p class="cbf-line">&copy; Unraveling the Rift. Card art and game content belong to Riot Games. Our research and compiled data are our own work, so please credit and link us when sharing, and don&rsquo;t copy or scrape them.</p>
     <details class="cbf-privacy"><summary>Your privacy</summary><ul>
       <li>Your checklist is saved in this browser.</li>
