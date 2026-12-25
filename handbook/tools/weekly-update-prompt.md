@@ -80,3 +80,6 @@ Write two files (they are not committed):
     including any translation you weren't sure about.
 
 The workflow adds the preview link and the merge/close instructions itself.
+
+## Riot policy: no play rates or win rates
+Never publish or keep play rates, win rates, matchup percentages, or per-Legend / per-card player or deck counts (Riot Riftbound developer policy). Record results only: who won, Top 8 placements, and the decklists Riot posts.

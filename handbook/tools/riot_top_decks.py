@@ -126,14 +126,13 @@ PART = {'legend': 'legend', 'champion': 'champion', 'main deck': 'main', 'mainde
 
 
 def parse_deck(name, lines):
-    deck = {'player': name, 'legend': None, 'champion': None, 'rank': None, 'legend_players': None,
+    deck = {'player': name, 'legend': None, 'champion': None, 'rank': None,
             'main': [], 'battlefields': []}
     part = None
     for l in lines:
         low = l.lower()
         m = re.match(r'legend rank:\s*#?\s*(\d+)\s*/\s*(\d+)', low)
-        if m:
-            deck['legend_players'] = int(m.group(2))
+        if m:  # "Legend rank: #x / players" is a play count, which Riot's Riftbound policy doesn't allow keeping
             continue
         m = re.match(r'overall rank(?:ing)?:\s*#?\s*(\d+)', low)
         if m:
@@ -210,7 +209,7 @@ def parse_post(url):
         if key in decks:
             old = decks[key]
             old['top8'] = old['top8'] or k == 'top8'
-            for f in ('rank', 'legend_players'):
+            for f in ('rank',):
                 old[f] = old[f] or d[f]
         else:
             d['top8'] = k == 'top8'
@@ -313,7 +312,7 @@ def build_event(post, legends):
                          f"{len(d['battlefields'])} battlefields).")
         out.append({'player': d['player'], 'legend': d['legend'], 'champion': d['champion'],
                     'top8': d['top8'], 'winner': d is winner, 'overall_rank': d['rank'],
-                    'legend_players': d['legend_players'], 'main': d['main'],
+                    'main': d['main'],
                     'battlefields': d['battlefields'], 'incomplete': incomplete})
     out.sort(key=lambda d: (not d['winner'], not d['top8'], d['overall_rank'] or 10**6))
     if not winner:

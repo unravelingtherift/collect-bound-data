@@ -123,7 +123,7 @@ for d in load(os.path.join(ROOT, 'tracker-data', 'decks.json'))['decks']:
 data = load(DECKS)
 events = sorted(data['events'], key=lambda e: e['published'])
 
-# official China results (handbook/data/china-results.json): Day 1 / Day 2 Legend counts and winners
+# official China results (handbook/data/china-results.json): winners only
 china_path = os.path.join(ROOT, 'handbook', 'data', 'china-results.json')
 china = load(china_path)['events'] if os.path.exists(china_path) else []
 china_wins = {}   # legend -> [china event ids it won] (events that also have decklists are counted there)
@@ -222,13 +222,11 @@ for key, lg in sorted(legends.items(), key=lambda kv: kv[0]):
         continue
     evs = {}
     for e, d in lst:
-        x = evs.setdefault(e['id'], {'e': e['id'], 'top8': 0, 'win': False, 'players': None})
+        x = evs.setdefault(e['id'], {'e': e['id'], 'top8': 0, 'win': False})
         if d['top8']:
             x['top8'] += 1
         if e.get('winner_legend') == key:
             x['win'] = True
-        if d.get('legend_players'):
-            x['players'] = max(x['players'] or 0, d['legend_players'])
     top8_events = [e for e in events if evs.get(e['id'], {}).get('top8')]
     wins = [e for e in events if evs.get(e['id'], {}).get('win')]
     recent_top8 = [e for e in top8_events if e['id'] in recent_ids]
@@ -314,11 +312,11 @@ for key, lg in sorted(legends.items(), key=lambda kv: kv[0]):
     entry['list'] = {'e': e_last['id'], 'cards': deck_cards}
 
     entry.update({
-        'tier': tier, 'axes': axes.get(key), 'decks': len(lst),
+        'tier': tier, 'axes': axes.get(key), 'decks': 1 if lst else 0,  # no counts (play-rate data isn't kept)
         'stats': {k: round(v, 3) for k, v in raw.get(key, {}).items()},
         'events': [evs[e['id']] for e in events if e['id'] in evs],
         'top8': sum(x['top8'] for x in evs.values()), 'wins': [e['id'] for e in wins] + china_wins.get(key, []),
-        'bans': ban_list, 'repl': repl, 'legal': legal_now, 'recent_events': [e['id'] for e in leg_events],
+        'bans': ban_list, 'repl': repl, 'legal': 1 if lst and legal_now == len(lst) else 0, 'recent_events': [e['id'] for e in leg_events],
     })
     out.append(entry)
 
@@ -337,27 +335,17 @@ for e in out:
     e['similar'] = [k for _, k in sorted(cand)[:3]]
 
 by_name = {e['name']: e for e in out}
-for ce in china:
-    for row in ce['legends']:
-        if row['legend'] not in by_name:
-            sys.exit(f"Unknown legend in china-results.json: {row['legend']}")
-        r = {'e': ce['id']}
-        for k in ('players', 'day2', 'pct', 'day2_pct'):
-            if row.get(k) is not None:
-                r[k] = row[k]
-        if ce.get('winner_legend') == row['legend']:
-            r['win'] = True
-        by_name[row['legend']].setdefault('china', []).append(r)
+for ce in china:  # only results (who won) — per-Legend player counts are play rates, which Riot's policy doesn't allow
+    w = ce.get('winner_legend')
+    if w:
+        if w not in by_name:
+            sys.exit(f"Unknown legend in china-results.json: {w}")
+        by_name[w].setdefault('china', []).append({'e': ce['id'], 'win': True})
 
 # China weekly Best-of-1 meta reports and store events (handbook/data/china-weekly.json)
 cw_path = os.path.join(ROOT, 'handbook', 'data', 'china-weekly.json')
 cweek = load(cw_path) if os.path.exists(cw_path) else {'weeks': [], 'store_events': []}
 cweek['weeks'].sort(key=lambda w: w['start'])
-for w in cweek['weeks']:
-    for name, n, pct in w['legends']:
-        if name not in by_name:
-            sys.exit(f"Unknown legend in china-weekly.json: {name}")
-        by_name[name].setdefault('cnw', []).append({'w': w['id'], 'n': n, 'pct': pct})
 for se in cweek['store_events']:
     for role in ('winner', 'second'):
         if se.get(role):
@@ -374,8 +362,7 @@ table = {
     'china': [{'id': c['id'], 'event': c['event'], 'date': c.get('date'), 'iso': c['iso'], 'source': c['source'],
                'total': c['total_players'], 'day2': c.get('day2_size'), 'winner': c.get('winner_legend'),
                'deck_event': c.get('deck_event')} for c in china],
-    'cnweeks': [{'id': w['id'], 'start': w['start'], 'end': w['end'], 'decks': w['decks'],
-                 'top': [x[0] for x in w['legends'][:3]]} for w in cweek['weeks']],
+    'cnweeks': [],
     'cnstore': cweek['store_events'],
     'bans': [{'card': b['name'], 'date': b['date'], 'iso': b['iso']} for b in bans],
     'legends': out,
