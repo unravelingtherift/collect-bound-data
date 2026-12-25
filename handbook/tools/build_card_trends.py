@@ -11,8 +11,10 @@ Everything is counted from official-event decklists, never opinion or prices:
 How it counts:
   - A "set season" runs from one set's English release to the next. Each event belongs to the
     season it was played in.
-  - Play rate = share of a season's lists that run at least one copy of the card.
-  - Rising / falling = play rate this season compared with last season. "This season" is the
+  - (Internally) share of a season's lists that run at least one copy of the card. Only card NAMES
+    are written to the page — no rates, no ranking — because Riot's Riftbound policy doesn't allow
+    publishing or keeping play rates.
+  - "Showing up more" = cards in more of this season's lists than last season's. "This season" is the
     newest season with at least MIN_LISTS lists; until a new set's season has that many, the
     comparison stays on the last two seasons that do.
   - Staples = cards in at least STAPLE_RATE of lists in each of the last STAPLE_SEASONS seasons.
@@ -152,10 +154,10 @@ for k in set(r_now) | set(r_prev):
         continue
     movers.append((b - a, k, a, b))
 
-rising = [entry(k, {'was': round(a * 100), 'now': round(b * 100), 'new': cards[k]['s'] == new_set})
-          for d, k, a, b in sorted(movers, key=lambda x: -x[0]) if d > 0][:TOP_N]
-falling = [entry(k, {'was': round(a * 100), 'now': round(b * 100)})
-           for d, k, a, b in sorted(movers, key=lambda x: x[0]) if d < 0][:TOP_N]
+# Only card names are published (no rates, no ranking): Riot's Riftbound policy doesn't allow publishing play rates.
+rising = sorted([entry(k, {'new': cards[k]['s'] == new_set})
+                 for d, k, a, b in sorted(movers, key=lambda x: -x[0]) if d > 0][:TOP_N], key=lambda x: x['n'])
+falling = []
 
 # staples: steady in each of the last STAPLE_SEASONS ready seasons
 span = ready[-STAPLE_SEASONS:]
@@ -165,15 +167,14 @@ for k in set(per[-1]):
     if k not in cards or k in banned:
         continue
     if all(p.get(k, 0) >= STAPLE_RATE for p in per):
-        staples.append(entry(k, {'by': [round(p.get(k, 0) * 100) for p in per]}))
-staples.sort(key=lambda x: (-x['by'][-1], x['n']))
+        staples.append((-per[-1].get(k, 0), entry(k)))
+staples = sorted([e for _, e in sorted(staples, key=lambda x: (x[0], x[1]['n']))][:16], key=lambda x: x['n'])
 
 table = {
     'built': datetime.date.today().isoformat(),
-    'now': {'name': seasons[now_i]['name'], 'lists': len(seasons[now_i]['lists']), 'events': seasons[now_i]['events']},
-    'prev': {'name': seasons[prev_i]['name'], 'lists': len(seasons[prev_i]['lists']), 'events': seasons[prev_i]['events']},
+    'now': {'name': seasons[now_i]['name'], 'events': seasons[now_i]['events']},
+    'prev': {'name': seasons[prev_i]['name'], 'events': seasons[prev_i]['events']},
     'staplesSeasons': [seasons[i]['name'] for i in span],
-    'staplesLists': sum(len(seasons[i]['lists']) for i in span),
     'rising': rising, 'falling': falling, 'staples': staples[:16],
 }
 
@@ -187,5 +188,4 @@ else:
     html = html.replace(anchor, anchor + '\n' + block, 1)
 with open(HANDBOOK, 'w', encoding='utf-8') as f:
     f.write(html)
-print(f"Card trends: {table['now']['name']} ({table['now']['lists']} lists) vs {table['prev']['name']} "
-      f"({table['prev']['lists']} lists); {len(rising)} rising, {len(falling)} falling, {len(staples)} staples")
+print(f"Card trends: {table['now']['name']} vs {table['prev']['name']}; {len(rising)} cards newly in top decks, {len(staples)} staples")
