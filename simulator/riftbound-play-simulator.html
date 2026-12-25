@@ -6853,7 +6853,7 @@ function finishSetup() {
   var nb = myDeck.battlefields.length;
   var bfPick = lesson && lesson.bfPick ? lesson.bfPick : [setup.bf === 'rnd' ? rnd(nb) : setup.bf, rnd(aiDeck.battlefields.length)];
   var first = lesson && lesson.first != null ? lesson.first : (setup.first === 'rnd' ? rnd(2) : setup.first);
-  if (!lesson) { MODE = 'ai'; ME = 0; newMatch([myDeck, aiDeck], ['You', 'Computer'], false); sbFirst([0], function () { beginGame(first, null, bfPick); }); return; }
+  if (!lesson) { MODE = 'ai'; ME = 0; newMatch([myDeck, aiDeck], ['You', 'Computer'], false); MATCH.again = { first: first, bfPick: bfPick }; sbFirst([0], function () { beginGame(first, null, bfPick); }); return; }
   MATCH = null;
   var o = { decks: [myDeck, aiDeck], defs: DEFS, seed: lesson && lesson.seed != null ? lesson.seed : (Date.now() % 100000), first: first, names: ['You', 'Computer'], runeImg: window.RB_RUNEIMG, bfPick: bfPick };
   if (lesson) { o.stacks = lesson.stacks; o.runeStacks = lesson.runeStacks; }
@@ -7321,6 +7321,7 @@ function showEnd() {
     if (!done) btns = barBtn('Next game', 'nextgame', 'good');
   }
   if (!btns) btns = MODE === 'online' ? '' : barBtn('Play again', 'restart', 'good');
+  if (MODE === 'ai' && MATCH && MATCH.again && !MATCH.bo3) { more += '<p class="rb-why">Want to try something different? Swap cards with your sideboard and play the same matchup again. Each game stands on its own.</p>'; btns = barBtn('Swap cards and play again', 'swapagain', 'good') + barBtn('Play again', 'restart', 'ghost'); }
   root.insertAdjacentHTML('beforeend', '<div class="rb-modal rb-end"><div class="rb-mbox"><h2>' + head + '</h2><p>' + p + '</p>' + more + '<div class="rb-opts">' + btns + barBtn('Back to menu', 'menu', 'ghost') + '</div></div></div>');
 }
 
@@ -7396,6 +7397,7 @@ root.addEventListener('click', function (e) {
   if (a === 'menu') { toMenu(); return; }
   if (a === 'info') { ui.detail = +el.getAttribute('data-uid'); renderSide(); if (window.matchMedia('(max-width:900px)').matches) $('.rb-side').classList.add('open'); return; }
   if (a === 'runeexh' || a === 'runerec') { var ru2 = +el.getAttribute('data-uid'); var rs = a === 'runeexh' ? DO('exhaustRune', ME, ru2) : DO('recycleRune', ME, ru2); if (rs && rs.ok === false) { deny(el, rs.why); return; } render(); coachUpdate(); return; }
+  if (a === 'swapagain') { if (!MATCH || !MATCH.again) return; var ag = MATCH.again; MATCH.game = 1; MATCH.wins = [0, 0]; showSideboard(0, function () { beginGame(ag.first, null, ag.bfPick); }); return; }
   if (a === 'restart' || a === 'restartbtn') { closeModal(); if (MODE === 'online') { toast('To play again online, go back to the menu and make a new game.'); return; } if (MODE === 'local') { var keep = MATCH; startGame(null, 'local'); if (keep) { setup.d0 = keep.reg[0].id; setup.d1 = keep.reg[1].id; setup.n0 = keep.names[0]; setup.n1 = keep.names[1]; setup.bo3 = keep.bo3; renderSetup(); } return; } startGame(lesson); return; }
   if (a === 'coachnext') { coach.i++; coach.start = S.events.length; var ns = coach.steps[coach.i]; if (ns && ns.onStart) ns.onStart(S); coachUpdate(); return; }
   if (a === 'coachclose') { coach = null; renderSide(); applyHl(); return; }
