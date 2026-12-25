@@ -256,9 +256,8 @@ for key, lg in sorted(legends.items(), key=lambda kv: kv[0]):
     for bk, hit in ban_hits.items():
         b = banned[bk]
         ban_list.append({'card': b['name'], 'date': b['date'], 'iso': b['iso'], 'type': b['type'],
-                         'n': len(hit), 'of': len(recent_lst),
                          'champ': b['type'] == 'Champion Unit' and norm(b['name']).startswith(norm(lg['champ']))})
-    ban_list.sort(key=lambda b: (not b['champ'], -b['n'], b['iso'], b['card']))
+    ban_list.sort(key=lambda b: (not b['champ'], b['iso'], b['card']))
     legal_now = sum(1 for _, d in lst if not any(norm(n) in banned for n in names_of(d)))
 
     # replacements: legal cards that fill the same slot in Riot's posted lists
@@ -295,7 +294,7 @@ for key, lg in sorted(legends.items(), key=lambda kv: kv[0]):
                      and norm(c['n']).startswith(norm(lg['champ']))}
         ranked = sorted(score.values(), key=lambda s: (-(3 * s['same'] + s['other']), s['card']['n']))[:3]
         repl[b['card']] = [dict(card_ref(s['card']), ty=s['card']['ty'], en=s['card']['en'],
-                                same=s['same'], other=s['other']) for s in ranked]
+                                src='own' if s['same'] else 'domain' if s['other'] else None) for s in ranked]  # no list counts on the page (Riot policy)
 
     # the most recent Riot list for this legend (for "open in tracker")
     e_last, d_last = sorted(lst, key=lambda ed: (ed[0]['published'], ed[1]['top8'], ed[1]['winner']))[-1]

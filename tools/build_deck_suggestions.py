@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Build tracker-data/deck-suggestions.json for Collection-Bound's Decks tab.
+"""Build tracker-data/deck-card-ideas.json for Collection-Bound's Decks tab.
 
 For each Legend, it lists the main-deck cards Riot's posted tournament lists play
 (from handbook/data/riot-top-decks.json, the same data as the Starter Handbook's
-Legend Finder), with how many lists play each card and the usual number of copies.
+Legend Finder), with the usual number of copies. How many lists play a card is never
+written out: Riot's Riftbound policy doesn't allow publishing or keeping play rates.
 Legends with no tournament lists yet fall back to Riot's own preconstructed decks
 (tracker-data/decks.json). The Decks tab uses this to suggest cards when a deck is
 short of the 40 cards Riot's rules require.
@@ -19,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 TOP = ROOT / 'handbook' / 'data' / 'riot-top-decks.json'
 PRE = ROOT / 'tracker-data' / 'decks.json'
-OUT = ROOT / 'tracker-data' / 'deck-suggestions.json'
+OUT = ROOT / 'tracker-data' / 'deck-card-ideas.json'
 
 
 def norm(s):
@@ -69,11 +70,10 @@ def main():
         'legends': {},
     }
     for key, e in sorted(store.items()):
-        n = e['lists']
         rows = sorted(((name, v[0], round(v[1] / v[0])) for name, v in e['cards'].items()), key=lambda r: (-r[1], -r[2], r[0]))
-        out['legends'][key] = {'champion': e['champion'], 'legend': e['legend'], 'source': e['source'], 'lists': n,
-                               'cards': [[name, lists, copies] for name, lists, copies in rows[:45]],
-                               'battlefields': [[b, k] for b, k in sorted(e['bfs'].items(), key=lambda r: (-r[1], r[0]))[:8]]}
+        out['legends'][key] = {'champion': e['champion'], 'legend': e['legend'], 'source': e['source'],
+                               'cards': [[name, copies] for name, lists, copies in rows[:45]],
+                               'battlefields': [b for b, k in sorted(e['bfs'].items(), key=lambda r: (-r[1], r[0]))[:8]]}
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
     print('Deck suggestions: %d Legends -> %s' % (len(out['legends']), OUT.relative_to(ROOT)))
 

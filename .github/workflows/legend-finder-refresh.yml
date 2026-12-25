@@ -92,7 +92,7 @@ jobs:
                   pr = None
                   branch += '-auto'
           sh('git', 'checkout', '-q', '-B', branch)
-          sh('git', 'add', 'handbook/data/riot-top-decks.json', 'handbook/riftbound-starter-handbook.html', 'tracker-data/deck-suggestions.json')
+          sh('git', 'add', 'handbook/data/riot-top-decks.json', 'handbook/riftbound-starter-handbook.html', 'tracker-data/deck-card-ideas.json')
           sh('git', 'commit', '-qm', f'Legend Finder: new Riot tournament data ({summary})')
           sh('git', 'push', '-q', '-f', 'origin', branch)
 
