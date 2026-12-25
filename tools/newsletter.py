@@ -56,6 +56,11 @@ def parse(path):
     for k in ('subject', 'topic'):
         if not meta.get(k):
             fail('Newsletter file format', f'{path} is missing a "{k}:" line.')
+    # Sign-off rule: emails are signed "Unraveling the Rift" only, never a
+    # personal name (Dec 2026).
+    if re.search(r'^\s*Jessica\b', body, re.M | re.I):
+        fail('Sign-off', f'{path}: sign emails "Unraveling the Rift" only, with no personal name. '
+             'Remove the "Jessica" line.')
     return meta, body.strip()
 
 
@@ -84,6 +89,17 @@ def inline(text):
 # and each p/li/strong, and keep the "light only" color-scheme tags.
 BG, TEXT, MUTED, LINK = '#ffffff', '#1f1f1f', '#666666', '#6a3fc4'
 
+# Logos (newsletter/images). The header banner has its dark background baked
+# into the picture, so it looks the same in light and dark mode. Pictures are
+# served by jsDelivr from this repo: test copies use the pull request's branch,
+# real sends use main.
+IMG_REF = os.environ.get('IMG_REF', '').strip() or 'main'
+IMG_BASE = f'https://cdn.jsdelivr.net/gh/unravelingtherift/collect-bound-data@{IMG_REF}/newsletter/images/'
+SITE = 'https://unravelingtherift.com'
+TRACKER = 'https://unravelingtherift.com/collection-bound/tracker'
+# A heading line that is exactly "**Collection-Bound**" becomes the logo.
+CB_HEADING = re.compile(r'^\*\*\s*Collection-Bound\s*\*\*$', re.I)
+
 
 def to_html(meta, body):
     p = f"style='margin:0 0 14px;line-height:1.55;color:{TEXT}'"
@@ -104,6 +120,13 @@ def to_html(meta, body):
                 items = ''.join(f"<li style='margin:0 0 6px;color:{TEXT}'>{inline(re.sub(r'^\s*[-•*]\s+', '', l))}</li>" for l in group)
                 blocks.append(f"<ul style='margin:0 0 14px;padding-left:22px;line-height:1.5;color:{TEXT}'>{items}</ul>")
             else:
+                if CB_HEADING.match(group[0].strip()):
+                    blocks.append(f"<p style='margin:22px 0 12px;color:{TEXT}'><a href='{TRACKER}' style='color:{TEXT}'>"
+                                  f"<img src='{IMG_BASE}collection-bound.jpg' width='260' alt='Collection-Bound' "
+                                  f"style='display:block;width:260px;max-width:100%;height:auto;border:0'></a></p>")
+                    group = group[1:]
+                    if not group:
+                        continue
                 blocks.append(f"<p {p}>{'<br>'.join(inline(l) for l in group)}</p>")
     preview = meta.get('preview', '')
     preheader = (f"<div style='display:none;max-height:0;overflow:hidden;opacity:0'>{html.escape(preview)}"
@@ -114,7 +137,9 @@ def to_html(meta, body):
               f"<p {foot}>{html.escape(ADDRESS)}</p>"
               f"<p {foot}><a href='{UNSUB}' style='color:{MUTED}'>Unsubscribe</a></p>"
               f"<p {foot}>{html.escape(RIOT)}</p>")
-    card = (f"<div style='font-family:Arial,Helvetica,sans-serif;color:{TEXT};background-color:{BG};"
+    header = (f"<a href='{SITE}' style='color:{TEXT}'><img src='{IMG_BASE}email-header.png' width='600' "
+              f"alt='Unraveling the Rift' style='display:block;width:100%;max-width:600px;height:auto;border:0'></a>")
+    card = (f"{header}<div style='font-family:Arial,Helvetica,sans-serif;color:{TEXT};background-color:{BG};"
             f"font-size:15px;padding:20px'>{''.join(blocks)}{footer}</div>")
     return ("<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'>"
             "<meta name='viewport' content='width=device-width,initial-scale=1'>"

@@ -28,3 +28,6 @@ promos and products, and new Legend Finder data. One short line each.
 Leave out how things were fixed or found: corrected mistakes, data moved between
 versions, picture swaps or cleaner scans, re-tagged events, "pictures are small
 for now", "image coming soon", exact counts and any other behind-the-scenes detail.
+
+Sign every email "Unraveling the Rift" only, never a personal name. The workflow
+stops any test or send that has a "Jessica" line.
