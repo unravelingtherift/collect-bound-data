@@ -505,12 +505,12 @@
       "note": "Season 3 RQ prize ladder; Top 8 and Champion promos not named. Events already covered by the Sydney/Vancouver/Utrecht/Hartford prize wall pages."
     },
     "https://playriftbound.com/ko-kr/news/organizedplay/": {
-      "checked": "2026-12-25",
+      "checked": "2026-12-26",
       "handled": [],
       "note": "Index readable now; all prize articles listed there already checked"
     },
     "https://playriftbound.com/zh-cn/news/": {
-      "checked": "2026-12-25",
+      "checked": "2026-12-26",
       "handled": [],
       "note": "Index readable now; all prize articles listed there already checked",
       "rechecked": "2026-12-16"
@@ -883,6 +883,23 @@
       "event_added": [],
       "research": [],
       "skipped_basic": []
+    },
+    "https://playriftbound.com/en-us/news/announcements/all-eyes-on-utrecht/": {
+      "checked": "2026-12-26",
+      "already_on_tracker": [
+        "Vex Playmat (Top 128)",
+        "Poppy - Defender of the Meek (Top 8 promo)",
+        "Poppy - Defender of the Meek (Champion promo)",
+        "Top 8 Playmat",
+        "Champion Playmat",
+        "Best-Of metal Legends (40)"
+      ],
+      "note": "Placement prizes only; Utrecht prize wall checked 2026-11-25. Read via the no-slash URL from search."
+    },
+    "https://playriftbound.com/ko-kr/news/announcements/riftbound-set-2-3-store-qualifier-update": {
+      "checked": "2026-12-26",
+      "handled": [],
+      "note": "Store qualifiers; only rewards are Korea Major invites and a round 1 bye, no physical prizes."
     }
   },
   "not_read": {
@@ -890,10 +907,9 @@
     "https://playriftbound.com/ko-kr/news/": "fetch blocked 2026-11-25, 2026-11-26",
     "https://riftbound.zone/en/convergence-fest-prize-wall-plated-legends-tickets/": "RC North America prize wall catalog, fetch blocked 2026-11-25",
     "https://uvsgames.com/rq-houston-prizewall/": "fetch blocked 2026-11-26, 2026-12-03",
-    "https://playriftbound.com/en-us/news/announcements/eyes-on-sydney-what-to-know/": "fetch blocked 2026-12-09 (placement prizes; prize wall for that event already checked)",
-    "https://playriftbound.com/en-us/news/announcements/all-eyes-on-hartford/": "fetch blocked 2026-12-09 (placement prizes; prize wall for that event already checked)",
-    "https://playriftbound.com/en-us/news/announcements/all-eyes-on-utrecht/": "fetch blocked 2026-12-09 (placement prizes; prize wall for that event already checked), 2026-12-21",
-    "https://playriftbound.com/en-us/news/announcements/all-eyes-on-vancouver/": "fetch blocked 2026-12-09 (placement prizes; prize wall for that event already checked)",
+    "https://playriftbound.com/en-us/news/announcements/eyes-on-sydney-what-to-know/": "fetch blocked 2026-12-09 (placement prizes; prize wall for that event already checked), 2026-12-26",
+    "https://playriftbound.com/en-us/news/announcements/all-eyes-on-hartford/": "fetch blocked 2026-12-09 (placement prizes; prize wall for that event already checked), 2026-12-26",
+    "https://playriftbound.com/en-us/news/announcements/all-eyes-on-vancouver/": "fetch blocked 2026-12-09 (placement prizes; prize wall for that event already checked), 2026-12-26",
     "https://teamfighttactics.leagueoflegends.com/ko-kr/news/esports/convergence-fest-everything-you-need-to-know/": "fetch blocked 2026-12-09",
     "https://riftbound.zone/en/riftbound-regional-championship-las-vegas-complete-guide/": "Fan site, not official. Read 2026-12-11 only for leads; its RC Las Vegas prize wall playmat claim (K'Sante, Riven, Seraphine) sent to research",
     "https://riftboundop.com/": "fetch not approved 2026-12-11",
@@ -902,7 +918,8 @@
     "http://teamfighttactics.leagueoflegends.com/en-us/news/community/convergence-fest-side-events-and-the-encore-details": "RC North America prize wall info; fetch not approved 2026-12-16, 2026-12-20",
     "https://riftboundop.com/events/regional-championship-north-america/": "fetch not approved 2026-12-20 (checked 2026-12-16)",
     "https://playriftbound.com/en-us/news/organizedplay/": "fetch not approved 2026-12-21",
-    "https://x.com/riftboundop/status/2133741368380105178": "'December 2026 Premier Play Updates' post; X blocks fetching 2026-12-21"
+    "https://x.com/riftboundop/status/2133741368380105178": "'December 2026 Premier Play Updates' post; X blocks fetching 2026-12-21",
+    "Madrid RQ (Feb 2027)": "No official prize page found 2026-12-26 (only fan sites)"
   },
   "research_sheets": {
     "2026-12-11": "https://docs.google.com/spreadsheets/d/1C0LTwRLpmR3dIF7tYYfRB2cYeoCKD6u5RRmp1Vd9sks/edit",
