@@ -64,7 +64,17 @@
 
 <script>
 (function () {
-  var BASE = 'https://cdn.jsdelivr.net/gh/unravelingtherift/collect-bound-data@main/tracker-app/';
+  // The newest tracker is loaded by its exact version (version.txt), so updates never wait for a cache.
+  var REPO = 'unravelingtherift/collect-bound-data', KEY = 'cbSiteVersion', BASE = '';
+  function version() {
+    var ok = /^[0-9a-f]{40}$/, last = 'main';
+    try { if (ok.test(localStorage.getItem(KEY))) last = localStorage.getItem(KEY); } catch (e) {}
+    var ask = fetch('https://raw.githubusercontent.com/' + REPO + '/main/version.txt', { cache: 'no-cache' })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then(function (t) { t = t.trim(); if (!ok.test(t)) throw new Error('version'); try { localStorage.setItem(KEY, t); } catch (e) {} return t; });
+    var wait = new Promise(function (r) { setTimeout(function () { r(last); }, 4000); });
+    return Promise.race([ask, wait]).catch(function () { return last; });
+  }
   var loading = document.getElementById('cb-app-loading');
 
   function fail() {
@@ -76,7 +86,12 @@
     loading.appendChild(b);
   }
 
-  fetch(BASE + 'tracker-markup.html')
+  version().then(function (v) {
+      BASE = 'https://cdn.jsdelivr.net/gh/' + REPO + '@' + v + '/tracker-app/';
+      var css = document.querySelector('link[rel="stylesheet"][href*="/tracker-app/tracker.css"]');
+      if (css && v !== 'main') css.href = BASE + 'tracker.css';
+      return fetch(BASE + 'tracker-markup.html');
+    })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
     .then(function (html) {
       loading.insertAdjacentHTML('afterend', html);

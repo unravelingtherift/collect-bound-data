@@ -23,7 +23,7 @@
       var u = el.src || el.href; if (urls.indexOf(u) < 0) urls.push(u);
     });
     Promise.all(urls.map(function (u) {
-      return text(u, 'force-cache').then(function (had) { return text(u, 'no-cache').then(function (now) { return now !== had; }); }).catch(function () { return false; });
+      return text(u, 'force-cache').then(function (had) { return text(u, 'no-cache').then(function (now) { return now !== had && !(/CB-LOADER/.test(now) && /CB-LOADER/.test(had)); }); }).catch(function () { return false; });
     })).then(function (changed) {
       if (changed.indexOf(true) < 0) return;
       // Never reload during a sign-in, password reset or checkout return.

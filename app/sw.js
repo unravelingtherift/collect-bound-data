@@ -12,7 +12,7 @@
  *   - the tracker code itself (tracker-app/ on jsDelivr): network first, cached copy only
  *     when offline, so merged tracker PRs show up in the app right away.
  */
-const CACHE_VERSION = 'cb-v12';
+const CACHE_VERSION = 'cb-v13';
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const DATA_CACHE = `${CACHE_VERSION}-data`;
 
@@ -62,6 +62,14 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+// Tracker files are loaded by exact version; keep only the newest saved copy of each.
+async function keepNewest(req, copy) {
+  const c = await caches.open(DATA_CACHE);
+  const name = (u) => new URL(u).pathname.replace(/@[^/]+/, '');
+  for (const k of await c.keys()) if (k.url !== req.url && name(k.url) === name(req.url)) await c.delete(k);
+  await c.put(req, copy);
+}
+
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
@@ -96,7 +104,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(req, { cache: 'no-cache' })   // ask jsDelivr, not the phone's own saved copy
         .then((res) => {
-          if (res && res.ok) { const copy = res.clone(); caches.open(DATA_CACHE).then((c) => c.put(req, copy)); }
+          if (res && res.ok) { const copy = res.clone(); keepNewest(req, copy); }
           return res;
         })
         .catch(() => caches.match(req))
