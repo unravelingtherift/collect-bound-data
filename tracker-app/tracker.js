@@ -146,7 +146,14 @@ async function fetchPromoPage(offset, token, extra){
   throw new Error('rate limited');
 }
 
-async function fetchAllPromos(token){
+// One load at a time: the second one reuses the pass from the first instead of running its own human check.
+let promoQueue = Promise.resolve();
+function fetchAllPromos(token){
+  const run = promoQueue.catch(() => {}).then(() => fetchAllPromosNow(token));
+  promoQueue = run;
+  return run;
+}
+async function fetchAllPromosNow(token){
   let pass = cbStoredPass();
   const proof = async fresh => (pass && !fresh) ? { 'x-cb-pass': pass } : (TURNSTILE_SITE_KEY ? { 'x-cb-human': await cbHumanToken() } : {});
   let first;
@@ -199,6 +206,25 @@ function cbClearMemberPromoCaches(){
     });
   }catch(e){}
 }
+// Promo picture links are signed and good for a day. When a fresh list arrives, keep the link this
+// browser already used for the same picture while it's still good, so pictures come from the phone's
+// saved copy instead of all downloading again.
+function cbLinkExpiry(url){
+  try{ return JSON.parse(atob(url.split('token=')[1].split('&')[0].split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).exp * 1000 || 0; }catch(e){ return 0; }
+}
+function cbReusePicLinks(items, old){
+  if(!old || !old.length) return;
+  const was = new Map(old.map(r => [r.id, r])), good = Date.now() + 4 * 3600 * 1000;
+  items.forEach(r => {
+    const o = was.get(r.id); if(!o) return;
+    ['img','pi','ii'].forEach(f => {
+      const a = r[f], b = o[f];
+      if(typeof a !== 'string' || typeof b !== 'string' || a === b || !a.includes('token=')) return;
+      if(a.split('?')[0] === b.split('?')[0] && cbLinkExpiry(b) > good) r[f] = b;
+    });
+  });
+}
+let promosUser; // account the promos on screen were loaded for
 let promosAreFull = false;
 let promoLoadError = ''; // set when the catalog couldn't load: 'human' (visitor check), 'busy' or 'net'
 let promosFromCache = false; // shown from this browser's saved copy; a fresh copy is fetched right after
@@ -206,7 +232,8 @@ let promosFromCache = false; // shown from this browser's saved copy; a fresh co
 async function loadItems(forceFresh){
   const session = await promoSession();
   const userId = session && session.user ? session.user.id : null;
-  const cached = forceFresh ? null : cbReadPromoCache(userId);
+  const saved = cbReadPromoCache(userId);
+  const cached = forceFresh ? null : saved;
   let rawItems;
   promosFromCache = false;
   if(cached && (Date.now() - cached.t) < PROMO_CACHE_TTL_MS){
@@ -217,13 +244,17 @@ async function loadItems(forceFresh){
     try{
       rawItems = await fetchAllPromos(session ? session.access_token : null);
       promosAreFull = !!rawItems.full;
+      cbReusePicLinks(rawItems, saved && saved.items);
       if(rawItems.length) cbWritePromoCache(userId, rawItems);
       promoLoadError = '';
     }catch(e){
       console.error('Failed to load promos', e);
       promoLoadError = e && (e.humanCheck || e.message === 'turnstile') ? 'human' : /rate limited/.test(e && e.message) ? 'busy' : 'net';
-      if(cached){
-        rawItems = cached.items; // offline / server busy: use the last copy
+      if(saved){
+        rawItems = saved.items; // offline, server busy or check not finished: keep showing the last copy
+        promosAreFull = !!saved.full;
+      }else if(ITEMS.length && promosUser === userId){
+        return ITEMS;            // nothing saved in this browser: keep what's on screen
       }else{
         document.getElementById('results').innerHTML =
           '<div class="empty-state">The promo catalog couldn\'t load right now. '
@@ -244,6 +275,7 @@ async function loadItems(forceFresh){
     }
   }catch(e){ /* non-fatal: just keep the original images */ }
 
+  promosUser = userId;
   return rawItems.map(r => ({
     row: r.r,
     status: r.st,
@@ -4906,8 +4938,13 @@ async function reloadPromosForTier(){
   if(promoReloading) return;
   promoReloading = true;
   try{
-    ITEMS = await loadItems(true);
-    renderAll();
+    const next = await loadItems(true);
+    // Nothing new: leave the page alone, so pictures don't blink and nobody loses their place.
+    const same = next === ITEMS || (next.length > 0 && next.length === ITEMS.length && JSON.stringify(next) === JSON.stringify(ITEMS));
+    ITEMS = next;
+    const y = window.scrollY;
+    if(!same || !next.length) renderAll();
+    if(!same && next.length && y > 0 && Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);
     if(typeof refreshExtraTabsIfVisible === 'function') refreshExtraTabsIfVisible();
     if(typeof refreshBinderIfVisible === 'function') refreshBinderIfVisible();
   }catch(e){ console.warn('[Collection-Bound] promo reload failed', e); }
@@ -8997,4 +9034,43 @@ function cbShowAppSteps(){
   }
   function all(){ return TABS.map(t => setup.apply(null, t)).every(Boolean); }
   if(!all()){ let n = 0; const t = setInterval(() => { if(all() || ++n > 20) clearInterval(t); }, 500); }
+})();
+
+/* Keeps returning visitors on the newest code.
+   jsDelivr tells browsers to keep a file for 7 days, so after a merge a phone could run last
+   week's tracker. This asks for the current copy of each of our code files on the page (a tiny
+   "has it changed?" check when nothing is new). If one changed, the saved copy is replaced and
+   the page reloads once, or shows a Refresh bar if the visitor has already started using it. */
+(function () {
+  if (window.__cbKeepFresh || !window.fetch) return;
+  window.__cbKeepFresh = true;
+  var touched = false, KEY = 'cbFreshReload';
+  ['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach(function (e) { window.addEventListener(e, function () { touched = true; }, { passive: true, once: true }); });
+  function text(url, mode) { return fetch(url, { cache: mode, credentials: 'omit' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }); }
+  function bar() {
+    if (document.getElementById('cbFreshBar')) return;
+    var b = document.createElement('div'); b.id = 'cbFreshBar'; b.setAttribute('role', 'status');
+    b.style.cssText = 'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2147483000;display:flex;gap:12px;align-items:center;max-width:92vw;padding:10px 14px;border-radius:12px;background:#1b0d2e;color:#f3f0ff;border:1px solid #ffc94d;font:15px/1.4 Arial,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.5)';
+    b.innerHTML = '<span>This page has been updated.</span><button type="button" style="background:#ffc94d;color:#1b0d2e;border:0;border-radius:8px;padding:8px 14px;font:bold 15px Arial,sans-serif;cursor:pointer">Refresh</button>';
+    b.querySelector('button').onclick = function () { location.reload(); };
+    document.body.appendChild(b);
+  }
+  function check() {
+    var urls = [];
+    document.querySelectorAll('script[src*="/collect-bound-data@main/"],link[rel="stylesheet"][href*="/collect-bound-data@main/"]').forEach(function (el) {
+      var u = el.src || el.href; if (urls.indexOf(u) < 0) urls.push(u);
+    });
+    Promise.all(urls.map(function (u) {
+      return text(u, 'force-cache').then(function (had) { return text(u, 'no-cache').then(function (now) { return now !== had; }); }).catch(function () { return false; });
+    })).then(function (changed) {
+      if (changed.indexOf(true) < 0) return;
+      // Never reload during a sign-in, password reset or checkout return.
+      if (/access_token|refresh_token|type=recovery|[?&]code=|error_description/.test(location.href)) return;
+      var last = 0; try { last = +sessionStorage.getItem(KEY) || 0; } catch (e) { touched = true; }
+      if (touched || Date.now() - last < 10 * 60 * 1000) { bar(); return; }
+      try { sessionStorage.setItem(KEY, String(Date.now())); } catch (e) { bar(); return; }
+      location.reload();
+    });
+  }
+  if (document.readyState === 'complete') setTimeout(check, 300); else window.addEventListener('load', function () { setTimeout(check, 300); });
 })();

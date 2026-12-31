@@ -12,7 +12,7 @@
  *   - the tracker code itself (tracker-app/ on jsDelivr): network first, cached copy only
  *     when offline, so merged tracker PRs show up in the app right away.
  */
-const CACHE_VERSION = 'cb-v11';
+const CACHE_VERSION = 'cb-v12';
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const DATA_CACHE = `${CACHE_VERSION}-data`;
 
@@ -94,7 +94,7 @@ self.addEventListener('fetch', (event) => {
   // Tracker and handbook code: always try for the newest version first.
   if (url.pathname.includes('/tracker-app/') || url.pathname.includes('/handbook/')) {
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: 'no-cache' })   // ask jsDelivr, not the phone's own saved copy
         .then((res) => {
           if (res && res.ok) { const copy = res.clone(); caches.open(DATA_CACHE).then((c) => c.put(req, copy)); }
           return res;
