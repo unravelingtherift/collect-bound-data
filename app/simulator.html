@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Play Simulator · Collection-Bound</title>
+<meta name="theme-color" content="#0e111e">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Collection-Bound">
+<style>
+  html, body { margin: 0; background: #140f24; }
+  #rift-simulator-root { min-height: 100vh; }
+  .cb-sim-msg { text-align: center; padding: 160px 20px; font-family: Georgia, serif; color: #bdb6a4; }
+  .cb-sim-msg button { margin-top: 16px; background: #d4af5f; color: #0e111e; border: 0; border-radius: 6px; padding: 12px 22px; font-size: 1rem; font-weight: bold; }
+  /* During a game the simulator fills the screen. In the app it stays below the top bar,
+     so Tracker, Handbook and Lore are always one tap away. */
+  #rbSim.rb-full { top: var(--cb-appbar-h) !important; height: calc(100vh - var(--cb-appbar-h)) !important; height: calc(100dvh - var(--cb-appbar-h)) !important; }
+</style>
+<script src="/nav.js"></script>
+</head>
+<body>
+<div id="rift-simulator-root"><div class="cb-sim-msg">Loading the Play Simulator…</div></div>
+
+<script>
+/* Same simulator file as the website's Play Simulator page, so every merged
+   simulator PR shows up here too. */
+(function () {
+  var FILE = 'simulator/riftbound-play-simulator.html';
+  var REPO = 'unravelingtherift/collect-bound-data';
+  var root = document.getElementById('rift-simulator-root');
+
+  function get(url) {
+    return fetch(url, { cache: 'no-cache' }).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      return r.text();
+    }).then(function (t) {
+      if (t.indexOf('id="rbSim"') === -1) throw new Error('not the simulator');
+      return t;
+    });
+  }
+
+  function render(html) {
+    // "Back to the Starter Handbook" goes to the app's Handbook tab
+    html = html.split("window.RB_HANDBOOK='https://unravelingtherift.squarespace.com/starter-handbook'").join("window.RB_HANDBOOK='/handbook.html'");
+    var doc = new DOMParser().parseFromString(html, 'text/html');
+    doc.head.querySelectorAll('link[rel="stylesheet"], link[rel="preconnect"], style').forEach(function (n) {
+      document.head.appendChild(document.importNode(n, true));
+    });
+    root.innerHTML = '';
+    Array.prototype.forEach.call(doc.body.childNodes, function (n) {
+      root.appendChild(document.importNode(n, true));
+    });
+    // Copied scripts don't run, so re-create each one in order
+    root.querySelectorAll('script').forEach(function (old) {
+      var s = document.createElement('script');
+      Array.prototype.forEach.call(old.attributes, function (a) { s.setAttribute(a.name, a.value); });
+      s.textContent = old.textContent;
+      old.parentNode.replaceChild(s, old);
+    });
+  }
+
+  function fail() {
+    root.innerHTML = '<div class="cb-sim-msg">The Play Simulator couldn’t load. Check your connection and try again.' +
+      '<br><button onclick="location.reload()">Try again</button></div>';
+  }
+
+  get('https://cdn.jsdelivr.net/gh/' + REPO + '@main/' + FILE)
+    .catch(function () { return get('https://raw.githubusercontent.com/' + REPO + '/main/' + FILE); })
+    .then(render)
+    .catch(fail);
+})();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
+}
+
+// Links that leave the app open in the phone's browser
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('a[href]');
+  if (!a) return;
+  var url; try { url = new URL(a.href, location.href); } catch (_) { return; }
+  if (url.origin !== location.origin && /^https?:$/.test(url.protocol)) { a.target = '_blank'; a.rel = 'noopener'; }
+}, true);
+</script>
+</body>
+</html>

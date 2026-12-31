@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Collection-Bound</title>
+<meta name="theme-color" content="#0e111e">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  html, body { margin: 0; height: 100%; background: #140f24; overflow: hidden; }
+  #cb-site-frame {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    top: calc(var(--cb-appbar-h) + 26px);
+    width: 100%; height: calc(100% - var(--cb-appbar-h) - 26px);
+    border: 0; background: #140f24;
+  }
+  #cb-site-strip {
+    position: fixed; left: 0; right: 0; top: var(--cb-appbar-h); height: 26px; z-index: 80;
+    display: flex; align-items: center; justify-content: flex-end; padding: 0 12px;
+    background: #0e111e; font: 12px Georgia, serif; color: #8f8a7d;
+  }
+  #cb-site-strip a { color: #d4af5f; text-decoration: none; }
+  #cb-repair { position: fixed; left: 0; right: 0; bottom: 0; top: var(--cb-appbar-h);
+    display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; }
+  .cb-repair-box { max-width: 420px; text-align: center; color: #d8d2c2; font: 16px/1.5 Georgia, serif; }
+  .cb-repair-icon { font-size: 44px; margin-bottom: 8px; }
+  .cb-repair-box h1 { font-family: Cinzel, Georgia, serif; color: #f0cd72; font-size: 22px; margin: 0 0 12px; }
+  .cb-repair-box p { margin: 0 0 10px; }
+  .cb-repair-btn { display: inline-block; margin-top: 10px; padding: 11px 18px; border-radius: 8px;
+    background: linear-gradient(#f1d78f,#d9b45a); color: #2a2008; text-decoration: none; font: 700 14px system-ui, sans-serif; }
+</style>
+<script>
+/* Old Lore address (the app can remember it): go to the real Lore tab */
+if (new URLSearchParams(location.search).get('p') !== 'simulator') location.replace('/lore.html');
+</script>
+<script src="/nav.js"></script>
+</head>
+<body>
+<div id="cb-repair">
+  <div class="cb-repair-box">
+    <div class="cb-repair-icon">&#128295;</div>
+    <h1 id="cb-repair-title">Under repair</h1>
+    <p>This section isn&rsquo;t working inside the app right now. We&rsquo;re fixing it and it&rsquo;ll be back soon.</p>
+    <p>You can still use it on the website:</p>
+    <a id="cb-site-open" class="cb-repair-btn" href="#" target="_blank" rel="noopener">Open on the website &#8599;</a>
+  </div>
+</div>
+<script>
+/* Lore Codex and Play Simulator live on the Squarespace site. Until their code is
+   in the repo, the app shows the site's page here, under the app's top bar, so
+   Tracker and Handbook are always one tap away. */
+(function () {
+  var SITE = 'https://www.unravelingtherift.com';
+  var PAGES = {
+    lore: { path: '/lore', title: 'Lore Codex' },
+    simulator: { path: '/riftbound-play-tutorial-simulator', title: 'Play Simulator' }
+  };
+  var key = new URLSearchParams(location.search).get('p');
+  var page = PAGES[key] || PAGES.lore;
+  var url = SITE + page.path;
+  document.title = page.title + ' · Collection-Bound';
+  document.getElementById('cb-repair-title').textContent = page.title + ' is under repair';
+  document.getElementById('cb-site-open').href = url;
+})();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
+}
+</script>
+</body>
+</html>

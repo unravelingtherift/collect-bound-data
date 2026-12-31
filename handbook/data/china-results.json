@@ -1,0 +1,70 @@
+{
+ "_about": "Official China (符文战场, Riot Games + Shining Soul) event results, read from the official results graphics the owner collected as screenshots: event, date, size and the winning Legend. Per-Legend player counts and percentages are not kept (Riot's Riftbound policy doesn't allow publishing or keeping play rates).",
+ "events": [
+  {
+   "id": "cn-s3-beijing-no",
+   "event": "China National Open, Beijing (Season 3)",
+   "season": "S3",
+   "city": "Beijing",
+   "date": "July 2026",
+   "iso": "2026-07-15",
+   "source": "Official 符文战场 (Riftbound China) results graphics",
+   "total_players": 2048,
+   "winner_legend": "Irelia, Blade Dancer",
+   "day2_size": 128,
+   "deck_event": null
+  },
+  {
+   "id": "cn-s4-wuhan-ro",
+   "event": "China Regional Open, Wuhan (Season 4)",
+   "season": "S4",
+   "city": "Wuhan",
+   "date": "Aug 29–30, 2026",
+   "iso": "2026-08-30",
+   "source": "Official 符文战场 (Riftbound China) results graphics",
+   "total_players": 1280,
+   "winner_legend": "Irelia, Blade Dancer",
+   "day2_size": null,
+   "deck_event": null
+  },
+  {
+   "id": "cn-s4-shenyang-ro",
+   "event": "China Regional Open, Shenyang (Season 4)",
+   "season": "S4",
+   "city": "Shenyang",
+   "date": "Sep 12–13, 2026",
+   "iso": "2026-09-13",
+   "source": "Official 符文战场 (Riftbound China) results graphics",
+   "total_players": 1191,
+   "winner_legend": "Akali, Rogue Assassin",
+   "day2_size": 64,
+   "deck_event": null
+  },
+  {
+   "id": "cn-s4-chengdu-no",
+   "event": "China National Open, Chengdu (Season 4)",
+   "season": "S4",
+   "city": "Chengdu",
+   "date": "Oct 9–11, 2026",
+   "iso": "2026-10-11",
+   "source": "Official 符文战场 (Riftbound China) results graphics",
+   "total_players": 1835,
+   "winner_legend": "Azir, Emperor of the Sands",
+   "day2_size": 128,
+   "deck_event": "cn-chengdu-national-open-2026"
+  },
+  {
+   "id": "cn-s5-ningbo-ro",
+   "event": "China Regional Open, Ningbo (Season 5)",
+   "season": "S5",
+   "city": "Ningbo",
+   "date": "November 2026",
+   "iso": "2026-11-22",
+   "source": "Official 符文战场 (Riftbound China) results graphics",
+   "total_players": 1280,
+   "winner_legend": "Kennen, Heart of the Tempest",
+   "day2_size": 64,
+   "deck_event": null
+  }
+ ]
+}

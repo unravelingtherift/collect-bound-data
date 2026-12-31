@@ -1,0 +1,219 @@
+{
+  "_about": "Riot posts already reviewed for the Starter Handbook. The weekly update task only considers posts published after checked_through or not listed below, and adds every post it reviews here (including ones it decided not to use).",
+  "checked_through": "2026-12-23",
+  "posts": [
+    {
+      "url": "https://teamfighttactics.leagueoflegends.com/en-us/news/esports/convergence-fest-everything-you-need-to-know",
+      "published": "2026-12-03",
+      "result": "skipped",
+      "note": "TFT-site attendee guide for Convergence Fest (Las Vegas, Dec 11-13); the page could not be fetched this run. Riftbound Convergence Fest facts (store events, RC NA rules) are already covered from the playriftbound.com posts. No other new posts in en-us, zh-cn, zh-tw, fr-fr or ko-kr listings."
+    },
+    {
+      "url": "https://playriftbound.com/ko-kr/news/announcements/spiritforged-kr-launch-reveal",
+      "published": "2026-11-27",
+      "result": "added",
+      "note": "Korea (regional): Spiritforged launches in Korea Dec 11, 2026 (Korean release table, Korean Standard panel, Legend Finder Korea note, Korea ban note). New keywords already covered globally, not repeated."
+    },
+    {
+      "url": "https://playriftbound.com/ko-kr/news/announcements/riftbound-origin-kr-major-tournament",
+      "published": "2026-11-21",
+      "result": "added",
+      "note": "Korea (regional): official Origin Korea Major details - format, Day 2 cut, full prize ladder, promos, side events, prize wall (Korea spotlight panel; source switched from Kukmin Ilbo to Riot)."
+    },
+    {
+      "url": "https://www.kmib.co.kr/en/article/20261123501711",
+      "published": "2026-11-23",
+      "result": "added",
+      "note": "Not a Riot post (Kukmin Ilbo report of Riot's announcement), sent by the owner: Riftbound Origin Korea Major Dec 5-6 2026 (China, France & Korea > Korea panel)"
+    },
+    {
+      "url": "https://playriftbound.com/en-us/news/organizedplay/regional-championship-na-rules-update",
+      "published": "2026-11-23",
+      "result": "added",
+      "note": "NA RC only: no notes during decklist review, Dec 9 11:59 PM PST decklist deadline and late penalties, concession clarification (Path to Worlds > Regional Championships stages)"
+    },
+    {
+      "url": "https://playriftbound.com/ko-kr/news/announcements/kr-ban-list-nov-14",
+      "published": "2026-11-13",
+      "result": "added",
+      "note": "Korea ban list: no bans from Nov 23 until the Origins season ends, then the March 2026 list once Spiritforged releases in Korea (note under the Ban List)"
+    },
+    {
+      "url": "https://playriftbound.com/ko-kr/news/announcements/errata-nov-2026",
+      "published": "2026-11-06",
+      "result": "added",
+      "note": "Korean edition errata, 21 Origins/Proving Grounds cards (Korean printings flip cards in the Errata section); page updated in place Dec 11 2026 with 2 Spiritforged cards (Yone, Blademaster promo; Called Shot), added to the Spiritforged errata tab on Dec 23"
+    },
+    {
+      "url": "https://playriftbound.com/en-us/news/announcements/radiance-errata-updates/",
+      "published": "2026-10-09",
+      "result": "added",
+      "note": "4 Radiance errata (Forbidden Technique, Elnuk Herd, Last Caress, Neeko) in a new Radiance errata tab"
+    },
+    {
+      "url": "https://playriftbound.com/en-us/news/announcements/vendetta-errata-updates/",
+      "published": "2026-07-23",
+      "result": "already-listed",
+      "note": "All 8 cards were already in the handbook's errata tabs"
+    },
+    {
+      "url": "https://playriftbound.com/en-us/news/announcements/announcing-riftbounds-first-bans/",
+      "published": "2026-03-30",
+      "result": "already-listed",
+      "note": "March 31 bans already in the ban list"
+    },
+    {
+      "url": "https://playriftbound.com/en-us/news/announcements/july-ban-list-updates/",
+      "published": "2026-07-17",
+      "result": "already-listed",
+      "note": "July 24 bans and 2v2 Master Yi already in the ban list"
+    },
+    {
+      "url": "https://playriftbound.com/en-us/news/announcements/september-ban-list-updates-effective-september-18-2026/",
+      "published": "2026-09-15",
+      "result": "already-listed",
+      "note": "September 18 bans already in the ban list"
+    },
+    {
+      "url": "https://playriftbound.com/en-us/news/announcements/celebrate-convergence-fest-at-american-game-stores",
+      "published": "2026-11-16",
+      "result": "added",
+      "note": "Convergence Fest US store events Dec 9-15 with Ionic Spark battlefield promo, Las Vegas Dec 11-13 (roadmap table row)"
+    },
+    {
+      "url": "http://teamfighttactics.leagueoflegends.com/en-us/news/community/convergence-fest-side-events-and-the-encore-details",
+      "published": "2026-11-17",
+      "result": "skipped",
+      "note": "TFT-site post about Convergence Fest side events; not read, Riftbound facts covered by the store-events post"
+    },
+    {
+      "url": "https://playriftbound.com/en-us/news/announcements/radiance-ban-list-updates-effective-november-23-2026",
+      "published": "2026-11-13",
+      "result": "added",
+      "note": "8 cards + 2 battlefields banned from Nov 23 (ban list flip cards, new Radiance tab, notes on regional ban lists and 2027 ban windows, roadmap row)"
+    },
+    {
+      "url": "https://playriftbound.com/en-us/news/organizedplay/best-ofs-for-the-european-championship",
+      "published": "2026-11-11",
+      "result": "skipped",
+      "note": "RC Europe Best-Of decklists and results; handbook doesn't cover event results or decklists"
+    },
+    {
+      "url": "https://playriftbound.com/fr-fr/news/announcements/errata-de-traduction-franaise/",
+      "published": "2026-09-01",
+      "result": "added",
+      "note": "French translation errata, 55 cards up to Déchaînement, last updated Aug 25 2026 (French printings flip cards in the Errata section)"
+    },
+    {
+      "url": "https://playriftbound.com/en-us/news/organizedplay/riftbound-world-showcase",
+      "published": "2026-11-05",
+      "result": "added",
+      "note": "World Showcase moved to Jan 22-23 2027; three-deck format, Legacy legal early, $100k prizing, stream (Path to Worlds > World Championship Showcase stages + roadmap table row)"
+    },
+    {
+      "url": "https://playriftbound.com/en-us/news/announcements/product-drawing-faq/",
+      "published": "2026-11-06",
+      "result": "added",
+      "note": "Same URL re-published as the T1 Player Bundle and Worlds 2026 Drawing FAQ; dates/prices/contents already in handbook, so only the source link label in the drawings note was updated"
+    },
+    {
+      "url": "https://playriftbound.com/en-us/news/organizedplay/all-eyes-on-rc-europe",
+      "published": "2026-10-27",
+      "result": "added",
+      "note": "RC Europe $50,000 cash prizing breakdown and stream coverage (Path to Worlds > Regional Championships); grading note already present"
+    },
+    {
+      "url": "https://youtu.be/egXq3n8UHfE",
+      "published": "2026-10-27",
+      "result": "skipped",
+      "note": "K/DA Behind the Scenes with Fortiche video (marketing)"
+    },
+    {
+      "url": "https://playriftbound.com/en-us/news/organizedplay/riftbound-2027-premier-play",
+      "published": "2026-10-26",
+      "result": "added",
+      "note": "2027 Regionals/Continentals schedule, Ladder Points, ranks, tokens, Top Finish Races, Showdown tiers, regional tours (Rotation section 2027 panels + table); Showcase Jan 23-24 2027 Shanghai, 2027 Worlds invites (Path to Worlds)"
+    },
+    {
+      "url": "https://playriftbound.com/en-us/news/organizedplay/riftbound-2027-local-play",
+      "published": "2026-10-26",
+      "result": "added",
+      "note": "Nexus Cup (per set, prizing), Challenge Series LP/prizes, Summoner Skirmish bye redemption (2027 panels + glossary SS entry)"
+    },
+    {
+      "url": "https://playriftbound.com/en-us/news/organizedplay/radiance-rules-faq-and-clarifications",
+      "published": "2026-10-26",
+      "result": "skipped",
+      "note": "Card-specific Radiance rulings; no rules changes, errata or bans, and the handbook doesn't cover individual card rulings"
+    },
+    {
+      "url": "https://playriftbound.com/en-us/news/announcements/riftbounds-2026-drawings",
+      "published": "2026-10-22",
+      "result": "added",
+      "note": "K/DA Couture Collection, T1 Player Bundle and Worlds 2026 Edition drawing dates, Gift of the Rift price (Types section note + New Releases cards)"
+    },
+    {
+      "url": "https://playriftbound.com/en-us/news/announcements/product-drawing-faq/",
+      "published": "2026-10-21",
+      "result": "added",
+      "note": "How Riot Merch drawings work, K/DA Couture Collection contents (Types section drawings note)"
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=n-53EjaNrdU",
+      "published": "2026-10-21",
+      "result": "skipped",
+      "note": "K/DA Couture Collection video (marketing; facts covered by the drawings posts)"
+    },
+    {
+      "url": "https://playriftbound.com/en-us/news/organizedplay/regional-championships-competitive-integrity-prizing/",
+      "published": "2026-10-15",
+      "result": "added",
+      "note": "Regional Championships prizing, competitive integrity policy, World Championship Showcase"
+    },
+    {
+      "url": "https://playriftbound.com/en-us/news/organizedplay/testing-start-of-game-rules/",
+      "published": "2026-10-15",
+      "result": "added",
+      "note": "Start-of-game rules playtest (Tournament rules section)"
+    },
+    {
+      "url": "https://playriftbound.com/en-us/news/organizedplay/riftbound-premier-play-early-2027-events/",
+      "result": "added",
+      "note": "Organized play changes in 2027 (Rotation section)"
+    },
+    {
+      "url": "https://playriftbound.com/en-us/news/announcements/koreas-rift-opens-on-september-18/",
+      "result": "added",
+      "note": "Korean launch and schedule"
+    },
+    {
+      "url": "https://playriftbound.com/en-us/news/announcements/from-en-garde-to-en-route-our-french-roadmap/",
+      "result": "added",
+      "note": "French roadmap and catch-up schedule"
+    },
+    {
+      "url": "https://playriftbound.com/en-us/news/announcements/january-merch-store-update",
+      "published": "2026-12-14",
+      "result": "added",
+      "note": "Legacy Booster Display Riot Merch drawing for NA & EU (sign-up Jan 6-8 2027, selection Jan 11) — drawings note + timeline"
+    },
+    {
+      "url": "https://playriftbound.com/en-us/news/announcements/best-ofs-for-the-north-american-championship",
+      "published": "2026-12-17",
+      "result": "added",
+      "note": "RC North America result (Turtle/Kennen beat Collin K/Sett 2-1), World Showcase qualification (16 locked, last 8 from Shanghai early Jan), Showcase stream during Legacy Pre-Rift weekend; decklists handled by Legend Finder refresh"
+    },
+    {
+      "url": "https://playriftbound.com/en-us/news/announcements/legacy-preview-season",
+      "published": "2026-12-18",
+      "result": "added",
+      "note": "Legacy preview season dates (Dec 13 Convergence Fest, Jan 4 overview/Dev Drop, daily reveals Jan 5-16, Card Gallery 5pm PT) — Booster changes note + timeline"
+    },
+    {
+      "url": "https://playriftbound.com/ko-kr/news/announcements/riftbound-set-2-3-store-qualifier-update",
+      "published": "2026-12-22",
+      "result": "added",
+      "note": "Korea regional: Set 2-3 Store Qualifier Korea Major round-1 bye trial at 10 stores (China, France & Korea spotlight, Korea panel)"
+    }
+  ]
+}

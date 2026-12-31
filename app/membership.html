@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Membership · Collection-Bound</title>
+<meta name="theme-color" content="#0e111e">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Collection-Bound">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background: linear-gradient(170deg, #1b0d2e 0%, #3a1446 45%, #5b1d55 100%) fixed;
+    color: #f3f0ff; font-family: Georgia, serif;
+  }
+  #cb-mem-wrap { padding: 22px 0 calc(40px + env(safe-area-inset-bottom)); }
+  #cb-mem-wrap h1 {
+    font-family: Cinzel, Georgia, serif; color: #ffc94d; text-align: center;
+    font-size: 24px; letter-spacing: .04em; margin: 4px 16px 18px;
+  }
+  .cb-mem-msg { text-align: center; padding: 120px 20px; color: #f1d3e6; }
+  .cb-mem-msg button { margin-top: 16px; background: #ffc94d; color: #1b0d2e; border: 0; border-radius: 6px; padding: 12px 22px; font-size: 1rem; font-weight: bold; }
+</style>
+<script src="/nav.js"></script>
+</head>
+<body>
+<div id="cb-mem-wrap">
+  <h1>Memberships</h1>
+  <div id="cb-mem-root"><div class="cb-mem-msg">Loading memberships…</div></div>
+</div>
+
+<script>
+/* Same membership table as the website's Membership page (membership/membership-table.html),
+   so every merged change shows up here too. Its join and sign-up buttons point at the
+   website's tracker page; in the app they go to the app's own tracker instead. */
+(function () {
+  var FILE = 'membership/membership-table.html';
+  var REPO = 'unravelingtherift/collect-bound-data';
+  var root = document.getElementById('cb-mem-root');
+
+  function get(url) {
+    return fetch(url, { cache: 'no-cache' }).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      return r.text();
+    }).then(function (t) {
+      if (t.indexOf('id="utr-membership-table"') === -1) throw new Error('not the table');
+      return t;
+    });
+  }
+
+  function render(html) {
+    root.innerHTML = html;
+    root.querySelectorAll('a[href]').forEach(function (a) {
+      var h = a.getAttribute('href');
+      if (h.indexOf('/collection-bound/tracker') === 0) {
+        a.setAttribute('href', '/' + h.slice('/collection-bound/tracker'.length));
+      }
+    });
+  }
+
+  function fail() {
+    root.innerHTML = '<div class="cb-mem-msg">Memberships couldn’t load. Check your connection and try again.' +
+      '<br><button onclick="location.reload()">Try again</button></div>';
+  }
+
+  get('https://cdn.jsdelivr.net/gh/' + REPO + '@main/' + FILE)
+    .catch(function () { return get('https://raw.githubusercontent.com/' + REPO + '/main/' + FILE); })
+    .then(render)
+    .catch(fail);
+})();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
+}
+
+// Links that leave the app (the Stripe billing portal) open in the phone's browser
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('a[href]');
+  if (!a) return;
+  var url; try { url = new URL(a.href, location.href); } catch (_) { return; }
+  if (url.origin !== location.origin && /^https?:$/.test(url.protocol)) { a.target = '_blank'; a.rel = 'noopener'; }
+}, true);
+</script>
+</body>
+</html>

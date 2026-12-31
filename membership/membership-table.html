@@ -1,0 +1,221 @@
+<!-- Unraveling the Rift: membership pricing table. Loaded into the Membership page by membership/squarespace-loader.html. Edit here; the live page updates a few minutes after merging. -->
+<div class="utr-pricing" id="utr-membership-table">
+<style>
+.utr-pricing{
+  --utr-bg:transparent;      /* lets your page gradient show through */
+  --utr-panel:rgba(20,6,30,.32);   /* table rows: dark tint over the gradient */
+  --utr-line:rgba(255,255,255,.12);
+  --utr-text:#f3f0ff;
+  --utr-muted:#f1d3e6;
+  --utr-gold:#ffc94d;        /* Collector Club accent */
+  --utr-pink:#ff9fd2;        /* VIP accent */
+  --utr-check:#6ee7b7;
+  background:rgba(20,6,30,.22);
+  color:var(--utr-text);
+  font-family:inherit;
+  border-radius:20px;
+  padding:28px 0 22px;
+  max-width:1000px;
+  margin:0 auto;
+  box-sizing:border-box;
+}
+.utr-pricing *{box-sizing:border-box}
+.utr-pricing .utr-scroll{
+  overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+  padding:0 16px;
+}
+.utr-pricing table{
+  width:100%;
+  min-width:560px;
+  border-collapse:separate;
+  border-spacing:0;
+  font-size:15px;
+  line-height:1.35;
+  margin:0;
+}
+.utr-pricing th,.utr-pricing td{
+  padding:11px 10px;
+  border-bottom:1px solid var(--utr-line);
+  text-align:center;
+  vertical-align:middle;
+  color:var(--utr-text);
+  background:var(--utr-panel);
+}
+.utr-pricing td:first-child,.utr-pricing th:first-child{
+  text-align:left;
+  position:sticky;left:0;z-index:2;
+  width:34%;
+  font-weight:600;
+}
+/* tier header */
+.utr-pricing thead th{
+  background:var(--utr-bg);
+  border-bottom:0;
+  vertical-align:bottom;
+  padding:6px 8px 14px;
+}
+.utr-pricing .utr-tier{
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  position:relative;
+}
+.utr-pricing .utr-tier{padding-top:34px}
+.utr-pricing .utr-tier img{
+  width:120px !important;height:120px !important;max-width:none !important;object-fit:contain;display:block;margin:0 auto 4px;
+}
+.utr-pricing .utr-name{font-size:15px;font-weight:700;letter-spacing:.2px}
+.utr-pricing .utr-price{font-size:28px;font-weight:800;line-height:1}
+.utr-pricing .utr-price small{font-size:13px;font-weight:600;color:var(--utr-muted)}
+.utr-pricing .utr-yearly{font-size:12px;color:var(--utr-muted);font-weight:500}
+.utr-pricing .utr-flag{
+  position:absolute;top:0;left:50%;transform:translateX(-50%);
+  background:var(--utr-pink);color:#1a0b1f;
+  font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;
+  padding:4px 12px;border-radius:999px;white-space:nowrap;
+  display:flex;align-items:center;gap:6px;line-height:1;
+}
+.utr-pricing .utr-crown{font-size:20px;line-height:1}
+.utr-pricing .utr-club{color:var(--utr-gold)}
+.utr-pricing .utr-vip{color:var(--utr-pink)}
+/* highlighted Club column */
+.utr-pricing tbody td:nth-child(3){background:rgba(20,6,30,.45)}
+/* group rows */
+.utr-pricing .utr-group td{
+  background:var(--utr-bg);
+  color:var(--utr-muted);
+  font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;
+  padding:18px 10px 8px;
+  border-bottom:1px solid var(--utr-line);
+}
+.utr-pricing .utr-yes{color:var(--utr-check);font-weight:800;font-size:17px}
+.utr-pricing .utr-no{color:rgba(255,255,255,.35)}
+.utr-pricing .utr-note{display:block;font-size:12px;color:var(--utr-muted);font-weight:500;margin-top:2px}
+.utr-pricing .utr-lang{font-size:13px;font-weight:600}
+.utr-pricing .utr-txt{font-size:13px;font-weight:600;color:var(--utr-text)}
+/* buttons */
+.utr-pricing .utr-btnrow td{background:var(--utr-bg);border-bottom:0;padding-top:18px}
+.utr-pricing a.utr-btn{
+  display:inline-block;width:100%;max-width:170px;
+  padding:12px 10px;border-radius:999px;
+  font-size:14px;font-weight:800;text-decoration:none !important;
+  border:2px solid transparent;transition:transform .12s ease, filter .12s ease;
+}
+.utr-pricing a.utr-btn:hover{transform:translateY(-1px);filter:brightness(1.08)}
+.utr-pricing a.utr-ghost{border-color:#fff;color:#fff !important;background:transparent}
+.utr-pricing a.utr-gold{background:var(--utr-gold);color:#1a1300 !important}
+.utr-pricing a.utr-pinkbtn{background:var(--utr-pink);color:#1a0b1f !important}
+/* footer bits */
+.utr-pricing .utr-soon{
+  margin:22px 16px 0;padding:14px 16px;border-radius:14px;
+  background:rgba(20,6,30,.3);border:1px dashed rgba(255,255,255,.3);
+  font-size:14px;font-style:italic;color:var(--utr-muted);line-height:1.5;
+}
+.utr-pricing .utr-soon b{color:var(--utr-text);font-style:normal}
+.utr-pricing .utr-freeline{margin:20px 16px 0;text-align:center;font-size:15px;font-weight:600;color:var(--utr-text);line-height:1.45}
+.utr-pricing .utr-manage{text-align:center;font-size:13px;color:var(--utr-muted);margin:16px 16px 0}
+.utr-pricing .utr-manage a{color:var(--utr-text) !important}
+
+/* phones: everything fits on one screen, no swiping */
+.utr-pricing .utr-short{display:none}
+.utr-pricing [data-short]::after{content:attr(data-short);display:none}
+@media (max-width:640px){
+  .utr-pricing{border-radius:14px;padding:18px 0 16px}
+  .utr-pricing .utr-scroll{padding:0 4px}
+  .utr-pricing table{min-width:0;table-layout:fixed;font-size:12.5px}
+  .utr-pricing th,.utr-pricing td{padding:9px 3px}
+  .utr-pricing td:first-child,.utr-pricing th:first-child{width:34%;padding-left:8px;position:static}
+  .utr-pricing .utr-tier{gap:2px}
+  .utr-pricing .utr-tier{padding-top:26px}
+  .utr-pricing .utr-tier img{width:58px !important;height:58px !important}
+  .utr-pricing .utr-crown{font-size:15px}
+  .utr-pricing .utr-name{font-size:12px;line-height:1.15}
+  .utr-pricing .utr-price{font-size:20px}
+  .utr-pricing .utr-price small{font-size:11px}
+  .utr-pricing .utr-yearly{font-size:10px;line-height:1.2}
+  .utr-pricing .utr-note{font-size:10px;line-height:1.2}
+  .utr-pricing .utr-lang,.utr-pricing .utr-txt{font-size:10.5px;line-height:1.25}
+  .utr-pricing .utr-group td{padding:14px 8px 6px;font-size:11px}
+  .utr-pricing a.utr-btn{font-size:12.5px;padding:10px 4px}
+  .utr-pricing .utr-long{display:none}
+  .utr-pricing .utr-short{display:inline}
+  .utr-pricing [data-short]::after{display:inline}
+    .utr-pricing .utr-flag{font-size:10px;padding:3px 7px;gap:3px}
+  .utr-pricing .utr-soon{margin:18px 8px 0;font-size:13px}
+}
+</style>
+
+<div class="utr-scroll">
+<table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>
+        <div class="utr-tier">
+          <img src="https://cdn.jsdelivr.net/gh/unravelingtherift/collect-bound-data@main/membership/images/poro.webp" alt="Poro" loading="lazy">
+          <span class="utr-name">Free Viewer</span>
+          <span class="utr-price">$0</span>
+          <span class="utr-yearly">forever</span>
+        </div>
+      </th>
+      <th>
+        <div class="utr-tier">
+          <img src="https://cdn.jsdelivr.net/gh/unravelingtherift/collect-bound-data@main/membership/images/teemo.webp" alt="Teemo thumbs up" loading="lazy">
+          <span class="utr-name utr-club">Collector Club</span>
+          <span class="utr-price">$5<small>/mo</small></span>
+          <span class="utr-yearly">or $50/yr<span class="utr-long"> (2 months free)</span></span>
+        </div>
+      </th>
+      <th>
+        <div class="utr-tier">
+          <span class="utr-flag" data-short="VIP"><span class="utr-crown" aria-hidden="true">👑</span><span class="utr-long">Full market data</span></span>
+          <img src="https://cdn.jsdelivr.net/gh/unravelingtherift/collect-bound-data@main/membership/images/ahri.webp" alt="Star Guardian Ahri" loading="lazy">
+          <span class="utr-name utr-vip">VIP Collector</span>
+          <span class="utr-price">$12<small>/mo</small></span>
+          <span class="utr-yearly">or $120/yr<span class="utr-long"> (2 months free)</span></span>
+        </div>
+      </th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr class="utr-group"><td colspan="4">Free for everyone</td></tr>
+    <tr><td>Full Lore Codex<span class="utr-note">regions, music &amp; new lore chapters yet to be discovered</span></td><td class="utr-yes">✓</td><td class="utr-yes">✓</td><td class="utr-yes">✓</td></tr>
+    <tr><td>Play Tutorial Simulator<span class="utr-note">full access</span></td><td class="utr-yes">✓</td><td class="utr-yes">✓</td><td class="utr-yes">✓</td></tr>
+    <tr><td>Starter Handbook<span class="utr-note">the whole thing</span></td><td class="utr-yes">✓</td><td class="utr-yes">✓</td><td class="utr-yes">✓</td></tr>
+
+    <tr class="utr-group"><td colspan="4">Collection-Bound tracker</td></tr>
+    <tr><td>Private binder</td><td class="utr-txt">Up to 75 items</td><td><b>Unlimited</b></td><td><b>Unlimited</b></td></tr>
+    <tr><td>Card Sets &amp; Products<span class="utr-note">in English, 中文, FR, KO</span></td><td class="utr-yes">✓</td><td class="utr-yes">✓</td><td class="utr-yes">✓</td></tr>
+    <tr><td>Today’s card prices + where-to-buy links<span class="utr-note">all four languages, plus the Europe price</span></td><td class="utr-yes">✓</td><td class="utr-yes">✓</td><td class="utr-yes">✓</td></tr>
+    <tr><td>Binder value</td><td class="utr-txt">English estimate</td><td class="utr-txt">Every language + weekly change</td><td class="utr-txt">Full breakdown</td></tr>
+    <tr><td>Promo &amp; collectible details and tracking</td><td class="utr-txt">Tracking only</td><td class="utr-yes">✓</td><td class="utr-yes">✓</td></tr>
+    <tr><td>Import your collection<span class="utr-note">from a CSV spreadsheet</span></td><td class="utr-yes">✓</td><td class="utr-yes">✓</td><td class="utr-yes">✓</td></tr>
+    <tr><td>Card scanner &amp; wishlist</td><td class="utr-yes">✓</td><td class="utr-yes">✓</td><td class="utr-yes">✓</td></tr>
+    <tr><td>Custom checklists, back up &amp; export</td><td class="utr-no">—</td><td class="utr-yes">✓</td><td class="utr-yes">✓</td></tr>
+    <tr><td>Deck builder</td><td class="utr-txt">Up to 3 decks</td><td class="utr-txt">15 decks + missing-card warnings</td><td><b>Unlimited</b></td></tr>
+    <tr><td>Share a deck with a link</td><td class="utr-no">—</td><td class="utr-yes">✓</td><td class="utr-yes">✓</td></tr>
+    <tr><td>Deck shopping list</td><td class="utr-no">—</td><td class="utr-yes">✓</td><td><span class="utr-yes">✓</span><span class="utr-note">+ cheapest language</span></td></tr>
+    <tr><td>Price history charts</td><td class="utr-no">—</td><td><span class="utr-yes">✓</span><span class="utr-note">English, back to June 2025</span></td><td><span class="utr-yes">✓</span><span class="utr-note">every language</span></td></tr>
+
+    <tr class="utr-group"><td colspan="4">VIP market data</td></tr>
+    <tr><td>Price trends for every language<span class="utr-note">side by side</span></td><td class="utr-no">—</td><td class="utr-no">—</td><td class="utr-yes">✓</td></tr>
+    <tr><td>Cheapest language to buy each card in</td><td class="utr-no">—</td><td class="utr-no">—</td><td class="utr-yes">✓</td></tr>
+    <tr><td>Weekly market movers</td><td class="utr-no">—</td><td class="utr-no">—</td><td><span class="utr-yes">✓</span><span class="utr-note">biggest jumps &amp; drops</span></td></tr>
+    <tr><td>Value over time + most valuable items</td><td class="utr-no">—</td><td class="utr-no">—</td><td class="utr-yes">✓</td></tr>
+    <tr><td>Promo &amp; collectible values</td><td class="utr-no">—</td><td class="utr-no">—</td><td><span class="utr-yes">✓</span><span class="utr-note">as promos are linked</span></td></tr>
+    <tr><td>Import cost &amp; margin calculator<span class="utr-note">shipping, fees &amp; duty</span></td><td class="utr-no">—</td><td class="utr-no">—</td><td class="utr-yes">✓</td></tr>
+    <tr><td>Share your binder with a link<span class="utr-note">view only</span></td><td class="utr-no">—</td><td class="utr-no">—</td><td class="utr-yes">✓</td></tr>
+
+    <tr class="utr-btnrow">
+      <td></td>
+      <td><a class="utr-btn utr-ghost" href="/collection-bound/tracker?from=membership-table#signup" data-short="Free"><span class="utr-long">Sign Up Free</span></a></td>
+      <td><a class="utr-btn utr-gold" href="/collection-bound/tracker?from=membership-table#join-club" data-short="Join"><span class="utr-long">Join the Club</span></a></td>
+      <td><a class="utr-btn utr-pinkbtn" href="/collection-bound/tracker?from=membership-table#join-vip">Go VIP</a></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<p class="utr-freeline">Today’s card prices are free for everyone, in all four languages. Membership is for your binder value, history and market tools.</p>
+
+<p class="utr-manage">Already a member? <a href="https://billing.stripe.com/p/login/fZubITfHRc2z1P91QpgUM00">Manage or cancel your membership</a></p>
+</div>

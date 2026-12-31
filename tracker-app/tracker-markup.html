@@ -1,0 +1,379 @@
+<div class="app-root" id="collectBoundApp">
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="brand">
+        <h1><img class="brand-logo" src="https://cdn.jsdelivr.net/gh/unravelingtherift/collect-bound-data@main/branding/collection-bound-logo.png" alt="Collection-Bound"></h1>
+        <div class="sub">Track cards, promos &amp; limited-edition collectibles<br>in English, Chinese, French and Korean.</div>
+      </div>
+      <div class="hero-actions">
+        <div class="app-soon app-get"><button type="button" class="app-get-btn" onclick="cbShowAppSteps()">Get the app</button><div class="app-get-note">Free to install from your browser</div></div>
+        <a class="join-chase-btn" id="joinChaseBtn" href="#" role="button">Join the Chase! &rarr;</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="mc-overlay" id="passwordReset" hidden>
+    <div class="mc-box pr-box" role="dialog" aria-modal="true" aria-labelledby="prTitle">
+      <h2 class="mc-title" id="prTitle">Choose a new password</h2>
+      <p class="mc-note">Enter a new password for your Collection-Bound account.</p>
+      <input class="pr-input" type="password" id="prPassword" placeholder="New password" autocomplete="new-password" />
+      <input class="pr-input" type="password" id="prPassword2" placeholder="Repeat new password" autocomplete="new-password" />
+      <p class="pr-msg" id="prMessage"></p>
+      <button class="mc-signin" id="prSave" type="button">Save new password</button>
+    </div>
+  </div>
+
+  <div class="mc-overlay" id="membershipChooser" hidden>
+    <div class="mc-box" role="dialog" aria-modal="true" aria-labelledby="mcTitle">
+      <button class="mc-close" id="mcClose" type="button" aria-label="Close">&times;</button>
+      <h2 class="mc-title" id="mcTitle">Join the Chase</h2>
+      <p class="mc-note" id="mcNote"></p>
+      <div class="mc-billing" id="mcBilling" role="group" aria-label="Billing period">
+        <button type="button" class="mc-bill-btn mc-bill-on" data-billing="month">Monthly</button>
+        <button type="button" class="mc-bill-btn" data-billing="year">Yearly <span class="mc-save">2 months free</span></button>
+      </div>
+      <div class="mc-tiers" id="mcTiers">
+        <div class="mc-tier" data-tier="tier1">
+          <div class="mc-tier-name">Collector Club</div>
+          <div class="mc-tier-price"><b class="mc-amt">$5.00</b> <span class="mc-per">/ month</span></div>
+          <div class="mc-tier-sub"></div>
+          <div class="mc-tier-desc">Unlimited private binder, custom checklists, binder value in all four languages with the weekly change, price history charts, and a priced shopping list for your decks.</div>
+          <button class="mc-buy" type="button" data-tier="tier1">Choose Collector Club</button>
+        </div>
+        <div class="mc-tier mc-tier-vip" data-tier="tier2">
+          <div class="mc-tier-name">VIP Collector</div>
+          <div class="mc-tier-price"><b class="mc-amt">$15.00</b> <span class="mc-per">/ month</span></div>
+          <div class="mc-tier-sub"></div>
+          <div class="mc-tier-desc">Everything in the Club, plus value over time, weekly market movers, price trends in every language side by side, the cheapest language to buy each card in, an import cost and margin calculator, and a link to share your binder.</div>
+          <button class="mc-buy" type="button" data-tier="tier2">Choose VIP Collector</button>
+        </div>
+      </div>
+      <button class="mc-signin" id="mcSignin" type="button" hidden>Log in or sign up &rarr;</button>
+      <button class="mc-signin" id="mcManage" type="button" hidden>Manage membership &rarr;</button>
+      <p class="mc-fine">Prices are in USD and sales tax is added at checkout. Yearly plans are billed once a year. Checkout opens on Stripe's secure payment page in a new tab. Your membership activates on this account as soon as payment goes through.</p>
+    </div>
+  </div>
+
+  <div class="locale-bar" id="localeBar">
+    <div class="locale-bar-inner">
+      <label class="locale-field"><span id="cardLangLabel">Card language</span>
+        <select id="cardLangSelect" aria-labelledby="cardLangLabel">
+          <option value="">All languages</option>
+        </select>
+      </label>
+    </div>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab-btn active" id="tabPromoBtn" type="button">Promos &amp; Collectibles</button>
+    <button class="tab-btn" id="tabSetBtn" type="button">Card Sets</button>
+    <button class="tab-btn" id="tabProductBtn" type="button">Products</button>
+    <button class="tab-btn" id="tabCollabBtn" type="button">Collab Groups <span class="tab-new" data-new-until="2026-11-15">NEW</span></button>
+    <button class="tab-btn" id="tabPoroBtn" type="button">Poros <span class="tab-new" data-new-until="2026-11-15">NEW</span></button>
+    <button class="tab-btn" id="tabEventsBtn" type="button">Events <span class="tab-new" data-new-until="2027-02-28">NEW</span></button>
+    <button class="tab-btn" id="tabMoversBtn" type="button">Market Movers <span class="tab-new" data-new-until="2026-11-30">NEW</span></button>
+    <button class="tab-btn" id="tabBinderBtn" type="button">My Binder</button>
+  </div>
+
+  <div class="growth-note">
+    <div class="growth-note-inner">
+      <span class="growth-note-icon">&#10024;</span>
+      <span class="growth-note-text">New sets, promos and collectibles get added all the time, so check back now and then.</span>
+    </div>
+  </div>
+
+  <div class="auth-bar" id="authBar">
+    <div class="auth-bar-inner">
+      <div id="authLoggedOut" class="auth-row">
+        <span class="auth-label">Sync your binder across devices:</span>
+        <input type="email" id="authEmail" placeholder="Email" autocomplete="email" />
+        <span class="pw-wrap">
+          <input type="password" id="authPassword" placeholder="Password" autocomplete="current-password" />
+          <button type="button" class="pw-toggle" id="authPwToggle" aria-controls="authPassword" aria-pressed="false" hidden>Show</button>
+        </span>
+        <button class="reset-btn auth-btn" id="authLoginBtn" type="button">Log In</button>
+        <button class="reset-btn auth-btn" id="authSignupBtn" type="button">Sign Up</button>
+        <span class="auth-usage" id="authUsage"></span>
+        <button class="auth-forgot" id="authForgotBtn" type="button">Forgot password?</button>
+        <span class="auth-message" id="authMessage"></span>
+        <div class="auth-captcha" id="authCaptcha"></div>
+      </div>
+      <div id="authLoggedIn" class="auth-row" style="display:none;">
+        <span class="auth-label">Signed in as <strong id="authUserEmail"></strong> <span class="auth-tier-badge" id="authTierBadge">Free</span> <span class="founding-badge" id="authFoundingBadge" hidden title="Joined during the 2026 holiday launch">&#9733; Founding Member</span></span>
+        <span class="auth-usage" id="authUsageLoggedIn"></span>
+        <span class="auth-sync-status" id="authSyncStatus"></span>
+        <button class="reset-btn auth-btn" id="authLogoutBtn" type="button">Log Out</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="gatedContent">
+  <input type="file" id="importFileInput" accept=".json,.csv,.tsv,.txt,application/json,text/csv,text/tab-separated-values" style="display:none;" />
+
+  <div id="promoPanel">
+    <div class="panel-layout">
+      <aside class="side-panel">
+        <div class="search-wrap">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="searchInput" placeholder="Search by name, event, set..." />
+        </div>
+        <div class="filter-row">
+          <select id="statusFilter"><option value="">All statuses</option></select>
+          <select id="categoryFilter"><option value="">All categories</option></select>
+          <select id="languageFilter"><option value="">All languages</option></select>
+          <select id="rarityFilter"><option value="">All rarities</option></select>
+          <select id="domainFilter"><option value="">All domains</option></select>
+          <select id="promoSetFilter"><option value="">All sets</option></select>
+          <select id="eventFilter"><option value="">All events</option></select>
+          <select id="deckFilter" aria-label="Product contents"><option value="">All products</option></select>
+          <select id="sortSelect">
+            <option value="row">Sort: Checklist order</option>
+            <option value="name">Sort: Name A-Z</option>
+            <option value="status">Sort: Status</option>
+          </select>
+          <div class="view-toggle">
+            <button id="gridBtn" class="active">Grid</button>
+            <button id="listBtn">List</button>
+          </div>
+          <button class="reset-btn" id="resetBtn">Reset filters</button>
+          <button class="reset-btn mark-all-btn" id="markAllBtn">Mark All as HAVE</button>
+          <button class="reset-btn import-btn" id="importBtn1" type="button">Import Collection</button>
+          <button class="reset-btn export-btn" id="exportBtn1" type="button">Export Collection &#128274;</button>
+        </div>
+        <div class="stats" id="statsBar"></div>
+      </aside>
+
+      <main class="panel-main">
+        <div class="set-note-bar" id="promoSetNote" hidden></div>
+        <div class="lang-filter-bar" id="promoLangBar" hidden></div>
+        <div id="results"><div class="empty-state">Loading collection…</div></div>
+      </main>
+    </div>
+  </div>
+
+  <div id="setPanel" style="display:none;">
+    <div class="panel-layout">
+      <aside class="side-panel">
+        <div class="search-wrap">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="setSearchInput" placeholder="Search by card name, tag..." />
+        </div>
+        <div class="filter-row">
+          <select id="setSetFilter"><option value="">All sets</option></select>
+          <select id="setLanguageFilter"><option value="">All languages</option></select>
+          <select id="setTypeFilter"><option value="">All types</option></select>
+          <select id="setRarityFilter"><option value="">All rarities</option></select>
+          <select id="setDomainFilter"><option value="">All domains</option></select>
+          <select id="setOwnFilter" aria-label="Have or need">
+            <option value="">Have &amp; need</option>
+            <option value="have">Have only</option>
+            <option value="need">Don't have</option>
+          </select>
+          <select id="setPrintingFilter">
+            <option value="">All printings</option>
+            <option value="foilOnly">Foil-only cards</option>
+            <option value="normalFoil">Normal + Foil</option>
+          </select>
+          <select id="setSortSelect">
+            <option value="row">Sort: Card number (whole set)</option>
+            <option value="type">Sort: Group by card type</option>
+            <option value="name">Sort: Name A-Z</option>
+          </select>
+          <div class="view-toggle">
+            <button id="setGridBtn" class="active">Grid</button>
+            <button id="setListBtn">List</button>
+          </div>
+          <button class="reset-btn" id="setResetBtn">Reset filters</button>
+          <button class="reset-btn mark-all-btn" id="setMarkAllBtn">Mark All as HAVE</button>
+          <button class="reset-btn import-btn" id="importBtn2" type="button">Import Collection</button>
+          <button class="reset-btn export-btn" id="exportBtn2" type="button">Export Collection &#128274;</button>
+        </div>
+        <div class="stats" id="setStatsBar"></div>
+      </aside>
+
+      <main class="panel-main">
+        <div class="lang-filter-bar" id="setLangBar" hidden></div>
+        <div id="setResults"><div class="empty-state">Loading collection…</div></div>
+      </main>
+    </div>
+  </div>
+
+  <div id="productPanel" style="display:none;">
+    <div class="merch-disclaimer" role="note">
+      <div class="merch-disclaimer-title"><span aria-hidden="true">&#9888;&#65039;</span> Sealed TCG product only</div>
+      <p>This tab lists sealed <strong>Riftbound TCG</strong> product only &mdash; booster displays, packs, decks, cases and bundles. It does <strong>not</strong> include other Riot merchandise such as apparel, figures, plushies or accessories. For those, visit Riot&rsquo;s official stores:</p>
+      <div class="merch-links" id="merchLinks"></div>
+      <p class="merch-nocommission">These are plain links to Riot&rsquo;s official stores, shared for convenience. Unraveling the Rift is not affiliated with Riot Games and earns <strong>no commission or referral fee</strong> from them.</p>
+      <div class="merch-legend">
+        <span><b>Coming soon</b> announced, details not available yet</span>
+        <span><b>Image pending</b> details are current, photo coming later</span>
+      </div>
+    </div>
+    <div class="panel-layout">
+      <aside class="side-panel">
+        <div class="search-wrap">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="productSearchInput" placeholder="Search by product, set, contents..." />
+        </div>
+        <div class="filter-row">
+          <select id="productSetFilter"><option value="">All sets</option></select>
+          <select id="productTypeFilter"><option value="">All product types</option></select>
+          <select id="productLanguageFilter"><option value="">All languages</option></select>
+          <select id="productSortSelect">
+            <option value="row">Sort: Checklist order</option>
+            <option value="name">Sort: Name A-Z</option>
+            <option value="status">Sort: Status</option>
+          </select>
+          <div class="view-toggle">
+            <button id="productGridBtn" class="active">Grid</button>
+            <button id="productListBtn">List</button>
+          </div>
+          <button class="reset-btn" id="productResetBtn">Reset filters</button>
+          <button class="reset-btn mark-all-btn" id="productMarkAllBtn">Mark All as HAVE</button>
+          <button class="reset-btn import-btn" id="importBtn3" type="button">Import Collection</button>
+          <button class="reset-btn export-btn" id="exportBtn3" type="button">Export Collection &#128274;</button>
+        </div>
+        <div class="stats" id="productStatsBar"></div>
+      </aside>
+
+      <main class="panel-main">
+        <div class="lang-filter-bar" id="productLangBar" hidden></div>
+        <div id="productResults"><div class="empty-state">Loading products…</div></div>
+      </main>
+    </div>
+  </div>
+
+  <div id="collabPanel" style="display:none;">
+    <div class="panel-layout">
+      <aside class="side-panel">
+        <div class="stats" id="collabStatsBar"></div>
+        <div class="search-wrap">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="collabSearchInput" placeholder="Search by card name..." />
+        </div>
+        <div class="filter-row">
+          <select id="collabGroupFilter"><option value="">All collab groups</option></select>
+          <select id="collabLangFilter" aria-label="Card language"></select>
+          <select id="collabOwnFilter" aria-label="Have or need">
+            <option value="">Have &amp; need</option><option value="HAVE">Have</option><option value="NEED">Need</option>
+          </select>
+        </div>
+        <div class="binder-note">Cards you mark here count everywhere: Card Sets and My Binder update too.</div>
+      </aside>
+      <main class="panel-main">
+        <div class="xtab-intro">
+          <div class="xtab-title">Collab Groups</div>
+          <p>Cards that belong together: collaborations with other Riot games, and Overnumber art that joins into one bigger scene when placed side by side.</p>
+        </div>
+        <div id="collabResults"><div class="empty-state">Loading collab groups…</div></div>
+      </main>
+    </div>
+  </div>
+
+  <div id="poroPanel" style="display:none;">
+    <div class="panel-layout">
+      <aside class="side-panel">
+        <div class="stats" id="poroStatsBar"></div>
+        <div class="search-wrap">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="poroSearchInput" placeholder="Search poros..." />
+        </div>
+        <div class="filter-row">
+          <select id="poroKindFilter" aria-label="What to show">
+            <option value="">Cards + promos &amp; collectibles</option><option value="card">Set cards only</option><option value="promo">Promos &amp; collectibles only</option>
+          </select>
+          <select id="poroLangFilter" aria-label="Card language"></select>
+          <select id="poroOwnFilter" aria-label="Have or need">
+            <option value="">Have &amp; need</option><option value="HAVE">Have</option><option value="NEED">Need</option>
+          </select>
+        </div>
+        <div class="binder-note">Every card with Poro in its name or traits, plus poro promos and collectibles. New sets are added automatically.</div>
+      </aside>
+      <main class="panel-main">
+        <div class="xtab-intro">
+          <div class="xtab-title">The Poro Collection</div>
+          <p>Every poro in Riftbound in one place: set cards, Nexus Night promos, event coins and poro plushes.</p>
+        </div>
+        <div id="poroResults"><div class="empty-state">Loading poros…</div></div>
+      </main>
+    </div>
+  </div>
+
+  <div id="eventsPanel" style="display:none;">
+    <div class="panel-layout">
+      <aside class="side-panel">
+        <div class="search-wrap">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="eventsSearchInput" placeholder="Search events or cities..." />
+        </div>
+        <div class="filter-row">
+          <select id="eventsWhenFilter" aria-label="Upcoming or past">
+            <option value="upcoming">Upcoming &amp; happening now</option><option value="mine">★ My saved events</option><option value="past">Past events</option><option value="all">All dates</option>
+          </select>
+          <select id="eventsRegionFilter" aria-label="Region"></select>
+          <select id="eventsCountryFilter" aria-label="Country"></select>
+          <select id="eventsYearFilter" aria-label="Year"></select>
+        </div>
+        <div class="binder-note">Official dates only, from Riot and the official publishers in each region. Dates can still change, so check the source link before you travel.</div>
+      </aside>
+      <main class="panel-main">
+        <div class="xtab-intro">
+          <div class="xtab-title">Riftbound Events</div>
+          <p>Big tournaments, Showdown Series events, set releases and drawings around the world, in English, Chinese, French and Korean regions. Local store events like Nexus Nights are on PlayRiftbound.com.</p>
+        </div>
+        <div id="eventsResults"><div class="empty-state">Loading events…</div></div>
+      </main>
+    </div>
+  </div>
+
+  <div id="moversPanel" style="display:none;">
+    <div class="panel-layout movers-layout">
+      <main class="panel-main">
+        <div class="xtab-intro">
+          <div class="xtab-title">&#128200; Market Movers <span class="card-value-vip-tag">VIP</span></div>
+          <p>The Riftbound cards whose price moved the most. Tap a card to see its full price history.</p>
+        </div>
+        <div id="moversResults"></div>
+      </main>
+    </div>
+  </div>
+
+  <div id="binderPanel" style="display:none;">
+    <div class="panel-layout">
+      <aside class="side-panel">
+        <div class="binder-founding" id="binderFoundingBadge" hidden><span class="founding-badge">&#9733; Founding Member</span><small>Here since the very first season of Collection-Bound.</small></div>
+        <div class="stats" id="binderStatsBar"></div>
+        <div class="search-wrap">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="binderSearchInput" placeholder="Search your collection..." />
+        </div>
+        <div class="filter-row">
+          <select id="binderKindFilter">
+            <option value="">Everything</option>
+            <option value="promo">Promos &amp; Collectibles only</option>
+            <option value="card">Card Sets only</option>
+            <option value="product">Products only</option>
+          </select>
+        </div>
+        <div class="binder-note">Everything here is pulled live from what you've checked off as HAVE across the Promos, Card Sets and Products tabs.</div>
+      </aside>
+
+      <main class="panel-main">
+        <div id="binderSetDone"></div>
+        <div id="binderValueBox"></div>
+        <div id="binderTotalsMain" class="binder-totals"></div>
+        <div id="binderResults"><div class="empty-state">Loading your binder…</div></div>
+      </main>
+    </div>
+  </div>
+
+  </div>
+
+  <footer class="app-footer"></footer>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <button class="modal-nav-btn modal-nav-prev" id="modalPrevBtn" type="button" onclick="event.stopPropagation(); navigateModal(-1)" aria-label="Previous card">&#8249;</button>
+    <div class="modal" id="modalBody"></div>
+    <button class="modal-nav-btn modal-nav-next" id="modalNextBtn" type="button" onclick="event.stopPropagation(); navigateModal(1)" aria-label="Next card">&#8250;</button>
+  </div>
+</div>

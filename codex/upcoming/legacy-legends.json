@@ -1,0 +1,74 @@
+{
+ "set": "Legacy",
+ "releaseDate": "2027-01-29",
+ "note": "Staged lore for the Legacy Legends. Nothing in this folder is loaded by the Lore Codex page. On reveal day, add each card's printed text, quote, strategy and image to its entry, then move it into codex/champs.json.",
+ "newEntries": [
+  {
+   "id": "vladimir",
+   "name": "Vladimir",
+   "title": "Crimson Reaper",
+   "accent": "#c0334d",
+   "region": "Noxus",
+   "related": [
+    "LeBlanc",
+    "Swain",
+    "Mordekaiser"
+   ],
+   "lore": "A blood mage as old as the Noxian empire, Vladimir hides behind glittering parties and a cult that adores him. Underneath the charm is a hemomancer who learned to bend blood from a dying monk and a darkin patron, then kept himself alive for centuries by drinking in new power, and he has been quietly steering Noxus for over a thousand years.",
+   "cliffnote": "An ancient Noxian hemomancer who runs a cult of personality in the salons and bleeds his enemies dry in the back alleys.",
+   "universeSlug": "vladimir",
+   "bonds": [
+    {
+     "name": "LeBlanc",
+     "rel": "Old ally"
+    },
+    {
+     "name": "Swain",
+     "rel": "Rival"
+    }
+   ],
+   "sets": [
+    "Legacy"
+   ]
+  },
+  {
+   "id": "singed",
+   "name": "Singed",
+   "title": "Mad Chemist",
+   "accent": "#7bd36b",
+   "region": "Zaun",
+   "related": [
+    "Warwick",
+    "Jinx"
+   ],
+   "lore": "A brilliant Zaunite chemist with no moral brakes, Singed sells his work to whoever pays best and treats the wreckage as one more experiment. He is behind shimmer, he built the nightmare that became Warwick, and he is always cooking up something worse.",
+   "cliffnote": "Zaun's Mad Chemist, a gifted alchemist who sells his poisons to the highest bidder and calls the chaos research.",
+   "universeSlug": "singed",
+   "bonds": [
+    {
+     "name": "Warwick",
+     "rel": "Creation"
+    }
+   ],
+   "sets": [
+    "Legacy"
+   ]
+  }
+ ],
+ "alreadyInCodex": {
+  "note": "These confirmed Legacy Legends already have lore entries in champs.json. On reveal day, add 'Legacy' to each entry's sets and update the mechanics from the new Legend card.",
+  "legends": [
+   "Ashe",
+   "Tryndamere",
+   "Garen",
+   "Lux",
+   "Karma",
+   "Heimerdinger",
+   "Illaoi"
+  ],
+  "expectedNotConfirmed": [
+   "Rell",
+   "Hwei"
+  ]
+ }
+}

@@ -1,0 +1,50 @@
+{
+ "_about": "Official China store-event results (winner and runner-up), read from the official China organized-play posts the owner collected as screenshots. The weekly meta reports (how many decks played each Legend) are not kept (Riot's Riftbound policy doesn't allow publishing or keeping play rates).",
+ "weeks": [],
+ "store_events": [
+  {
+   "id": "cns-2026-07-18",
+   "city": null,
+   "date": "2026-07-18",
+   "players": 10,
+   "winner": "Irelia, Blade Dancer",
+   "second": "Master Yi, Wuju Bladesman"
+  },
+  {
+   "id": "cns-2026-09-28-zhuhai",
+   "city": "Zhuhai",
+   "date": "2026-09-28",
+   "players": 13,
+   "winner": "Irelia, Blade Dancer"
+  },
+  {
+   "id": "cns-2026-10-02-zhuhai",
+   "city": "Zhuhai",
+   "date": "2026-10-02",
+   "players": 14,
+   "winner": "Irelia, Blade Dancer"
+  },
+  {
+   "id": "cns-2026-10-03-zhuhai",
+   "city": "Zhuhai",
+   "date": "2026-10-03",
+   "players": 16,
+   "winner": "Nasus, Curator of the Sands"
+  },
+  {
+   "id": "cns-2026-10-24-anshan",
+   "city": "Anshan",
+   "date": "2026-10-24",
+   "players": 10,
+   "winner": "Lucian, Purifier",
+   "second": "LeBlanc, Deceiver"
+  },
+  {
+   "id": "cns-2026-11-04-zhuhai",
+   "city": "Zhuhai",
+   "date": "2026-11-04",
+   "players": 12,
+   "winner": "Riven, The Exile"
+  }
+ ]
+}
