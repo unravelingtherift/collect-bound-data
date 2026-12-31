@@ -64,14 +64,24 @@
 
 <script>
 (function () {
-  // The newest tracker is loaded by its exact version (version.txt), so updates never wait for a cache.
+  // The newest tracker is loaded by its exact version (from the database), so updates never wait for a cache.
   var REPO = 'unravelingtherift/collect-bound-data', KEY = 'cbSiteVersion', BASE = '';
+  var OK = /^[0-9a-f]{40}$/;
+  function newest() {
+    var good = function (t) { t = String(t || '').trim(); if (!OK.test(t)) throw new Error('version'); return t; };
+    return fetch('https://jnxgkasdbzobwzyxiumg.supabase.co/rest/v1/site_version?select=sha', { cache: 'no-store', headers: { apikey: 'sb_publishable_cnsyWSOCpek5R1fjhf4o6Q_NP4rWyJI' } })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (d) { return good(d[0] && d[0].sha); })
+      .catch(function () {
+        return fetch('https://raw.githubusercontent.com/' + REPO + '/main/version.txt', { cache: 'no-cache' })
+          .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(good);
+      });
+  }
   function version() {
-    var ok = /^[0-9a-f]{40}$/, last = 'main';
-    try { if (ok.test(localStorage.getItem(KEY))) last = localStorage.getItem(KEY); } catch (e) {}
-    var ask = fetch('https://raw.githubusercontent.com/' + REPO + '/main/version.txt', { cache: 'no-cache' })
-      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
-      .then(function (t) { t = t.trim(); if (!ok.test(t)) throw new Error('version'); try { localStorage.setItem(KEY, t); } catch (e) {} return t; });
+    var last = 'main';
+    try { if (OK.test(localStorage.getItem(KEY))) last = localStorage.getItem(KEY); } catch (e) {}
+    var ask = newest()
+      .then(function (t) { try { localStorage.setItem(KEY, t); } catch (e) {} return t; });
     var wait = new Promise(function (r) { setTimeout(function () { r(last); }, 4000); });
     return Promise.race([ask, wait]).catch(function () { return last; });
   }
