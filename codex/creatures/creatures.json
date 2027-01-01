@@ -1,0 +1,257 @@
+{
+ "updated": "2027-01-01",
+ "note": "Creatures tab text, written for this site from the League of Legends universe (Riot Universe + wiki). Cards and region counts come from the set files automatically (names / tags / care). A card's region is the region tag printed on it.",
+ "intro": "Runeterra is full of things that are not champions. Some are monsters from the Rift, some are whole families of creatures, and each one is tied to a place. This tab shows the creatures that appear on Riftbound cards, what they are in the lore, and which regions the game files them under.",
+ "reckoning": {
+  "badge": "Why now",
+  "title": "The Reckoning is about the big ones",
+  "text": "Set 7 is called \"Awaken the Ancients\", and Riot says it is built around some of League's biggest champions. Three of its named Legends fit this tab: Cho'Gath, a Void horror, Shyvana, a half-dragon, and Aurelion Sol, a celestial dragon. It releases April 30, 2027."
+ },
+ "groups": [
+  {
+   "id": "monsters",
+   "name": "Monsters of the Rift",
+   "short": "Named on cards",
+   "blurb": "The big neutral monsters of Summoner's Rift are part of Runeterra's story too. Riftbound gives several of them cards of their own, and the region printed on each card shows where the game files them."
+  },
+  {
+   "id": "families",
+   "name": "Creature families",
+   "short": "Tags on cards",
+   "blurb": "Some creatures come as a whole family of cards. Tap a region to see only the cards from that place."
+  }
+ ],
+ "entries": [
+  {
+   "id": "baron-nashor",
+   "group": "monsters",
+   "name": "Baron Nashor",
+   "kind": "Epic monster",
+   "color": "#b36bff",
+   "names": [
+    "Baron Nashor",
+    "Baron Pit / Gold"
+   ],
+   "lore": "The biggest monster on Summoner's Rift, a Voidborn creature that lurks in the Baron pit. Like other Voidborn it takes the shape of what it has consumed, and very little is known about where it came from.",
+   "significance": "Riftbound files Baron Nashor under The Void. Playing him adds the Baron Pit battlefield to the board and he enters there, so the pit becomes a place of its own.",
+   "clues": [
+    "A Voidborn monster that lurks in a pit and takes the shape of what it has consumed",
+    "Playing him adds the Baron Pit battlefield to the board"
+   ]
+  },
+  {
+   "id": "rift-herald",
+   "group": "monsters",
+   "name": "Rift Herald",
+   "kind": "Epic monster",
+   "color": "#8f7bff",
+   "names": [
+    "Rift Herald",
+    "Eye of the Herald"
+   ],
+   "lore": "A large monster that shares the Baron's pit and has a vulnerable eye on its back. The wiki says it began as a Rift Scuttler that was consumed by a being from the Void.",
+   "significance": "Like the Baron, the Herald is tagged The Void in Riftbound, so the game files both pit monsters under the same region.",
+   "clues": [
+    "A monster with a vulnerable eye on its back that shares the Baron's pit",
+    "It began as a Rift Scuttler consumed by a being from the Void"
+   ]
+  },
+  {
+   "id": "scuttle-crab",
+   "group": "monsters",
+   "name": "Scuttle Crab",
+   "kind": "River monster",
+   "color": "#5bbfae",
+   "names": [
+    "Scuttle Crab"
+   ],
+   "lore": "A peaceful river crab that would rather run than fight. Scuttle Crabs live in the fresh waters of Valoran and Shurima, and they can be seen near the docks of Bilgewater.",
+   "significance": "Its card carries no region tag, because crabs turn up wherever there is water. It also has a darker link: the Rift Herald is said to have begun as one of them.",
+   "clues": [
+    "A harmless river crab that runs away when attacked",
+    "The Rift Herald is said to have begun as one of these"
+   ]
+  },
+  {
+   "id": "elder-dragon",
+   "group": "monsters",
+   "name": "Elder Dragon",
+   "kind": "Epic monster",
+   "color": "#e0703a",
+   "names": [
+    "Elder Dragon"
+   ],
+   "lore": "The most powerful of the Rift's dragons, strong enough to rival Baron Nashor. It sits at the top of the elemental dragon family.",
+   "significance": "Riftbound tags it as a Dragon with no region. Its flavor text says clearing the dragons out of the mountains only made room for a bigger one, and Mount Targon holds the most Dragon cards.",
+   "links": [
+    {
+     "label": "See the Dragon family",
+     "scroll": "dragons"
+    }
+   ],
+   "clues": [
+    "The most powerful dragon on the Rift, a match for the Baron",
+    "Its flavor text says clearing out the mountain dragons made room for a bigger one"
+   ]
+  },
+  {
+   "id": "vilemaw",
+   "group": "monsters",
+   "name": "Vilemaw",
+   "kind": "Spider god",
+   "color": "#7ad0a0",
+   "names": [
+    "Vilemaw's Lair"
+   ],
+   "tags": [
+    "Spider"
+   ],
+   "lore": "The Spider God, a huge creature from a long-forgotten past that lives in the depths of the Shadow Isles. When Elise went looking for a relic there, it lunged out of the dark and bit her, and she was never fully human again.",
+   "significance": "Riftbound tags Vilemaw with Shadow Isles and Spider, and gives him a battlefield of his own, Vilemaw's Lair, where units can't move from the lair back to base.",
+   "clues": [
+    "A spider god of the Shadow Isles who bit Elise",
+    "His battlefield stops units moving from it back to base"
+   ]
+  },
+  {
+   "id": "gromp",
+   "group": "monsters",
+   "name": "Voracious Gromp",
+   "kind": "Jungle monster",
+   "color": "#8fbf4a",
+   "names": [
+    "Voracious Gromp"
+   ],
+   "lore": "Gromps are frogs warped into monsters by a magical anomaly. Ordinary frogs live in a few magical places, and the Gromp is what happens when one meets something it should not have.",
+   "significance": "Riftbound files the Voracious Gromp under Freljord, and its Hunt keyword rewards it for conquering and holding.",
+   "clues": [
+    "A frog twisted by a magical anomaly into a monster",
+    "Its card is tagged Freljord and has Hunt 3"
+   ]
+  },
+  {
+   "id": "dragons",
+   "group": "families",
+   "name": "Dragons",
+   "kind": "Creature family",
+   "color": "#e0703a",
+   "tags": [
+    "Dragon"
+   ],
+   "names": [
+    "Dragon Roost"
+   ],
+   "care": "Dragon",
+   "family": true,
+   "lore": "Runeterra's dragons come in great variety. Elemental dragons command air, earth, water, fire and more, and the celestial dragons of the Celestial Realm are the original dragons, older than the rest of the family.",
+   "significance": "Dragon Roost lets any player pay extra to play a Dragon straight to that battlefield, so a single place can call a dragon from any region.",
+   "links": [
+    {
+     "label": "Meet a celestial dragon: Aurelion Sol",
+     "tab": "celestials"
+    }
+   ],
+   "clues": [
+    "A family of creatures whose original, celestial kind is older than the rest",
+    "Their battlefield Dragon Roost lets a player pay extra to play one straight there"
+   ]
+  },
+  {
+   "id": "poros",
+   "group": "families",
+   "name": "Poros",
+   "kind": "Creature family",
+   "color": "#7fd8ff",
+   "tags": [
+    "Poro"
+   ],
+   "care": "Poro",
+   "family": true,
+   "lore": "Small, round, fluffy creatures that seem to come from the Freljord and have since spread to every region. Poros live in groups called flufts, they get fed Poro-Snax at the Howling Abyss, and Braum counts them among his friends.",
+   "significance": "Freljord has the most Poro cards, but Poros also turn up in many other regions, which fits a creature that has spread all across Runeterra.",
+   "clues": [
+    "Fluffy creatures that seem to come from the Freljord and live in groups called flufts",
+    "Braum's friends, fed Poro-Snax at the Howling Abyss"
+   ]
+  },
+  {
+   "id": "voidborn",
+   "group": "families",
+   "name": "Voidborn",
+   "kind": "Creature family",
+   "color": "#a06bff",
+   "names": [
+    "Void Drone",
+    "Void Hatchling",
+    "Void Burrower",
+    "Rek'Sai, Swarm Queen",
+    "Rek'Sai, Breacher",
+    "Kha'Zix, Evolving Hunter",
+    "Kha'Zix, Mutating Horror",
+    "Kog'Maw, Caustic",
+    "Baron Nashor",
+    "Rift Herald"
+   ],
+   "family": true,
+   "lore": "Creatures of the Void, which tend to take on the shape of whatever they consume. Almost all of their names are ancient Shuriman in origin.",
+   "significance": "Riftbound tags them with The Void, and many of them burrow up through the Shuriman sands: Rek'Sai's brood, the Void Drone and Hatchling, ambush their prey from beneath the desert.",
+   "clues": [
+    "Creatures that take on the shape of whatever they consume",
+    "Rek'Sai's brood ambush their prey from beneath the Shuriman sands"
+   ]
+  },
+  {
+   "id": "spirits",
+   "group": "families",
+   "name": "Spirits",
+   "kind": "Creature family",
+   "color": "#5bd6a0",
+   "tags": [
+    "Spirit"
+   ],
+   "family": true,
+   "lore": "The Shadow Isles are mostly home to malevolent, twisted spirits, and Riftbound's Spirit cards follow them there.",
+   "significance": "Spirits are the family most tightly tied to one place: most Spirit cards belong to the Shadow Isles.",
+   "clues": [
+    "Restless creatures that mostly belong to the Shadow Isles",
+    "The family with the tightest tie to a single region"
+   ]
+  },
+  {
+   "id": "birds",
+   "group": "families",
+   "name": "Birds",
+   "kind": "Creature family",
+   "color": "#f0c94f",
+   "tags": [
+    "Bird"
+   ],
+   "care": "Bird",
+   "family": true
+  },
+  {
+   "id": "cats",
+   "group": "families",
+   "name": "Cats",
+   "kind": "Creature family",
+   "color": "#e8a33d",
+   "tags": [
+    "Cat"
+   ],
+   "care": "Cat",
+   "family": true
+  },
+  {
+   "id": "dogs",
+   "group": "families",
+   "name": "Dogs",
+   "kind": "Creature family",
+   "color": "#c9a27a",
+   "tags": [
+    "Dog"
+   ],
+   "care": "Dog",
+   "family": true
+  }
+ ]
+}
