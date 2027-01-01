@@ -92,7 +92,7 @@ function pickMixed(groups,n,mode){
 function opts4(right,pool,n){ var w=shuf(pool.filter(function(x){return x!==right;})).slice(0,(n||4)-1), o=shuf([right].concat(w)); return {o:o,c:o.indexOf(right)}; }
 function nameMask(text,name){ var nm=name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); return text.replace(new RegExp(nm,'gi'),'this Legend'); }
 
-function buildLore(champs,regionsData,musicG){
+function buildLore(champs,regionsData,musicG,celData){
   var G={region:[],title:[],clue:[],from:[],story:[]};
   var names=champs.map(function(c){return c.name;});
   champs.forEach(function(c){
@@ -126,6 +126,17 @@ function buildLore(champs,regionsData,musicG){
   if(regs.length){
     var rnames=regs.map(function(r){return r.name;}); G.rclue=[];
     regs.forEach(function(r){ (r.clues||[]).forEach(function(cl,k){ var o=opts4(r.name,rnames); G.rclue.push({id:'rclue:'+r.id+':'+k,q:'Which region does this describe? <i>'+esc(cl)+'</i>',a:o.o,c:o.c,note:'That is '+esc(r.name)+'.'}); }); });
+  }
+  /* Celestials tab: every clue becomes a question, plus "which group is this champion in?" */
+  if(celData&&celData.entries&&celData.entries.length){
+    var cmap={}; champs.forEach(function(c){ cmap[c.id]=c; });
+    var GLAB={celestials:'A Celestial',aspects:'An Aspect',ascended:'One of the Ascended'};
+    var cents=celData.entries.map(function(e){ var c=e.codexId&&cmap[e.codexId]; return {e:e,name:e.name||(c&&c.name)||e.id,img:c&&c.img}; });
+    var cnames=cents.map(function(x){return x.name;}); G.celestial=[];
+    cents.forEach(function(x){
+      (x.e.clues||[]).forEach(function(cl,k){ var o=opts4(x.name,cnames); G.celestial.push({id:'cel:'+x.e.id+':'+k,q:'Which champion tied to the Celestial Realm is this? <i>'+esc(cl)+'</i>',a:o.o,c:o.c,note:'That is '+esc(x.name)+', '+esc(String(x.e.role||''))+'.',img:x.img}); });
+      if(GLAB[x.e.group]){ var ga=shuf(Object.keys(GLAB).map(function(k){return GLAB[k];})); G.celestial.push({id:'celg:'+x.e.id,q:'Which group is <b>'+esc(x.name)+'</b> in?',a:ga,c:ga.indexOf(GLAB[x.e.group]),note:esc(x.name)+' is '+GLAB[x.e.group].toLowerCase()+' ('+esc(String(x.e.role||''))+').',img:x.img}); }
+    });
   }
   /* Music and card questions: the Lore quiz covers everything */
   if(musicG){ G.music=[]; G.cards=[]; Object.keys(musicG).forEach(function(k){ (MUSIC_ONLY.indexOf(k)>-1?G.music:G.cards).push.apply(MUSIC_ONLY.indexOf(k)>-1?G.music:G.cards,musicG[k]); }); }
@@ -191,8 +202,8 @@ function loadMusic(){
   }).catch(function(){ return jget(RAW+'codex/quiz/music-quiz.json').then(buildMusic); });
 }
 function loadLore(){
-  return Promise.all([jget(RAW+'codex/champs.json'),jget(RAW+'codex/regions/regions.json').catch(function(){return null;}),loadBandGroups().catch(function(){return null;})])
-    .then(function(r){ return buildLore(r[0],r[1],r[2]); });
+  return Promise.all([jget(RAW+'codex/champs.json'),jget(RAW+'codex/regions/regions.json').catch(function(){return null;}),loadBandGroups().catch(function(){return null;}),jget(RAW+'codex/celestials/celestials.json').catch(function(){return null;})])
+    .then(function(r){ return buildLore(r[0],r[1],r[2],r[3]); });
 }
 
 /* ---------- perfect score celebration ---------- */
@@ -325,6 +336,11 @@ function popup(){
   },1000);
 }
 
-if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){mount();popup();}); else {mount();popup();}
+/* Lore Codex page only: load the Celestials tab, which adds itself to the tab row. */
+function celestialsTab(){
+  if(!document.getElementById('uc-codex')||window.__utrCelLoad) return; window.__utrCelLoad=1;
+  var s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/gh/unravelingtherift/collect-bound-data@main/codex/celestials/celestials-tab.js'; s.async=true; document.head.appendChild(s);
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){mount();popup();celestialsTab();}); else {mount();popup();celestialsTab();}
 window.UTRQ={mount:mount,open:openQ};
 })();

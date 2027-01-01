@@ -1,0 +1,224 @@
+{
+ "updated": "2027-01-01",
+ "note": "Celestials tab text. Written for this site from the League of Legends universe (Riot Universe + wiki). Champions with a codex entry take their title, lore, picture and mechanics from champs.json; cards come from the set files automatically.",
+ "intro": "Above the peaks of Mount Targon lies the Celestial Realm, and the beings who come from it have shaped Runeterra's story far more than most people notice. This tab sorts the champions tied to that realm into three groups: who came from the stars, who carries a celestial power, and who was remade by one. Open any of them to see the Riftbound cards that feature them.",
+ "reckoning": {
+  "badge": "Coming in The Reckoning",
+  "title": "Aurelion Sol is a Legend in Set 7",
+  "text": "Riot has named Aurelion Sol as one of the nine Legends in The Reckoning, the seventh Riftbound set, releasing April 30, 2027. The set is built around some of League's biggest and oldest champions, so the cosmic side of the lore is about to get a lot more play. His card and mechanics will be added here as soon as it is revealed."
+ },
+ "groups": [
+  {
+   "id": "celestials",
+   "name": "Celestials",
+   "short": "From the stars",
+   "blurb": "Beings from the Celestial Realm who walk Runeterra in their own right. They did not come up the mountain. They came down from the sky."
+  },
+  {
+   "id": "aspects",
+   "name": "Aspects",
+   "short": "Carry a celestial power",
+   "blurb": "An Aspect is a celestial power that stands for one big idea, like the sun, the moon or war. Every generation or so one comes down to Mount Targon and joins with a mortal it finds worthy. Stories often call that mortal host \"the Aspect\" too."
+  },
+  {
+   "id": "ascended",
+   "name": "The Ascended",
+   "short": "Remade by the Sun Disc",
+   "blurb": "Mortals of ancient Shurima who stepped into the light of the Sun Disc and came out as immortal god-warriors. Targon's Aspects guided the ritual, and the Disc ran on the power of a celestial dragon."
+  }
+ ],
+ "entries": [
+  {
+   "id": "aurelion-sol",
+   "group": "celestials",
+   "name": "Aurelion Sol",
+   "title": "Star Forger",
+   "color": "#7fb4ff",
+   "tags": [
+    "Aurelion Sol"
+   ],
+   "reckoning": true,
+   "role": "Celestial dragon",
+   "lore": "A celestial dragon who hung the stars in the sky, Aurelion Sol is one of the oldest and mightiest beings in Runeterra's story. For ages his power was tied to Targon and its Aspects, who drew on it for their own purposes.",
+   "connection": "His power is behind the Sun Disc. The Aspects channeled his celestial energy to raise Shurima's god-warriors, so the Ascended exist because of the Star Forger.",
+   "clues": [
+    "A celestial dragon who forged the stars themselves",
+    "Targon's Aspects drew on his power to create Shurima's god-warriors"
+   ]
+  },
+  {
+   "id": "bard",
+   "group": "celestials",
+   "codexId": "bard",
+   "tags": [
+    "Bard"
+   ],
+   "role": "Celestial wanderer",
+   "connection": "Bard works as a hidden hand, travelling between worlds to keep the wider multiverse from tipping into ruin. The chiming Meeps that follow him are his tiny helpers.",
+   "clues": [
+    "A wanderer who collects chimes and is followed by tiny Meep helpers",
+    "He travels between worlds so the balance never tips too far"
+   ]
+  },
+  {
+   "id": "soraka",
+   "group": "celestials",
+   "codexId": "soraka",
+   "tags": [
+    "Soraka"
+   ],
+   "role": "Celestial healer",
+   "connection": "She left the heavens to heal mortals and now lives on the westernmost peaks of Targon, where she often crosses paths with the hosts of the Aspects.",
+   "clues": [
+    "A horned healer who left the heavens to help mortals",
+    "She makes her home on the westernmost peaks of Targon"
+   ]
+  },
+  {
+   "id": "leona",
+   "group": "aspects",
+   "codexId": "leona",
+   "tags": [
+    "Leona"
+   ],
+   "role": "Host of the Aspect of the Sun",
+   "connection": "Leona is the sun's champion on Mount Targon and a templar of the Solari, the sun-worshipping order she was raised in.",
+   "clues": [
+    "A Solari templar who carries the power of the sun",
+    "Her weapons are the Shield of Daybreak and the Zenith Blade"
+   ]
+  },
+  {
+   "id": "diana",
+   "group": "aspects",
+   "codexId": "diana",
+   "tags": [
+    "Diana"
+   ],
+   "role": "Host of the Aspect of the Moon",
+   "connection": "Diana was raised among the Solari, then embraced by the moon-worshipping Lunari and remade as the moon's host. The sun and moon orders have long been at odds on Targon.",
+   "clues": [
+    "An exiled Solari priestess who now carries the power of the moon",
+    "She fights with a crescent blade of lunar light"
+   ]
+  },
+  {
+   "id": "taric",
+   "group": "aspects",
+   "codexId": "taric",
+   "tags": [
+    "Taric"
+   ],
+   "role": "Host of the Aspect of the Protector",
+   "connection": "The Protector stands for life, love and beauty. Taric gave up a Demacian post to serve a duty that belongs to the whole world, not one kingdom.",
+   "clues": [
+    "The Aspect of the Protector, guardian of life, love and beauty",
+    "A former Demacian shieldsman who now serves a cosmic duty"
+   ]
+  },
+  {
+   "id": "kayle",
+   "group": "aspects",
+   "codexId": "kayle",
+   "tags": [
+    "Kayle"
+   ],
+   "role": "Carries the power of the Aspect of Justice",
+   "connection": "Born on Mount Targon, Kayle once protected Demacia and later rose to the celestial realm itself. Her sister is Morgana.",
+   "clues": [
+    "A winged judge who carries the power of the Aspect of Justice",
+    "Born on Mount Targon, she once protected Demacia"
+   ]
+  },
+  {
+   "id": "zoe",
+   "group": "aspects",
+   "name": "Zoe",
+   "title": "Aspect of Twilight",
+   "color": "#d98cff",
+   "tags": [
+    "Zoe"
+   ],
+   "role": "Host of the Aspect of Twilight",
+   "lore": "A playful host of the Aspect of Twilight, Zoe stands for change, mischief and messages carried between worlds. She is not the first to hold the role: an earlier host, Myisha, gave mortals the knowledge to seal away the Darkin.",
+   "connection": "Twilight is the hour between day and night, and it suits a host who loves to cross lines.",
+   "clues": [
+    "A playful Aspect host who stands for twilight, change and mischief",
+    "An earlier host of her Aspect, Myisha, helped mortals seal away the Darkin"
+   ]
+  },
+  {
+   "id": "pantheon",
+   "group": "aspects",
+   "name": "Pantheon",
+   "title": "Bearer of War",
+   "color": "#d9a441",
+   "tags": [
+    "Pantheon"
+   ],
+   "role": "Bears the mantle of the Aspect of War",
+   "lore": "Pantheon is the name carried by War's champion on Mount Targon, a role once held by an Aspect host. After the previous Warrior fell, a mortal named Atreus took up the name, the spear and the shield, and he fights as a man rather than as a host.",
+   "connection": "He fought against the Darkin in the Great Darkin War, when a newly reborn Aspect of War united many in fighting back.",
+   "clues": [
+    "A spear-and-shield warrior who carries the mantle of War",
+    "He fought against the Darkin in the Great Darkin War"
+   ]
+  },
+  {
+   "id": "azir",
+   "group": "ascended",
+   "codexId": "azir",
+   "tags": [
+    "Azir"
+   ],
+   "role": "Emperor of Shurima",
+   "connection": "Azir stood at the centre of the ascension ritual. It was betrayed at that very moment, and Shurima fell. Millennia later he has returned to raise it again.",
+   "clues": [
+    "Shurima's emperor who commands soldiers made of sand",
+    "He was betrayed at the Sun Disc by Xerath"
+   ]
+  },
+  {
+   "id": "nasus",
+   "group": "ascended",
+   "codexId": "nasus",
+   "tags": [
+    "Nasus"
+   ],
+   "role": "Curator of the Sands",
+   "connection": "When Xerath misused the Sun Disc, Nasus and his brother Renekton rushed there to confront him, afraid his careless disregard for life would bring more ruin.",
+   "clues": [
+    "A jackal-headed Ascended who guards Shurima's history",
+    "He and Renekton confronted Xerath at the Sun Disc"
+   ]
+  },
+  {
+   "id": "renekton",
+   "group": "ascended",
+   "codexId": "renekton",
+   "tags": [
+    "Renekton"
+   ],
+   "role": "Butcher of the Sands",
+   "connection": "Once a celebrated general and Nasus's brother, Renekton was changed by the centuries he spent sealed away, and the god-warrior who came out is nothing like the one who went in.",
+   "clues": [
+    "An Ascended general driven mad by centuries of isolation",
+    "The brother of Nasus"
+   ]
+  },
+  {
+   "id": "xerath",
+   "group": "ascended",
+   "codexId": "xerath",
+   "tags": [
+    "Xerath"
+   ],
+   "role": "Magus Ascendant",
+   "connection": "Xerath's grab for power at the Sun Disc is what undid Azir's ritual. He spent millennia sealed in a shifting tomb before breaking free.",
+   "clues": [
+    "The Ascended magus who betrayed Azir",
+    "He was sealed in a shifting tomb for millennia"
+   ]
+  }
+ ]
+}
