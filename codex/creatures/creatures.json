@@ -18,7 +18,7 @@
    "id": "families",
    "name": "Creature families",
    "short": "Tags on cards",
-   "blurb": "Some creatures come as a whole family of cards. Tap a region to see only the cards from that place."
+   "blurb": "Some creatures come as a whole family of cards. Tap a region to see only the cards from that place. Not every creature comes from League lore: some cards, such as many of the Birds, Cats and Dogs, show creatures with artwork made just for Riftbound."
   }
  ],
  "entries": [
@@ -227,7 +227,8 @@
     "Bird"
    ],
    "care": "Bird",
-   "family": true
+   "family": true,
+   "significance": "Many of these cards use artwork made specifically for Riftbound, not taken from League, so the creature may have no League lore behind it. Where a card does connect to the lore, its region tag shows where."
   },
   {
    "id": "cats",
@@ -239,7 +240,8 @@
     "Cat"
    ],
    "care": "Cat",
-   "family": true
+   "family": true,
+   "significance": "Many of these cards use artwork made specifically for Riftbound, not taken from League, so the creature may have no League lore behind it. Where a card does connect to the lore, its region tag shows where."
   },
   {
    "id": "dogs",
@@ -251,7 +253,8 @@
     "Dog"
    ],
    "care": "Dog",
-   "family": true
+   "family": true,
+   "significance": "Many of these cards use artwork made specifically for Riftbound, not taken from League, so the creature may have no League lore behind it. Where a card does connect to the lore, its region tag shows where."
   }
  ]
 }
