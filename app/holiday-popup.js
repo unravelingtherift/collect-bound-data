@@ -133,7 +133,7 @@
         '<div class="ursp-body">' +
         '<span class="ursp-tag" style="position:relative">Unraveling the Rift</span>' +
         '<h2 class="ursp-title" id="urspTitle">' + opener + '</h2>' +
-        '<p class="ursp-sub">Keep your whole collection in one place with Collection-Bound: cards, promos and products in five languages. Memberships unlock the full tracker and help keep this site growing.</p>' +
+        '<p class="ursp-sub">Keep your whole collection in one place with Collection-Bound: every card, promo and product, in four languages. Memberships unlock the full tracker and help keep this site growing.</p>' +
         '<a class="ursp-btn" data-ev="popup_membership" href="' + MEMBERSHIP + '">See memberships</a>' +
         '<div class="ursp-coffeerow"><img src="' + IMG + 'poro-coffee.webp" alt=""><div>' +
           '<p class="ursp-or">Enjoying the content? Buying us a coffee on Patreon is always appreciated.</p>' +

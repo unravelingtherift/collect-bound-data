@@ -2094,7 +2094,6 @@
     background:#3a3446; border:1px solid rgba(255,255,255,0.25); box-shadow:0 2px 8px rgba(0,0,0,0.45); }
   .lang-badge[data-lang="English"], .pip.lang-pip[data-lang="English"]{ background:#2b5fb3; }
   .lang-badge[data-lang="Chinese"], .pip.lang-pip[data-lang="Chinese"]{ background:#b8322a; }
-  .lang-badge[data-lang="Traditional Chinese"], .pip.lang-pip[data-lang="Traditional Chinese"]{ background:#8a4b12; }
   .lang-badge[data-lang="French"],  .pip.lang-pip[data-lang="French"]{ background:#6a45c2; }
   .lang-badge[data-lang="Korean"],  .pip.lang-pip[data-lang="Korean"]{ background:#1d8a78; }
   .pip.lang-pip{ color:#fff; border-color:rgba(255,255,255,0.25); font-weight:700; font-size:10px; padding:3px 8px; }
@@ -2105,7 +2104,6 @@
     padding:3px 9px; border-radius:6px; color:#fff; background:#3a3446; }
   .lang-filter-bar .lfb-lang[data-lang="English"]{ background:#2b5fb3; }
   .lang-filter-bar .lfb-lang[data-lang="Chinese"]{ background:#b8322a; }
-  .lang-filter-bar .lfb-lang[data-lang="Traditional Chinese"]{ background:#8a4b12; }
   .lang-filter-bar .lfb-lang[data-lang="French"]{ background:#6a45c2; }
   .lang-filter-bar .lfb-lang[data-lang="Korean"]{ background:#1d8a78; }
   .lang-filter-bar button{ margin-left:auto; background:none; border:1px solid var(--gold-dim); color:var(--gold-bright);
