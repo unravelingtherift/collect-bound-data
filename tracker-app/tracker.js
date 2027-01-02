@@ -1177,7 +1177,7 @@ function renderSetCompletion(){
   const el = document.getElementById('binderSetDone');
   if(!el) return;
   const list = setCompletion();
-  const name = g => `${escapeHtml(CARD_SET_NAMES[g.set] || g.set)} <span class="sc-lang">${escapeHtml(g.lang)}</span>`;
+  const name = g => `${escapeHtml(CARD_SET_NAMES[g.set] || g.set)} <span class="sc-lang">${escapeHtml(langLabel(g.lang))}</span>`;
   const masters = list.filter(g => g.master[1] && g.master[0] >= g.master[1]);
   const bases = list.filter(g => g.base[1] && g.base[0] >= g.base[1] && !masters.includes(g));
   const banners = [
@@ -1221,8 +1221,8 @@ function getOwnedProducts(){
 function binderTotals(){
   const promos = getOwnedPromos(), cards = getOwnedCards(), prods = getOwnedProducts();
   const all = [...promos, ...cards, ...prods];
-  const langs = ['English','Chinese','French','Korean'];
-  const byLang = langs.map(l => ({ label:l, n: all.filter(x => x.language === l).length, kind:'lang', value:l }));
+  const langs = ['English','Chinese','Traditional Chinese','French','Korean'];
+  const byLang = langs.map(l => ({ label:langLabel(l), n: all.filter(x => x.language === l).length, kind:'lang', value:l }));
   const foil = cards.filter(c => getCardOwned(c.id, 'Foil')).length;
   return {
     promos: promos.length, cards: cards.length, prods: prods.length, total: all.length,
@@ -1638,14 +1638,14 @@ function binderValueHtml(res, req, ownedCount){
     const c = CARDS.find(x=>x.id===id); if(c) return c.language;
     const pr = (typeof PRODUCTS !== 'undefined') ? PRODUCTS.find(x=>x.id===id) : null; return pr ? (pr.language || 'English') : 'English';
   };
-  const BV_LANGS = ['English','Chinese','Korean','French'];
+  const BV_LANGS = ['English','Chinese','Traditional Chinese','Korean','French'];
   const byLang = Object.fromEntries(BV_LANGS.map(l => [l, { v:0, n:0 }]));
   lines.forEach(l => { const g = byLang[langOf(l.k)] || byLang.English; g.v += l.v; g.n += l.qty; });
   const ownedLangs = new Set([...getOwnedCards().map(c=>c.language), ...getOwnedPromos().map(i=>i.language), ...getOwnedProducts().map(p=>p.language || 'English')]);
   const langRows = BV_LANGS.filter(l => ownedLangs.has(l) || byLang[l].v > 0).map(l =>
-    `<div><span>${langFlagHtml(l)} ${escapeHtml(l)}</span><span>${byLang[l].v ? escapeHtml(money(byLang[l].v)) : '<small>not priced yet</small>'}</span></div>`).join('');
+    `<div><span>${langFlagHtml(l)} ${escapeHtml(langLabel(l))}</span><span>${byLang[l].v ? escapeHtml(money(byLang[l].v)) : '<small>not priced yet</small>'}</span></div>`).join('');
   const unpricedLangs = BV_LANGS.filter(l => l !== 'English' && ownedLangs.has(l) && !byLang[l].v);
-  const langNote = unpricedLangs.length ? `<div class="bv-meta" style="margin-top:6px;">${unpricedLangs.join(' and ')} items show "not priced yet" because there are no ${unpricedLangs.join('/')} listings on TCGplayer, CardTrader or Cardmarket for them yet. Only verified prices are counted, so nothing is estimated for them. They are not worth $0, they are just left out of the total.</div>` : '';
+  const langNote = unpricedLangs.length ? `<div class="bv-meta" style="margin-top:6px;">${unpricedLangs.map(langLabel).join(' and ')} items show "not priced yet" because there are no ${unpricedLangs.map(langLabel).join('/')} listings on TCGplayer, CardTrader or Cardmarket for them yet. Only verified prices are counted, so nothing is estimated for them. They are not worth $0, they are just left out of the total.</div>` : '';
   const cmNote = lines.some(l => l.source === 'cardmarket') ? `<div class="bv-meta" style="margin-top:6px;">French and Chinese sealed products are priced from <a href="https://www.cardmarket.com/en/Riftbound" target="_blank" rel="noopener">Cardmarket</a>'s trend price for that language (based on sales in Europe, euros converted to dollars).</div>` : '';
   // Your performance: what you paid vs what those items are worth now.
   let perf = '';
@@ -1707,13 +1707,13 @@ function binderValueHtml(res, req, ownedCount){
   // One chart per language, side by side. English = TCGplayer market price (cards, products, promos);
   // Chinese, Korean and French = lowest CardTrader listing for your cards in that language.
   const hbl = res.history_by_lang || {};
-  const chartFor = (lang, history, caption) => `<div class="bv-chart"><div class="bv-chart-lang">${langFlagHtml(lang)} ${escapeHtml(lang)}</div>
+  const chartFor = (lang, history, caption) => `<div class="bv-chart"><div class="bv-chart-lang">${langFlagHtml(lang)} ${escapeHtml(langLabel(lang))}</div>
     <div class="cbp-trend" style="margin-top:0;padding-top:0;border:0;">${priceTrendHtml({ history }, bvDays, { field:'value', fn:'setBinderDays', title:'Value over time',
-      empty: () => `<div class="cbp-meta">${ownedLangs.has(lang) ? 'This chart fills in as daily prices are saved.' : `No ${escapeHtml(lang)} items in your binder yet.`}</div>`,
+      empty: () => `<div class="cbp-meta">${ownedLangs.has(lang) ? 'This chart fills in as daily prices are saved.' : `No ${escapeHtml(langLabel(lang))} items in your binder yet.`}</div>`,
       caption })}</div></div>`;
   const chart = `<div class="bv-charts">
     ${chartFor('English', hist, 'English cards, sealed products and promos, TCGplayer market price.')}
-    ${chartFor('Chinese', hbl.Chinese || [], 'Chinese cards, lowest CardTrader listing.')}
+    ${chartFor('Chinese', hbl.Chinese || [], 'Simplified Chinese cards, lowest CardTrader listing.')}
     ${chartFor('Korean', hbl.Korean || [], 'Korean cards, lowest CardTrader listing.')}
     ${chartFor('French', hbl.French || [], 'French cards, lowest CardTrader listing.')}
   </div>`;
@@ -2061,7 +2061,7 @@ function populateFilters(){
   const ef = document.getElementById('eventFilter');
   statuses.forEach(s=>{ const o=document.createElement('option'); o.value=s; o.textContent=s; sf.appendChild(o); });
   cats.forEach(s=>{ const o=document.createElement('option'); o.value=s; o.textContent=s; cf.appendChild(o); });
-  langs.forEach(s=>{ const o=document.createElement('option'); o.value=s; o.textContent=s; lf.appendChild(o); });
+  langs.forEach(s=>{ const o=document.createElement('option'); o.value=s; o.textContent=langLabel(s); lf.appendChild(o); });
   rarities.forEach(s=>{ const o=document.createElement('option'); o.value=s; o.textContent=s; rf.appendChild(o); });
   domains.forEach(s=>{ const o=document.createElement('option'); o.value=s; o.textContent=s; df.appendChild(o); });
   populateEventFilter();
@@ -2123,7 +2123,7 @@ function renderStats(){
   const langCounts = languages.map(lang=>{
     const items = ITEMS.filter(i=>i.language===lang);
     const owned = items.filter(i=>effectiveStatus(i)==='HAVE').length;
-    return {label: lang, owned, total: items.length};
+    return {label: langLabel(lang), value: lang, owned, total: items.length};
   });
 
   const metalItems = ITEMS.filter(i=>i.metal);
@@ -2132,7 +2132,7 @@ function renderStats(){
   const countOwned = arr => arr.filter(i=>effectiveStatus(i)==='HAVE').length;
 
   const breakdownChips = [
-    ...langCounts.map(l=>({label: l.label, owned: l.owned, total: l.total, kind:'lang', value:l.label})),
+    ...langCounts.map(l=>({label: l.label, owned: l.owned, total: l.total, kind:'lang', value:l.value})),
     {label:'Metal', owned: countOwned(metalItems), total: metalItems.length, kind:'special', value:'metal'},
     {label:'Nexus Night', owned: countOwned(nexusItems), total: nexusItems.length, kind:'special', value:'nexusNight'},
     {label:'Tournament', owned: countOwned(tourneyItems), total: tourneyItems.length, kind:'special', value:'tournament'},
@@ -3139,7 +3139,7 @@ function populateSetFilters(){
   const df = document.getElementById('setDomainFilter');
   [sf,lf,tf,rf,df].forEach(sel=>{ const keep=sel.value; while(sel.options.length>1) sel.remove(1); sel.dataset.keep=keep; });
   sets.forEach(s=>{ const o=document.createElement('option'); o.value=s; o.textContent=s; sf.appendChild(o); });
-  languages.forEach(s=>{ const o=document.createElement('option'); o.value=s; o.textContent=s; lf.appendChild(o); });
+  languages.forEach(s=>{ const o=document.createElement('option'); o.value=s; o.textContent=langLabel(s); lf.appendChild(o); });
   types.forEach(s=>{ const o=document.createElement('option'); o.value=s; o.textContent=s; tf.appendChild(o); });
   rarities.forEach(s=>{ const o=document.createElement('option'); o.value=s; o.textContent=s; rf.appendChild(o); });
   domains.forEach(s=>{ const o=document.createElement('option'); o.value=s; o.textContent=s; df.appendChild(o); });
@@ -3178,7 +3178,7 @@ function matchesCard(card){
 // alternate arts right after their card (40, 40a, 40b, 40*), then lettered
 // numbers grouped by letter in alphabetical order (R01-R06 runes, SP1-SP6,
 // T01-T07 tokens), each numerically. Cards with no number go last.
-const CARD_LANG_ORDER = ['English','Chinese','Korean','French'];
+const CARD_LANG_ORDER = ['English','Chinese','Traditional Chinese','Korean','French'];
 function cardNumberKey(cn){
   const s = String(cn || '').trim().toUpperCase().replace(/^([A-Z]+?)O(\d)/, '$10$2');
   if(!s) return [2, '', 0, ''];
@@ -3370,7 +3370,7 @@ function cardTileHtml(card){
 const CARD_SET_NAMES = { OGN:'Origins', OGS:'Proving Grounds', SFD:'Spiritforged', UNL:'Unleashed',
   VEN:'Vendetta', RAD:'Radiance', LGC:'Legacy', REC:'The Reckoning' };
 function setLanguageLabel(c){
-  return `${CARD_SET_NAMES[c.setCode] || c.setCode} — ${c.language || 'Other'}`;
+  return `${CARD_SET_NAMES[c.setCode] || c.setCode} — ${langLabel(c.language) || 'Other'}`;
 }
 // Card-number view: a collapsible section each time the set or language changes
 // (e.g. "Origins — English", then "Origins — Chinese"). One section only = no heading.
@@ -3605,7 +3605,7 @@ function xFillLang(id, st){
   const el = document.getElementById(id); if(!el) return;
   const langs = CARD_LANGS.map(l=>l.data).filter(l=>CARDS.some(c=>c.language===l));
   const cur = xLang(st);
-  el.innerHTML = langs.map(l=>`<option value="${escapeHtml(l)}"${l===cur?' selected':''}>${escapeHtml(l)} cards</option>`).join('');
+  el.innerHTML = langs.map(l=>`<option value="${escapeHtml(l)}"${l===cur?' selected':''}>${escapeHtml(langLabel(l))} cards</option>`).join('');
 }
 function xOwnOk(owned, own){ return !own || (own==='HAVE' ? owned : !owned); }
 function xSearchOk(name, q){ return !q || String(name||'').toLowerCase().includes(q.toLowerCase()); }
@@ -4241,6 +4241,7 @@ function csvSet(v){
 function csvLang(v){
   const n = String(v||'').trim().toLowerCase();
   if(!n) return 'English';
+  if(/^(zh[-_]?(tw|hk|mo|hant)|tc$|cht|traditional|繁)/.test(n) || n.includes('traditional')) return 'Traditional Chinese';
   if(/^(zh|cn|chs|chinese|中文|简体|simplified)/.test(n) || n.includes('chinese')) return 'Chinese';
   if(/^(fr|french|fran)/.test(n)) return 'French';
   if(/^(ko|kr|korean|한국)/.test(n)) return 'Korean';
@@ -4819,7 +4820,7 @@ function openLimitGate(limit){
     <div class="member-gate-card limit-gate">
       <div class="member-gate-icon">&#128202;</div>
       <div class="member-gate-title">You've maxed out your free starter binder!</div>
-      <div class="member-gate-sub">All ${limit} free spots are full. Join the Collector Club for ${escapeHtml(clubPriceText())} to track unlimited cards, promos and collectibles in English, Chinese, French and Korean, plus back up and export your whole collection.</div>
+      <div class="member-gate-sub">All ${limit} free spots are full. Join the Collector Club for ${escapeHtml(clubPriceText())} to track unlimited cards, promos and collectibles in English, Simplified and Traditional Chinese, French and Korean, plus back up and export your whole collection.</div>
       <a class="mg-btn" href="#" onclick="event.preventDefault(); gateJoin('tier1', 'binder_full');">Join the Collector Club</a>
       <a class="limit-gate-later" href="#" onclick="event.preventDefault(); closeModal();">Not right now</a>
     </div>
@@ -5672,9 +5673,13 @@ const COND_CODES = ['NM','LP','MP','HP','DMG'];
 /* Card languages. `data` must match the Language value in the card data.
    Picking one shows only cards printed in that language; each card's price
    is looked up and shown in its own language's market currency. */
+// What people see. Cards, promos and products saved as 'Chinese' are the Simplified Chinese edition.
+const LANG_LABEL = { Chinese:'Simplified Chinese' };
+function langLabel(l){ return LANG_LABEL[l] || l || ''; }
 const CARD_LANGS = [
   { code:'en', data:'English', label:'English',           currency:'USD', country:'US', locale:'en-US' },
-  { code:'zh', data:'Chinese', label:'Chinese (中文)',     currency:'CNY', country:'CN', locale:'zh-CN' },
+  { code:'zh', data:'Chinese', label:'Simplified Chinese (简体中文)', currency:'CNY', country:'CN', locale:'zh-CN' },
+  { code:'zht', data:'Traditional Chinese', label:'Traditional Chinese (繁體中文)', currency:'HKD', country:'HK', locale:'zh-Hant-HK' },
   { code:'ko', data:'Korean',  label:'Korean (한국어)',    currency:'KRW', country:'KR', locale:'ko-KR' },
   { code:'fr', data:'French',  label:'French (Français)', currency:'EUR', country:'FR', locale:'fr-FR' }
 ];
@@ -5685,7 +5690,7 @@ const I18N = {
   en: {
     'locale.language':'Language', 'locale.region':'Prices in',
     'hero.kicker':'Riftbound TCG · Personal Archive',
-    'hero.sub':'Track cards, promos & limited-edition collectibles in English, Chinese, French and Korean.',
+    'hero.sub':'Track cards, promos & limited-edition collectibles in English, Simplified and Traditional Chinese, French and Korean.',
     'tab.promos':'Promos & Collectibles', 'tab.sets':'Card Sets', 'tab.binder':'My Binder',
     'growth':'New sets, promos and collectibles get added all the time, so check back now and then.',
     'auth.syncLabel':'Sync your binder across devices:', 'auth.email':'Email', 'auth.password':'Password',
@@ -5738,7 +5743,7 @@ function condOptionsHtml(selected){
 function ensureOption(select, value){
   if(!select || !value) return;
   if(![...select.options].some(o=>o.value===value)){
-    const o = document.createElement('option'); o.value = value; o.textContent = value; select.appendChild(o);
+    const o = document.createElement('option'); o.value = value; o.textContent = langLabel(value); select.appendChild(o);
   }
 }
 
@@ -5797,27 +5802,28 @@ const ENGLISH_FLAG = 'US';
 const FLAG_SVGS = {
   US: '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><g fill="#b22234"><rect y="0" width="30" height="1.54"/><rect y="3.08" width="30" height="1.54"/><rect y="6.15" width="30" height="1.54"/><rect y="9.23" width="30" height="1.54"/><rect y="12.31" width="30" height="1.54"/><rect y="15.38" width="30" height="1.54"/><rect y="18.46" width="30" height="1.54"/></g><rect width="12.5" height="10.77" fill="#3c3b6e"/><g fill="#fff"><circle cx="2.5" cy="2.2" r=".6"/><circle cx="6.25" cy="2.2" r=".6"/><circle cx="10" cy="2.2" r=".6"/><circle cx="4.4" cy="5.4" r=".6"/><circle cx="8.1" cy="5.4" r=".6"/><circle cx="2.5" cy="8.6" r=".6"/><circle cx="6.25" cy="8.6" r=".6"/><circle cx="10" cy="8.6" r=".6"/></g></svg>',
   GB: '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#012169"/><path d="M0 0 30 20M30 0 0 20" stroke="#fff" stroke-width="4"/><path d="M0 0 30 20M30 0 0 20" stroke="#c8102e" stroke-width="1.6"/><path d="M15 0v20M0 10h30" stroke="#fff" stroke-width="6"/><path d="M15 0v20M0 10h30" stroke="#c8102e" stroke-width="3.4"/></svg>',
+  TC: '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#8a4b12"/><text x="15" y="15.6" text-anchor="middle" font-size="16" font-weight="700" fill="#fff" font-family="PingFang TC,Microsoft JhengHei,Noto Sans TC,Noto Sans CJK TC,sans-serif">繁</text></svg>',
   CN: '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#de2910"/><g fill="#ffde00"><polygon points="5,1.6 5.94,4.5 9,4.5 6.53,6.3 7.47,9.2 5,7.4 2.53,9.2 3.47,6.3 1,4.5 4.06,4.5"/><circle cx="10" cy="2" r=".75"/><circle cx="12" cy="4" r=".75"/><circle cx="12" cy="7" r=".75"/><circle cx="10" cy="9" r=".75"/></g></svg>',
   FR: '<svg viewBox="0 0 30 20"><rect width="10" height="20" fill="#0055a4"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ef4135"/></svg>',
   KR: '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><path d="M10 10a5 5 0 0 1 10 0a2.5 2.5 0 0 1-5 0a2.5 2.5 0 0 0-5 0z" fill="#cd2e3a"/><path d="M10 10a5 5 0 0 0 10 0a2.5 2.5 0 0 1-5 0a2.5 2.5 0 0 0-5 0z" fill="#0047a0"/><g stroke="#000" stroke-width=".9"><path d="M4.2 3.6l2.6-1.8M4.8 4.5l2.6-1.8M5.4 5.4l2.6-1.8"/><path d="M22 1.8l2.6 1.8M22.6 2.7l2.6 1.8M23.2 3.6l2.6 1.8"/><path d="M4.2 16.4l2.6 1.8M4.8 15.5l2.6 1.8M5.4 14.6l2.6 1.8"/><path d="M22 18.2l2.6-1.8M22.6 17.3l2.6-1.8M23.2 16.4l2.6-1.8"/></g></svg>'
 };
-const LANG_FLAG = { English: ENGLISH_FLAG, Chinese:'CN', French:'FR', Korean:'KR' };
+const LANG_FLAG = { English: ENGLISH_FLAG, Chinese:'CN', 'Traditional Chinese':'TC', French:'FR', Korean:'KR' };
 
 // Colour-coded language bubble used on every tab's tiles.
 function langPipHtml(language){
-  return `<span class="pip lang-pip" data-lang="${escapeHtml(language)}">${escapeHtml(language)}</span>`;
+  return `<span class="pip lang-pip" data-lang="${escapeHtml(language)}">${escapeHtml(langLabel(language))}</span>`;
 }
 
 // Language field: this item's language, then the other languages it exists in
 // as clickable bubbles that open that version.
-const LANG_ORDER = ['English','Chinese','French','Korean'];
+const LANG_ORDER = ['English','Chinese','Traditional Chinese','French','Korean'];
 function languageFieldHtml(language, others){
   if(!language) return '&mdash;';
   const list = (others||[]).filter(o=>o.language && o.language !== language)
     .sort((a,b)=>LANG_ORDER.indexOf(a.language)-LANG_ORDER.indexOf(b.language));
   if(!list.length) return langPipHtml(language);
   return `${langPipHtml(language)}<div class="lang-also"><span>Also in:</span>${list.map(o=>
-    `<button type="button" class="pip lang-pip lang-also-btn" data-lang="${escapeHtml(o.language)}" onclick="openModal('${o.id}')" title="Open the ${escapeHtml(o.language)} version">${escapeHtml(o.language)} &rarr;</button>`).join('')}</div>`;
+    `<button type="button" class="pip lang-pip lang-also-btn" data-lang="${escapeHtml(o.language)}" onclick="openModal('${o.id}')" title="Open the ${escapeHtml(langLabel(o.language))} version">${escapeHtml(langLabel(o.language))} &rarr;</button>`).join('')}</div>`;
 }
 // Same card in other languages: same set + collector number.
 function cardLanguageSiblings(card){
@@ -5836,10 +5842,10 @@ function langFlagHtml(language, mix){
   if(!code || !FLAG_SVGS[code]) return '';
   const second = mix && LANG_FLAG[String(mix).trim()];
   if(second && FLAG_SVGS[second] && second !== code){
-    const label = `${language} event, ${mix} card`;
+    const label = `${langLabel(language)} event, ${langLabel(mix)} card`;
     return `<span class="lang-flag lang-flag-split" title="${escapeHtml(label)}" aria-label="${escapeHtml(label)}" role="img"><span class="lf-half lf-left">${FLAG_SVGS[code]}</span><span class="lf-half lf-right">${FLAG_SVGS[second]}</span></span>`;
   }
-  const label = `${language} edition`;
+  const label = `${langLabel(language)} edition`;
   return `<span class="lang-flag" title="${escapeHtml(label)}" aria-label="${escapeHtml(label)}" role="img">${FLAG_SVGS[code]}</span>`;
 }
 
@@ -5895,7 +5901,7 @@ function cbAddComingSoonOptions(){
       if(CARDS.some(c=>c.language===l.data)) return;
       let o = [...langSel.options].find(x=>x.value===l.data);
       if(!o){ o = document.createElement('option'); o.value = l.data; langSel.appendChild(o); }
-      o.textContent = `${l.data} — coming soon`;
+      o.textContent = `${langLabel(l.data)} — coming soon`;
     });
   }
 }
@@ -5923,8 +5929,8 @@ function setsComingSoonHtml(){
     </div>`;
   }
   if(setState.language && !CARDS.some(c=>c.language===setState.language)){
-    return comingSoonPanel(`${setState.language} cards are on the way`,
-      `${setState.language} printings are being added to the tracker now. Check back soon — in the meantime, pick another language to browse the sets.`);
+    return comingSoonPanel(`${langLabel(setState.language)} cards are on the way`,
+      `${langLabel(setState.language)} printings are being added to the tracker now. Check back soon — in the meantime, pick another language to browse the sets.`);
   }
   return '';
 }
@@ -6014,11 +6020,11 @@ function promosComingSoonHtml(){
   if(state.set && PROMO_SET_NOTES[state.set] && !ITEMS.some(i=>i.set===state.set && (!state.language || i.language===state.language))){
     const name = PROMO_SET_NAMES[state.set] || state.set;
     return comingSoonPanel(`${name} promos & collectibles are on the way`,
-      `${name} promos and collectibles${state.language ? ' in '+state.language : ''} haven't been added yet. Check back soon.`);
+      `${name} promos and collectibles${state.language ? ' in '+langLabel(state.language) : ''} haven't been added yet. Check back soon.`);
   }
   if(state.language && !ITEMS.some(i=>i.language===state.language)){
-    return comingSoonPanel(`${state.language} promos & collectibles are on the way`,
-      `${state.language} promos and collectibles haven't been added to the tracker yet. Check back soon — in the meantime, pick another language to browse.`);
+    return comingSoonPanel(`${langLabel(state.language)} promos & collectibles are on the way`,
+      `${langLabel(state.language)} promos and collectibles haven't been added to the tracker yet. Check back soon — in the meantime, pick another language to browse.`);
   }
   return '';
 }
@@ -6655,7 +6661,7 @@ function priceLinksHtml(body, label){
   const lang = body.card_language;
   const q = s => encodeURIComponent(s);
   let links = [], who = '', hint = false;
-  if(lang === 'English' || !['Chinese','Korean','French'].includes(lang)){
+  if(lang === 'English' || !['Chinese','Traditional Chinese','Korean','French'].includes(lang)){
     let u = `https://www.tcgplayer.com/search/riftbound-league-of-legends-trading-card-game/product?productLineName=riftbound-league-of-legends-trading-card-game&q=${q(tcgName)}&view=grid`;
     links = [
       ['TCGplayer', affiliateLink('tcgplayer', u)],
@@ -6669,6 +6675,12 @@ function priceLinksHtml(body, label){
     ];
     who = 'Baidu or Taobao/Alimama';
     hint = true;
+  } else if(lang === 'Traditional Chinese'){
+    links = [
+      ['Carousell (Hong Kong)', `https://www.carousell.com.hk/search/${q(name + ' 符文戰場')}`],
+      ['Ruten (Taiwan)', `https://www.ruten.com.tw/find/?q=${q(name + ' 符文戰場')}`]
+    ];
+    who = 'Carousell or Ruten';
   } else if(lang === 'Korean'){
     links = [
       ['Bunjang', `https://m.bunjang.co.kr/search/products?q=${q(name + ' 리프트바운드')}`]
@@ -6925,7 +6937,7 @@ function productMatches(p){
 
 function sortProducts(list){
   const arr = [...list];
-  const langIdx = l => ['English','Chinese','French','Korean'].indexOf(l);
+  const langIdx = l => LANG_ORDER.indexOf(l);
   if(productState.sort === 'name') arr.sort((a,b)=>a.name.localeCompare(b.name) || langIdx(a.language)-langIdx(b.language));
   else if(productState.sort === 'status'){
     const rank = p => productOwned(p) ? 0 : productReleased(p) ? 1 : p.st === 'tbd' ? 2 : 3;
@@ -6942,8 +6954,8 @@ function getFilteredProductList(){ return sortProducts(PRODUCTS.filter(productMa
 
 function productPlaceholderHtml(p){
   if(p.st === 'soon') return `<div class="prod-ph soon"><span class="prod-ph-tag">Coming soon</span><span class="prod-ph-sub">Details will be added once announced</span></div>`;
-  if(p.st === 'tbd') return `<div class="prod-ph tbd"><span class="prod-ph-tag">TBD</span><span class="prod-ph-sub">Not yet released in ${escapeHtml(p.language)} — will be updated once available</span></div>`;
-  return `<div class="prod-ph pending"><span class="prod-ph-tag">Image Pending</span><span class="prod-ph-sub">${escapeHtml(p.language)} image will be added soon</span></div>`;
+  if(p.st === 'tbd') return `<div class="prod-ph tbd"><span class="prod-ph-tag">TBD</span><span class="prod-ph-sub">Not yet released in ${escapeHtml(langLabel(p.language))} — will be updated once available</span></div>`;
+  return `<div class="prod-ph pending"><span class="prod-ph-tag">Image Pending</span><span class="prod-ph-sub">${escapeHtml(langLabel(p.language))} image will be added soon</span></div>`;
 }
 
 function productImageHtml(p){
@@ -7002,8 +7014,8 @@ function renderProductResults(){
   const list = getFilteredProductList();
   if(list.length === 0){
     if(productState.language && !PRODUCTS.some(p=>p.language===productState.language)){
-      container.innerHTML = comingSoonPanel(`${productState.language} products are on the way`,
-        `${productState.language} products haven't been added to the tracker yet. Check back soon.`);
+      container.innerHTML = comingSoonPanel(`${langLabel(productState.language)} products are on the way`,
+        `${langLabel(productState.language)} products haven't been added to the tracker yet. Check back soon.`);
     } else {
       container.innerHTML = `<div class="empty-state">No products match your filters.</div>`;
     }
@@ -7034,8 +7046,8 @@ function renderProductStats(){
   const upcoming = PRODUCTS.length - released.length;
   const pct = released.length ? Math.round(have/released.length*100) : 0;
   const count = arr => ({ owned: arr.filter(productOwned).length, total: arr.length });
-  const langChips = ['English','Chinese','French','Korean'].map(l=>({
-    label:l, kind:'lang', value:l, ...count(released.filter(p=>p.language===l))
+  const langChips = LANG_ORDER.map(l=>({
+    label:langLabel(l), kind:'lang', value:l, ...count(released.filter(p=>p.language===l))
   }));
   const setChips = PRODUCT_SET_ORDER.filter(s=>PRODUCTS.some(p=>p.set===s)).map(s=>({
     label:s, kind:'set', value:s, ...count(released.filter(p=>p.set===s))
@@ -7100,8 +7112,8 @@ function openProductModal(id){
   const tagsHtml = p.tags ? `<ul class="prod-contents">${p.tags.split('\n').map(t=>`<li>${escapeHtml(t)}</li>`).join('')}</ul>` : '&mdash;';
   let note = '';
   if(p.st === 'soon') note = 'This product has been announced but its details aren’t available yet. It will be updated once they are.';
-  else if(p.st === 'tbd') note = `Not yet released in ${p.language}. This listing will be updated once it’s available.`;
-  else if(p.imagePending || !p.img) note = `Image pending — the ${p.language} product photo will be added soon. Product details are current.`;
+  else if(p.st === 'tbd') note = `Not yet released in ${langLabel(p.language)}. This listing will be updated once it’s available.`;
+  else if(p.imagePending || !p.img) note = `Image pending — the ${langLabel(p.language)} product photo will be added soon. Product details are current.`;
   const qty = getProductQty(p.id);
 
   document.getElementById('modalBody').innerHTML = `
@@ -7159,11 +7171,11 @@ function populateProductFilters(){
   const fill = (id, values, label) => {
     const el = document.getElementById(id);
     if(!el) return;
-    el.innerHTML = `<option value="">${label}</option>` + values.map(v=>`<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+    el.innerHTML = `<option value="">${label}</option>` + values.map(v=>`<option value="${escapeHtml(v)}">${escapeHtml(langLabel(v))}</option>`).join('');
   };
   const types = [...new Set(PRODUCTS.map(p=>p.type).filter(Boolean))].sort();
   fill('productTypeFilter', types, 'All product types');
-  fill('productLanguageFilter', ['English','Chinese','French','Korean'], 'All languages');
+  fill('productLanguageFilter', LANG_ORDER, 'All languages');
   const setSel = document.getElementById('productSetFilter');
   if(setSel){
     setSel.innerHTML = '<option value="">All sets</option>' + PRODUCT_SET_ORDER
@@ -7222,7 +7234,7 @@ function cbInitProducts(){
    one-click way back to every language. */
 
 function langBarHtml(lang, what){
-  return `<span>Showing <span class="lfb-lang" data-lang="${escapeHtml(lang)}">${escapeHtml(lang)}</span> ${what} only</span>
+  return `<span>Showing <span class="lfb-lang" data-lang="${escapeHtml(lang)}">${escapeHtml(langLabel(lang))}</span> ${what} only</span>
     <button type="button" onclick="clearLanguageEverywhere()">Show all languages</button>`;
 }
 
@@ -7528,7 +7540,7 @@ function deckClean(d){
   return out;
 }
 // The language a deck's cards are shown in (pictures and names). Ownership still counts every language.
-const DECK_LANGS = ['English', 'Chinese', 'Korean', 'French'];
+const DECK_LANGS = ['English', 'Chinese', 'Traditional Chinese', 'Korean', 'French'];
 function deckCardFor(d, key){
   if(d && d.lang){ const c = (deckIndex().owners.get(key) || []).find(x => x.language === d.lang); if(c) return c; }
   return deckCard(key);
@@ -8389,7 +8401,7 @@ let DECK_PIC_SIDE = [], DECK_PIC_LANG = '';
 function deckPicLangAsk(keys){
   const ls = deckLangsFor(keys); if(!ls.length) return '';
   if(ls.length === 1){ DECK_PIC_LANG = ls[0].l; return ''; }
-  return `<div class="dk-langask" id="dkLangAsk"><b>Choose your language for the deck cards</b><span class="dk-dim">The card names in this picture weren't readable, so we matched the cards by their artwork. Which language are your cards?</span><div class="dk-row">${ls.map(x => `<button type="button" class="dk-btn" data-l="${x.l}" onclick="deckPicPickLang(this)">${x.l}</button>`).join('')}</div></div>`;
+  return `<div class="dk-langask" id="dkLangAsk"><b>Choose your language for the deck cards</b><span class="dk-dim">The card names in this picture weren't readable, so we matched the cards by their artwork. Which language are your cards?</span><div class="dk-row">${ls.map(x => `<button type="button" class="dk-btn" data-l="${x.l}" onclick="deckPicPickLang(this)">${langLabel(x.l)}</button>`).join('')}</div></div>`;
 }
 function deckPicPickLang(b){
   DECK_PIC_LANG = b.dataset.l;
@@ -8684,7 +8696,7 @@ function renderDecks(){
         const lines = st.short.map(s => { const c = deckCard(s.k); const p = DECK_PRICES[s.k]; const ch = vip ? DECK_CHEAP[d.id + '|' + s.k] : null;
           if(p) total += p * s.miss;
           let best = p || 0, tip = '';
-          if(ch && (!p || ch.low < p)){ best = ch.low; tip = ' <small class="dk-cheap">Cheapest: ' + escapeHtml(ch.lang) + ' ' + deckMoney(ch.low) + '</small>'; anyCheap = true; }
+          if(ch && (!p || ch.low < p)){ best = ch.low; tip = ' <small class="dk-cheap">Cheapest: ' + escapeHtml(langLabel(ch.lang)) + ' ' + deckMoney(ch.low) + '</small>'; anyCheap = true; }
           cheapTotal += best * s.miss;
           return `<div class="dk-shop-row"><span>${s.miss}&times; ${escapeHtml(c ? deckDisplayName(c) : s.k)}${s.kind==='conflict' ? ' <small>(owned, used in another deck)</small>' : ''}${tip}</span><b>${p ? deckMoney(p * s.miss) : '&hellip;'}</b></div>`; }).join('');
         const cheapRow = vip ? (anyCheap ? `<div class="dk-shop-row"><span>Total buying the cheapest language <small>(you'd save ${deckMoney(total - cheapTotal)})</small></span><b>${deckMoney(cheapTotal)}</b></div>` : '') : '<p class="dk-dim">VIP also shows the cheapest language to buy each card in, with your total savings.</p>';
@@ -8703,7 +8715,7 @@ function renderDecks(){
       <div class="dk-row">
         ${ro ? `<button class="dk-btn dk-primary" onclick="deckSharedSave()">Save to my decks</button><button class="dk-btn" onclick="deckSharedClose()">Close</button><button class="dk-btn" onclick="deckTestInSim()">Test in Play Simulator</button><span class="dk-dim">Shared deck &middot; checked against your collection</span>` : `<button class="dk-btn dk-primary" onclick="deckTestInSim()" title="Draw test hands and step through turns in the Play Simulator">Test in Play Simulator</button><button class="dk-btn" onclick="deckRename()">Rename</button><button class="dk-btn" onclick="deckCopyText()">Copy list</button>
         <button class="dk-btn" onclick="deckExportFile()">Download .txt</button><button class="dk-btn" onclick="deckShare()">Share link</button><button class="dk-btn dk-danger" onclick="deckDelete()">Delete</button>`}<span id="dkFlash" class="dk-dim"></span></div>
-      ${strip}${ro ? '' : (() => { const ls = deckLangsFor(Object.keys(d.cards)); return ls.length > 1 ? `<div class="dk-row dk-langrow"><label class="dk-dim" for="dkLang">Show cards in</label><select id="dkLang" class="dk-input dk-lang" onchange="deckSetLang(this.value)"><option value="">English first</option>${ls.map(x => `<option value="${x.l}"${d.lang === x.l ? ' selected' : ''}>${x.l}</option>`).join('')}</select></div>` : ''; })()}
+      ${strip}${ro ? '' : (() => { const ls = deckLangsFor(Object.keys(d.cards)); return ls.length > 1 ? `<div class="dk-row dk-langrow"><label class="dk-dim" for="dkLang">Show cards in</label><select id="dkLang" class="dk-input dk-lang" onchange="deckSetLang(this.value)"><option value="">English first</option>${ls.map(x => `<option value="${x.l}"${d.lang === x.l ? ' selected' : ''}>${langLabel(x.l)}</option>`).join('')}</select></div>` : ''; })()}
       ${ro ? '' : `<input class="dk-input" id="dkSearch" placeholder="Search a card to add&hellip;" value="${escapeHtml(DECK_STATE.q)}" autocomplete="off">
       <div class="dk-hits" id="dkHits">${deckSearchHtml(d)}</div>`}
       <div class="dk-cards">${rows}</div>${shop}`;
@@ -8750,7 +8762,7 @@ function scanOpen(mode){
   SCAN.mode = mode === 'deck' ? 'deck' : 'collection'; SCAN.list = []; SCAN.last = null; SCAN.streak = 0;
   const old = document.getElementById('cbScan'); if(old) old.remove();
   const box = document.createElement('div'); box.id = 'cbScan'; box.className = 'patch-notice-backdrop cb-scan-back';
-  const langs = DECK_LANGS.map(l => `<option${l === (scanPrefs().lang || 'English') ? ' selected' : ''}>${l}</option>`).join('');
+  const langs = DECK_LANGS.map(l => `<option value="${l}"${l === (scanPrefs().lang || 'English') ? ' selected' : ''}>${langLabel(l)}</option>`).join('');
   box.innerHTML = `<div class="patch-notice cb-scan" role="dialog" aria-label="Scan cards">
     <div class="cb-scan-head"><h3>Scan cards</h3><button type="button" class="modal-close" onclick="scanClose()" aria-label="Close">&times;</button></div>
     <div class="dk-row cb-scan-opts">
