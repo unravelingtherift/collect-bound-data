@@ -18,7 +18,7 @@
    "id": "families",
    "name": "Creature families",
    "short": "Tags on cards",
-   "blurb": "Some creatures come as a whole family of cards. Tap a region to see only the cards from that place. Not every creature comes from League lore: some cards, such as many of the Birds, Cats and Dogs, show creatures with artwork made just for Riftbound."
+   "blurb": "Some creatures come as a whole family of cards. Tap a region to see only the cards from that place. Each family mixes champions who are part of League lore with generic creatures that only exist as Riftbound cards, so not every card here has lore behind it."
   }
  ],
  "entries": [
@@ -228,7 +228,7 @@
    ],
    "care": "Bird",
    "family": true,
-   "significance": "Many of these cards use artwork made specifically for Riftbound, not taken from League, so the creature may have no League lore behind it. Where a card does connect to the lore, its region tag shows where."
+   "significance": "Some Bird cards are champions with League lore, such as Anivia and Azir. Others are generic birds that exist only as Riftbound cards."
   },
   {
    "id": "cats",
@@ -241,7 +241,7 @@
    ],
    "care": "Cat",
    "family": true,
-   "significance": "Many of these cards use artwork made specifically for Riftbound, not taken from League, so the creature may have no League lore behind it. Where a card does connect to the lore, its region tag shows where."
+   "significance": "Some Cat cards are champions with League lore, such as Rengar, Nidalee and Yuumi. Others are generic cats that exist only as Riftbound cards."
   },
   {
    "id": "dogs",
@@ -254,7 +254,7 @@
    ],
    "care": "Dog",
    "family": true,
-   "significance": "Many of these cards use artwork made specifically for Riftbound, not taken from League, so the creature may have no League lore behind it. Where a card does connect to the lore, its region tag shows where."
+   "significance": "Some Dog cards are champions with League lore, such as Warwick and Nasus. Others are generic dogs and wolves that exist only as Riftbound cards."
   }
  ]
 }
