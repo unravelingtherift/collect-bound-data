@@ -167,7 +167,7 @@ function load(){
 
 /* ---- tab wiring ---- */
 function show(viaClick){
-  ['legendsView','cardsView','regionsView'].forEach(function(id){ var v = document.getElementById(id); if(v) v.hidden = true; });
+  ['legendsView','cardsView','regionsView','creaturesView'].forEach(function(id){ var v = document.getElementById(id); if(v) v.hidden = true; });
   view.hidden = false;
   document.querySelectorAll('#uc-codex .tab').forEach(function(t){ var on = t === tabBtn; t.classList.toggle('active', on); t.setAttribute('aria-selected', on); });
   if(!built){ built = true; load(); }
@@ -180,10 +180,10 @@ function init(){
   var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
   tabBtn = document.createElement('button'); tabBtn.type = 'button'; tabBtn.className = 'tab'; tabBtn.setAttribute('role', 'tab'); tabBtn.setAttribute('aria-selected', 'false'); tabBtn.dataset.tab = 'celestials';
   tabBtn.innerHTML = 'Celestials' + (new Date() <= NEW_UNTIL ? ' <span class="new-pill">New</span>' : '') + ' <small>Aspects &middot; Ascended &middot; Cards</small>';
-  row.appendChild(tabBtn);
+  var cre = row.querySelector('[data-tab="creatures"]'); if(cre) row.insertBefore(tabBtn, cre); else row.appendChild(tabBtn);
   view = document.createElement('div'); view.id = 'celestialsView'; view.hidden = true;
   mount = document.createElement('div'); mount.id = 'utr-cel'; view.appendChild(mount);
-  after.parentNode.insertBefore(view, after.nextSibling);
+  var creV = document.getElementById('creaturesView'); if(creV) after.parentNode.insertBefore(view, creV); else after.parentNode.insertBefore(view, after.nextSibling);
   tabBtn.addEventListener('click', function(){ show(true); });
   /* the page's own tabs hide their views; this hides ours when one of them is clicked */
   row.querySelectorAll('.tab').forEach(function(t){ if(t !== tabBtn) t.addEventListener('click', function(){ view.hidden = true; }); });
